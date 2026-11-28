@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarChaser — play Starpilot</title>
+<style>
+  :root { color-scheme: dark; --fg:#e8e8ee; --dim:#9a9aa8; --accent:#7cc4ff; --bg:#0b0b12; --panel:#15151f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.4 system-ui, sans-serif;
+         display:flex; flex-direction:column; align-items:center; gap:12px; padding:16px; }
+  h1 { font-size:18px; margin:0; font-weight:600; }
+  #wrap { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; }
+  canvas { width:min(80vh, 92vw); height:min(80vh, 92vw); image-rendering:pixelated; background:#000; border-radius:6px; }
+  #side { background:var(--panel); border-radius:6px; padding:12px 14px; min-width:230px; }
+  .row { display:flex; justify-content:space-between; gap:12px; font-variant-numeric:tabular-nums; }
+  .lbl { color:var(--dim); }
+  #pad { color:var(--accent); }
+  button { background:var(--accent); color:#000; border:0; border-radius:4px; padding:8px 14px; font-weight:600; cursor:pointer; }
+  ol { padding-left:20px; margin:6px 0; max-height:160px; overflow:auto; font-variant-numeric:tabular-nums; }
+  .help { color:var(--dim); font-size:13px; max-width:260px; }
+</style>
+</head>
+<body>
+<h1>StarChaser · Starpilot</h1>
+<div id="wrap">
+  <canvas id="cv" width="512" height="512"></canvas>
+  <div id="side">
+    <div class="row"><span class="lbl">Controller</span><span id="pad">none (keyboard)</span></div>
+    <div class="row"><span class="lbl">Score</span><span id="score">0</span></div>
+    <div class="row"><span class="lbl">Step</span><span id="step">0</span></div>
+    <div class="row"><span class="lbl">Input → frame</span><span id="lat">–</span></div>
+    <div class="row"><span class="lbl">p50 / p95</span><span id="latp">–</span></div>
+    <p><button id="go">Start</button></p>
+    <div class="lbl">Finished episodes</div>
+    <ol id="eps"></ol>
+    <p class="help">Gamepad: left stick or D-pad to move, A fires right, B or X fires left.
+      Keyboard: arrow keys, D fires right, A fires left. Space pauses.</p>
+  </div>
+</div>
+<script>
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+const $ = id => document.getElementById(id);
+const ws = new WebSocket(`ws://${location.host}/ws`);
+let paused = true, lastSent = null, lats = [];
+const keys = new Set();
+addEventListener('keydown', e => { keys.add(e.key); if (e.key === ' ') { togglePause(); e.preventDefault(); }
+  if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => keys.delete(e.key));
+function togglePause() { paused = !paused; ws.send(JSON.stringify({type:'pause', value:paused}));
+  $('go').textContent = paused ? 'Start' : 'Pause'; }
+$('go').onclick = () => togglePause();
+
+// action = 3*(dx+1) + (dy+1) for moves (Procgen: vx = a/3-1, vy = a%3-1); 9 fire right, 10 fire left
+function readInput() {
+  let dx = 0, dy = 0, fireR = false, fireL = false;
+  const gp = [...(navigator.getGamepads?.() || [])].find(g => g && g.connected);
+  if (gp) {
+    $('pad').textContent = gp.id.slice(0, 28);
+    const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, dz = 0.35, b = i => gp.buttons[i]?.pressed;
+    dx = ax > dz ? 1 : ax < -dz ? -1 : 0;
+    dy = ay > dz ? -1 : ay < -dz ? 1 : 0;           // stick up is negative; game y is up
+    if (b(14)) dx = -1; if (b(15)) dx = 1; if (b(12)) dy = 1; if (b(13)) dy = -1;
+    fireR = b(0); fireL = b(1) || b(2);
+  }
+  if (keys.has('ArrowLeft')) dx = -1; if (keys.has('ArrowRight')) dx = 1;
+  if (keys.has('ArrowUp')) dy = 1; if (keys.has('ArrowDown')) dy = -1;
+  if (keys.has('d') || keys.has('D')) fireR = true;
+  if (keys.has('a') || keys.has('A')) fireL = true;
+  if (fireR) return 9;
+  if (fireL) return 10;
+  return 3 * (dx + 1) + (dy + 1);
+}
+const pending = new Map();
+function tick() {
+  if (ws.readyState === 1 && !paused) {
+    const a = readInput();
+    const t = performance.now();
+    if (a !== lastSent || pending.size === 0) {   // send on change, and keep a probe in flight for latency
+      ws.send(JSON.stringify({type:'input', action:a, t}));
+      pending.set(t, a); lastSent = a;
+    }
+  }
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+const img = new Image();
+ws.onmessage = ev => {
+  const m = JSON.parse(ev.data);
+  if (m.type !== 'frame') return;
+  img.onload = () => ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  img.src = 'data:image/jpeg;base64,' + m.img;
+  $('score').textContent = m.score; $('step').textContent = m.step;
+  if (m.echo != null && pending.has(m.echo)) {
+    const l = performance.now() - m.echo; pending.delete(m.echo);
+    for (const k of pending.keys()) if (k < m.echo) pending.delete(k);
+    lats.push(l); if (lats.length > 500) lats.shift();
+    const s = [...lats].sort((a, b) => a - b), q = p => s[Math.min(s.length - 1, Math.floor(p * s.length))];
+    $('lat').textContent = l.toFixed(0) + ' ms'; $('latp').textContent = `${q(.5).toFixed(0)} / ${q(.95).toFixed(0)} ms`;
+  }
+  if (m.done) $('eps').innerHTML = m.scores.map(([s, n]) => `<li>${s} pts, ${n} steps</li>`).join('');
+};
+ws.onclose = () => { $('go').disabled = true; $('go').textContent = 'Disconnected'; };
+</script>
+</body>
+</html>
