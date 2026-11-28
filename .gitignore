@@ -1,0 +1,11 @@
+runs/
+checkpoints/
+cache/
+scratch/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+*.safetensors
+*.npy
+!configs/**

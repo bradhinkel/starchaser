@@ -1,0 +1,28 @@
+# StarChaser game-process env (Procgen fork build). Differs from upstream third_party/procgen/environment.yml
+# (python 3.7.3 / qt 5.12.5 / cmake 3.21.3): Procgen supports up to 3.10; we use conda-forge's own compilers so the
+# system GCC (13 on Ubuntu 24.04) is not used.
+name: starchaser-game
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10
+  - c-compiler
+  - cxx-compiler
+  - cmake=3.27
+  - make
+  - qt-main=5.15
+  - libgl-devel   # GL/gl.h for Qt5Gui (not in upstream env)
+  - libegl-devel
+  - pip
+  - pip:
+    - gym3==0.3.3
+    - numpy==1.26.4
+    - filelock
+    - pyzmq
+    - msgpack
+    - pyarrow
+    - pandas
+    - pillow
+    - fastapi
+    - uvicorn[standard]
+    - pytest
