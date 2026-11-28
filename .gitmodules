@@ -1,3 +1,4 @@
 [submodule "third_party/procgen"]
 	path = third_party/procgen
 	url = https://github.com/bradhinkel/starchaser-procgen.git
+	branch = starchaser

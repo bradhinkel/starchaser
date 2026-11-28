@@ -1,0 +1,65 @@
+{
+ "checked": 17924,
+ "found": 17921,
+ "off_screen": 782,
+ "vanished_near_collision": 42,
+ "episode_end": 344,
+ "missing": [
+  {
+   "t": 68,
+   "env": 3,
+   "entity": {
+    "type": 4,
+    "x": -0.11421570181846619,
+    "y": 3.692923069000244,
+    "vx": 0.3857842981815338,
+    "vy": -0.10569047182798386,
+    "rx": 0.5,
+    "ry": 0.5,
+    "health": -1.0,
+    "occluded": false,
+    "name": "flyer"
+   }
+  },
+  {
+   "t": 529,
+   "env": 0,
+   "entity": {
+    "type": 4,
+    "x": 12.900003433227539,
+    "y": 12.0272798538208,
+    "vx": -0.4000000059604645,
+    "vy": 0.0,
+    "rx": 0.5,
+    "ry": 0.5,
+    "health": 0.0,
+    "occluded": false,
+    "name": "flyer"
+   }
+  },
+  {
+   "t": 813,
+   "env": 1,
+   "entity": {
+    "type": 7,
+    "x": 15.999993324279785,
+    "y": 2.6569111347198486,
+    "vx": -0.20000000298023224,
+    "vy": 0.0,
+    "rx": 2.0,
+    "ry": 0.604651153087616,
+    "health": 0.0,
+    "occluded": false,
+    "name": "turret"
+   }
+  }
+ ],
+ "ship_checked": 2632,
+ "ship_disp_ok": 2632,
+ "ship_rule_ok": 2632,
+ "ship_rule_checked": 2632,
+ "ship_edge_frames": 1321,
+ "entity_match_rate": 0.9998326266458379,
+ "ship_disp_rate": 1.0,
+ "ship_rule_rate": 1.0
+}
