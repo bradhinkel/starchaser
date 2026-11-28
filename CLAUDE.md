@@ -14,5 +14,6 @@ The plan is `STARCHASER_PLAN.md` (v2). Follow it phase by phase. Starpilot facts
 10. **Model-agnostic code.** Model names live in `configs/`, not in file/function names.
 
 Environment: `source scripts/env.sh` (micromamba env `starchaser-game`, Python 3.10, built from `envs/environment.game.yml`).
-Tests: `python -m pytest -q` from the repo root (after sourcing the env).
+Tests: `python -m pytest -q` from the repo root in the game env (torch tests skip); `PYTHONPATH=. envs/.venv-model/bin/python -m pytest -q tests/test_wsp_algebra.py` in the model env.
+Model env (Python 3.12, uv): `envs/.venv-model`, from `envs/requirements.model.txt` (Kev pinned as `third_party/kev`).
 Sibling project with reusable code: `/home/bradhinkel/pac_man` (interp/, edit/wsp.py, demo/, scripts/pod_*.sh).

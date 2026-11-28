@@ -62,6 +62,10 @@ class KevScorer:
         return out
 
     # ---- shared-prefix cache (the fixed rules preamble) --------------------------------------------------------
+    def invalidate(self):
+        """Drop the cached preamble prefix. Call after changing weights (WeightSwitch.use) or hooks."""
+        self._prefix = None
+
     def prefix_ids(self, prefix_text: str) -> list[int]:
         from kev.model import SPECIAL, user_tokens
         return [self.tok.convert_tokens_to_ids(SPECIAL[0])] + user_tokens(self.tok, prefix_text)
