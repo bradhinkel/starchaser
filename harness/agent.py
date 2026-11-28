@@ -1,0 +1,123 @@
+"""Model plays Starpilot through the game server: serialize -> score -> act (argmax or sample) -> hold k steps -> log.
+
+    # terminal 1 (game env, py3.10):  python -m game.server --num 8 --start-level 10000 --num-levels 100 --rand-seed 0
+    # terminal 2 (model env, py3.12): python -m harness.agent --episodes 16 --k 1 --run jaredpalmer/kev-0.8b --out runs/smoke.parquet
+
+One row per decision: env, episode, level_seed, step, action, probs (option order), order, reward over the k held
+steps, done, death_type, prompt tokens, timings, and the decoded state (JSON) for labels. Episodes are counted when
+they END, so the batch keeps running until the requested number have finished.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import subprocess
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from game.client import GameClient
+from harness.schema import ACTIONS, NAME_TO_ID, option_order, request
+from harness.serialize import PREAMBLE, serialize
+
+
+def git_sha(path=".") -> str:
+    try:
+        return subprocess.check_output(["git", "-C", str(path), "rev-parse", "HEAD"], text=True).strip()
+    except Exception:
+        return "unknown"
+
+
+def play(scorer, client: GameClient, episodes: int, k: int = 1, sample: bool = False, seed: int = 0,
+         max_steps: int = 1000, keep_text: bool = False, log_every: int = 0) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    num = client.info()["num"]
+    obs = client.observe(states=True)
+    ep_id = list(range(num))
+    next_ep = num
+    ep_seed = list(obs["level_seeds"])
+    finished, rows, t_start = 0, [], time.perf_counter()
+    pending = [None] * num   # last decision row per env, filled with reward/done as the held steps play out
+    pt = PREAMBLE + "\n"
+    while finished < episodes:
+        states = obs["states"]
+        reqs, orders = [], []
+        for i in range(num):
+            order = option_order(ep_seed[i], states[i]["meta"]["step"])
+            orders.append(order)
+            reqs.append(request(serialize(states[i]), order))
+        t0 = time.perf_counter()
+        scored = scorer.score(reqs, prefix_text=pt)
+        t_score = (time.perf_counter() - t0) / num
+        actions = []
+        for i, sc in enumerate(scored):
+            p = sc["probs"]
+            j = int(rng.choice(len(p), p=p / p.sum())) if sample else int(p.argmax())
+            a = NAME_TO_ID[sc["keys"][j]]
+            actions.append(a)
+            row = dict(env=i, episode=ep_id[i], level_seed=ep_seed[i], step=states[i]["meta"]["step"], action=a,
+                       order=json.dumps(orders[i]), probs=json.dumps([round(float(x), 5) for x in p]),
+                       n_tokens=sc["n_tokens"], prefix_tokens=sc.get("prefix_tokens", 0), score_ms=t_score * 1e3,
+                       reward=0.0, done=False, death_type=-1, state=json.dumps(states[i]))
+            if keep_text:
+                row["text"] = reqs[i]["state"]
+            rows.append(row)
+            pending[i] = row
+        alive = [True] * num
+        for _ in range(k):
+            obs = client.step(actions, states=True)
+            for i in range(num):
+                if not alive[i]:
+                    continue
+                pending[i]["reward"] += obs["rewards"][i]
+                if obs["firsts"][i]:
+                    ev = obs["states"][i]["event"]
+                    pending[i].update(done=True, death_type=ev["death_type"], episode_len=ev["episode_len"],
+                                      level_complete=ev["level_complete"])
+                    alive[i] = False
+                    finished += 1
+                    ep_id[i], next_ep = next_ep, next_ep + 1
+                    ep_seed[i] = obs["level_seeds"][i]
+            if not any(alive):
+                break
+            # an env whose episode ended mid-hold just starts its new episode with the held action (rare; logged)
+        if log_every and len(rows) % log_every < num:
+            el = time.perf_counter() - t_start
+            print(f"{len(rows)} decisions, {finished} episodes, {len(rows) / el:.1f} decisions/s", flush=True)
+    return pd.DataFrame(rows)
+
+
+def main(argv=None):
+    from harness.scorer import make_scorer
+    p = argparse.ArgumentParser()
+    p.add_argument("--addr", default="tcp://127.0.0.1:5555")
+    p.add_argument("--run", default="jaredpalmer/kev-0.8b")
+    p.add_argument("--dtype", default="bf16")
+    p.add_argument("--episodes", type=int, default=8)
+    p.add_argument("--k", type=int, default=1)
+    p.add_argument("--sample", action="store_true")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--keep-text", action="store_true")
+    p.add_argument("--out", default="runs/agent.parquet")
+    a = p.parse_args(argv)
+    scorer = make_scorer({"run": a.run, "dtype": a.dtype})
+    client = GameClient(a.addr)
+    t0 = time.perf_counter()
+    df = play(scorer, client, a.episodes, k=a.k, sample=a.sample, seed=a.seed, keep_text=a.keep_text, log_every=200)
+    dt = time.perf_counter() - t0
+    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+    df.to_parquet(a.out, index=False)
+    eps = df[df.done]
+    meta = dict(run=a.run, scorer=scorer.info(), server=client.info()["config"], k=a.k, sample=a.sample, seed=a.seed,
+                git=git_sha(), fork=git_sha("third_party/procgen"), decisions=len(df), seconds=dt,
+                decisions_per_s=len(df) / dt, episodes=int(len(eps)),
+                mean_score=float(df.groupby("episode").reward.sum().loc[eps.episode].mean()) if len(eps) else None,
+                mean_len=float(eps.episode_len.mean()) if len(eps) else None)
+    Path(a.out).with_suffix(".json").write_text(json.dumps(meta, indent=1, default=str))
+    print(json.dumps({k: v for k, v in meta.items() if k not in ("scorer", "server")}, default=str))
+
+
+if __name__ == "__main__":
+    main()

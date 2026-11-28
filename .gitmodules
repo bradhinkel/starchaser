@@ -2,3 +2,6 @@
 	path = third_party/procgen
 	url = https://github.com/bradhinkel/starchaser-procgen.git
 	branch = starchaser
+[submodule "third_party/kev"]
+	path = third_party/kev
+	url = https://github.com/jaredpalmer/kev.git

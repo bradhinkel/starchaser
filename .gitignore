@@ -9,3 +9,4 @@ __pycache__/
 *.safetensors
 *.npy
 !configs/**
+envs/.venv-model/

@@ -5,8 +5,8 @@
 Requests are msgpack maps {"cmd": ..., ...}; replies are maps with "ok": True or "ok": False, "error": str.
   info                         -> config, action map, num
   reset                        -> recreate the envs from the config (optionally overriding config keys)
-  step     actions=[int]*N     -> rewards, firsts, level_seeds  (state export added in Phase 1)
-  observe                      -> rewards, firsts, level_seeds of the current step
+  step     actions=[int]*N [states=True] -> rewards, firsts, level_seeds [, states: decoded sc_* export per env]
+  observe  [states=True]       -> the same for the current step
   get_state                    -> states: [bytes]*N
   set_state states=[bytes]*N
   render_frame env=i fmt=jpeg|png quality=q -> image bytes of the high-res render (needs render_hires)
@@ -24,6 +24,7 @@ import zmq
 from PIL import Image
 
 from game.env import ACTIONS, EnvConfig, make_env
+from game.state_export import decode
 
 
 class GameServer:
@@ -32,11 +33,14 @@ class GameServer:
         self.env = make_env(cfg)
         self.last = None
 
-    def _obs(self):
+    def _obs(self, states: bool = False):
         rew, _, first = self.env.observe()
         infos = self.env.get_info()
-        return dict(rewards=[float(r) for r in rew], firsts=[bool(f) for f in first],
-                    level_seeds=[int(i["level_seed"]) for i in infos])
+        out = dict(rewards=[float(r) for r in rew], firsts=[bool(f) for f in first],
+                   level_seeds=[int(i["level_seed"]) for i in infos])
+        if states:
+            out["states"] = [decode(i) for i in infos]
+        return out
 
     def handle(self, req: dict) -> dict:
         cmd = req.get("cmd")
@@ -46,20 +50,20 @@ class GameServer:
             for k, v in (req.get("config") or {}).items():
                 setattr(self.cfg, k, v)
             self.env = make_env(self.cfg)
-            return self._obs()
+            return self._obs(req.get("states", False))
         if cmd == "step":
             acts = np.asarray(req["actions"], dtype=np.int32)
             if acts.shape != (self.cfg.num,):
                 raise ValueError(f"need {self.cfg.num} actions, got {acts.shape}")
             self.env.act(acts)
-            return self._obs()
+            return self._obs(req.get("states", False))
         if cmd == "observe":
-            return self._obs()
+            return self._obs(req.get("states", False))
         if cmd == "get_state":
             return dict(states=self.env.get_state())
         if cmd == "set_state":
             self.env.set_state(list(req["states"]))
-            return self._obs()
+            return self._obs(req.get("export", False))
         if cmd == "render_frame":
             info = self.env.get_info()[int(req.get("env", 0))]
             if "rgb" not in info:

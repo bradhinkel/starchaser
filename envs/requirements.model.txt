@@ -1,0 +1,13 @@
+# StarChaser model-process env (Python 3.12). Install:
+#   uv venv envs/.venv-model --python 3.12
+#   uv pip install --python envs/.venv-model -r envs/requirements.model.txt --index-strategy unsafe-best-match \
+#       --extra-index-url https://download.pytorch.org/whl/cu128
+# Kev (third_party/kev, pinned submodule) supplies the decision model code; torch pinned per its pyproject (>=2.6,<2.9).
+torch==2.8.0
+-e third_party/kev
+pyzmq
+msgpack
+pyarrow
+pandas
+pytest
+flash-linear-attention==0.5.2

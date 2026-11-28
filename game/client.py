@@ -20,8 +20,9 @@ class GameClient:
         return rep
 
     def info(self): return self.call("info")
-    def reset(self, **config): return self.call("reset", config=config)
-    def step(self, actions): return self.call("step", actions=[int(a) for a in actions])
+    def reset(self, states=False, **config): return self.call("reset", config=config, states=states)
+    def step(self, actions, states=False): return self.call("step", actions=[int(a) for a in actions], states=states)
+    def observe(self, states=False): return self.call("observe", states=states)
     def get_state(self): return self.call("get_state")["states"]
     def set_state(self, states): return self.call("set_state", states=list(states))
     def render_frame(self, env=0, fmt="jpeg", quality=85): return self.call("render_frame", env=env, fmt=fmt, quality=quality)["image"]
