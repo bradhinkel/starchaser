@@ -1,0 +1,73 @@
+{
+ "run": "jaredpalmer/kev-0.8b",
+ "n": 128,
+ "gpu": "NVIDIA GeForce RTX 5070 Laptop GPU",
+ "configs": [
+  {
+   "fused": false,
+   "prefix": false,
+   "batch": 1,
+   "decisions_per_s": 12.429043906503049
+  },
+  {
+   "fused": false,
+   "prefix": true,
+   "batch": 1,
+   "decisions_per_s": 19.232686151128615
+  },
+  {
+   "fused": false,
+   "prefix": false,
+   "batch": 8,
+   "decisions_per_s": 12.47267077904848
+  },
+  {
+   "fused": false,
+   "prefix": true,
+   "batch": 8,
+   "decisions_per_s": 21.67100727376763
+  },
+  {
+   "fused": false,
+   "prefix": false,
+   "batch": 32,
+   "decisions_per_s": 12.178269100631947
+  },
+  {
+   "fused": false,
+   "prefix": true,
+   "batch": 32,
+   "decisions_per_s": 20.669188725480296
+  },
+  {
+   "fused": true,
+   "prefix": false,
+   "batch": 1,
+   "decisions_per_s": 18.26345085474994
+  },
+  {
+   "fused": true,
+   "prefix": false,
+   "batch": 8,
+   "decisions_per_s": 18.163294559983594
+  },
+  {
+   "fused": true,
+   "prefix": false,
+   "batch": 32,
+   "decisions_per_s": 18.019529020466432
+  }
+ ],
+ "load_s": 4.237435843999265,
+ "prompt_tokens_median": 533.0,
+ "prefix_tokens": 299,
+ "prefix_vs_full_max_dp": 0.020643174648284912,
+ "prefix_vs_full_argmax_agree": 1.0,
+ "peak_vram_gb": 3.47363328,
+ "best": {
+  "fused": false,
+  "prefix": true,
+  "batch": 8,
+  "decisions_per_s": 21.67100727376763
+ }
+}

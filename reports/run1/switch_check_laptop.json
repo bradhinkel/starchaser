@@ -1,0 +1,17 @@
+{
+ "run": "jaredpalmer/kev-0.8b",
+ "layer": 12,
+ "direction": "mean",
+ "n": 64,
+ "d_model": 1024,
+ "n_layers": 24,
+ "tensors_in_variant": 102,
+ "build_s": 0.1108204430056503,
+ "edit_vs_hook_max_dp": 0.35772502422332764,
+ "edit_vs_hook_argmax_agree": 0.90625,
+ "edit_vs_base_max_dp": 0.9809460639953613,
+ "restore_max_dp": 0.0,
+ "switch_on_s": 0.0002720079937716946,
+ "switch_off_s": 0.0006195430032676086,
+ "peak_vram_gb": 4.692482048
+}
