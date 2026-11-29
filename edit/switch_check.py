@@ -17,7 +17,7 @@ import time
 import numpy as np
 import torch
 
-from edit.wsp import WeightSwitch, layout_of, reflect_stream
+from edit.wsp import WeightSwitch, layout_of, live_direction, reflect_stream
 from harness.schema import option_order, request
 from harness.scorer import make_scorer
 from harness.serialize import PREAMBLE
@@ -60,10 +60,10 @@ def main(argv=None):
             s.score(reqs[:8])                      # full pass, no prefix: every position captured
         v = torch.cat([h.reshape(-1, h.shape[-1]) for h in cap[L]]).mean(0)
         s.invalidate()
-    v = v / v.norm()
     params = dict(bb.named_parameters())
+    v, dead_removed, n_dead = live_direction(params, lay, v.to(next(bb.parameters()).device), L)
     t0 = time.perf_counter()
-    variant = reflect_stream(params, lay, v, L, c=0.0)
+    variant = reflect_stream(params, lay, v, L, c=0.0, out_dtype="model")
     build_s = time.perf_counter() - t0
     sw = WeightSwitch(bb)
     sw.add("random_reflect", variant)
@@ -82,7 +82,8 @@ def main(argv=None):
         p2 = probs(s, reqs)
     s.invalidate()
     res = dict(run=a.run, dtype=a.dtype, layer=L, direction=a.direction, n=len(reqs), d_model=lay.d_model, n_layers=lay.n_layers,
-               tensors_in_variant=len(sw.variants["random_reflect"]), build_s=build_s,
+               tensors_in_variant=len(sw.variants["random_reflect"]), build_s=build_s, dead_channels=n_dead,
+               dead_fraction_removed=dead_removed,
                edit_vs_hook_max_dp=float(np.abs(p1 - p2).max()),
                edit_vs_hook_argmax_agree=float((p1.argmax(1) == p2.argmax(1)).mean()),
                edit_vs_base_max_dp=float(np.abs(p1 - p0).max()),

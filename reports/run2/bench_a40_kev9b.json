@@ -1,0 +1,91 @@
+{
+ "run": "jaredpalmer/kev-9b",
+ "n": 256,
+ "gpu": "NVIDIA A40",
+ "configs": [
+  {
+   "fused": false,
+   "prefix": false,
+   "batch": 1,
+   "decisions_per_s": 7.735331026359133
+  },
+  {
+   "fused": false,
+   "prefix": true,
+   "batch": 1,
+   "decisions_per_s": 12.724445935790522
+  },
+  {
+   "fused": false,
+   "prefix": false,
+   "batch": 8,
+   "decisions_per_s": 7.481885457112857
+  },
+  {
+   "fused": false,
+   "prefix": true,
+   "batch": 8,
+   "decisions_per_s": 12.550801390347546
+  },
+  {
+   "fused": false,
+   "prefix": false,
+   "batch": 16,
+   "decisions_per_s": 7.332671269998102
+  },
+  {
+   "fused": false,
+   "prefix": true,
+   "batch": 16,
+   "decisions_per_s": 12.141297217355952
+  },
+  {
+   "fused": false,
+   "prefix": false,
+   "batch": 32,
+   "decisions_per_s": 5.993651696207449
+  },
+  {
+   "fused": false,
+   "prefix": true,
+   "batch": 32,
+   "decisions_per_s": 12.117469170403332
+  },
+  {
+   "fused": true,
+   "prefix": false,
+   "batch": 1,
+   "decisions_per_s": 9.740183619875882
+  },
+  {
+   "fused": true,
+   "prefix": false,
+   "batch": 8,
+   "decisions_per_s": 9.499463025933832
+  },
+  {
+   "fused": true,
+   "prefix": false,
+   "batch": 16,
+   "decisions_per_s": 9.300709641563564
+  },
+  {
+   "fused": true,
+   "prefix": false,
+   "batch": 32,
+   "decisions_per_s": 9.364286331994606
+  }
+ ],
+ "load_s": 79.02230380708352,
+ "prompt_tokens_median": 551.5,
+ "prefix_tokens": 299,
+ "prefix_vs_full_max_dp": 0.0458642840385437,
+ "prefix_vs_full_argmax_agree": 1.0,
+ "peak_vram_gb": 20.084179968,
+ "best": {
+  "fused": false,
+  "prefix": true,
+  "batch": 1,
+  "decisions_per_s": 12.724445935790522
+ }
+}

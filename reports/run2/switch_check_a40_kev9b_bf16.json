@@ -1,0 +1,20 @@
+{
+ "run": "jaredpalmer/kev-9b",
+ "dtype": "bf16",
+ "layer": 16,
+ "direction": "mean",
+ "n": 64,
+ "d_model": 4096,
+ "n_layers": 32,
+ "tensors_in_variant": 133,
+ "build_s": 0.24872449098620564,
+ "dead_channels": 1,
+ "dead_fraction_removed": 0.8239027261734009,
+ "edit_vs_hook_max_dp": 0.047252267599105835,
+ "edit_vs_hook_argmax_agree": 0.984375,
+ "edit_vs_base_max_dp": 0.5251806378364563,
+ "restore_max_dp": 0.0,
+ "switch_on_s": 0.0017313030548393726,
+ "switch_off_s": 0.0009345110738649964,
+ "peak_vram_gb": 28.0957696
+}

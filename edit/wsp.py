@@ -70,17 +70,52 @@ def scale_out(W, v, s, is_embedding=False):
 
 
 def fold_in(W, g, v, s):
+    """Reader fold for x -> Mx before an RMSNorm with gain G = 1+g: W' = W D_G M D_G^-1. Exact when v is zero on every
+    dead channel (G == 0); use live_direction() first. Dead columns get no correction (they only ever multiply 0)."""
     G = 1.0 + g
-    return W + (s - 1.0) * torch.outer(W @ (G * v), v / G)
+    vg = torch.where(G != 0, v / torch.where(G != 0, G, torch.ones_like(G)), torch.zeros_like(v))
+    return W + (s - 1.0) * torch.outer(W @ (G * v), vg)
+
+
+def dead_channels(params: dict, layout: "Layout", L: int, first: int = 0) -> torch.Tensor:
+    """Bool mask [d_model]: channels where some reader norm in layers first..L has gain 1+g == 0 exactly (Qwen3.5-9B
+    has these in post_attention_layernorm of layers 0-3). A reflection with v on such a channel cannot be folded
+    exactly: the norm discards x_j, which the reflected stream needs to undo the mix."""
+    dead = None
+    for l in range(first, L + 1):
+        for nrm in layout.layer_mats(l)["readers"]:
+            m = (1.0 + params[nrm].detach().float()) == 0
+            dead = m if dead is None else dead | m
+    return dead
+
+
+def live_direction(params: dict, layout: "Layout", v: torch.Tensor, L: int, first: int = 0):
+    """-> (unit v with the dead channels of layers first..L zeroed, fraction of |v|^2 removed, number of dead channels)."""
+    dead = dead_channels(params, layout, L, first).to(v.device)
+    v = v.float() / v.float().norm()
+    w = torch.where(dead, torch.zeros_like(v), v)
+    removed = float(1.0 - (w.norm() ** 2))
+    return w / w.norm(), removed, int(dead.sum())
 
 
 def reflect_stream(params: dict, layout: Layout, v: torch.Tensor, L: int, c: float = 0.0, s: float = -1.0,
-                   first: int = 0) -> dict:
+                   first: int = 0, out_dtype: str | None = None) -> dict:
     """-> {param_name: new fp32 tensor} (plus a new down_proj bias at layer L if c != 0) for reflect_stream(first..L).
     `params` maps names to the model's current (untouched) tensors."""
     v = (v / v.norm()).float().to(next(iter(params.values())).device)
+    dead = dead_channels(params, layout, L, first).to(v.device)
+    if dead.any() and float(v[dead].abs().max()) > 1e-6:
+        raise ValueError(f"v has weight on {int(dead.sum())} dead norm channels in layers {first}..{L}; the fold would not "
+                         "be exact. Pass v through live_direction() first.")
     out = {}
     get = lambda n: params[n].detach().float()
+
+    class _Cast(dict):          # out_dtype="model": store each tensor in its parameter's dtype as it is built (9B peak VRAM)
+        def __setitem__(self, k, t):
+            if out_dtype == "model" and k in params:
+                t = t.to(params[k].dtype)
+            super().__setitem__(k, t)
+    out = _Cast()
     if first == 0:
         out[layout.emb] = scale_out(get(layout.emb), v, s, is_embedding=True)
     for l in range(first, L + 1):
@@ -93,7 +128,7 @@ def reflect_stream(params: dict, layout: Layout, v: torch.Tensor, L: int, c: flo
                 out[r] = fold_in(get(r), g, v, s)
     if c:
         out[layout.down_bias(L)] = (1.0 - s) * c * v   # s=-1: 2cv
-    return out
+    return dict(out)
 
 
 class WeightSwitch:

@@ -83,7 +83,7 @@ Budget: about **$100 on RunPod** across all runs, with no hard cap yet. Each pha
 
 Assumptions:
 - **Rates.** A40 at $0.59/hr; a 24 GB card at about $0.30/hr for Run 1. Both are estimates; quote live prices before creating.
-- **Throughput.** A batched runner (8–16 envs per forward pass, episodes capped at 1,000 steps) gives about 30–50 decisions/s on Kev 9B. Unbatched would be about 9/s.
+- **Throughput (measured at Gate 1, 2026-11-28).** Kev 9B on the A40: **12.7 decisions/s** with the preamble prefix cache. It is compute-bound, so batching adds nothing (the earlier 30–50/s assumption was wrong). Kev 0.8B: 62/s at batch 8.
 - **Oracle.** The oracle runs on CPU (laptop or a cheap CPU pod), not on a GPU.
 
 | Phase | Run 1: Kev 0.8B (GPU h) | Run 2: Kev 9B (GPU h) | Main cost driver |
@@ -95,18 +95,18 @@ Assumptions:
 | 4 Behavior cloning | 3 | 8 | 40k states, 1 epoch (Pac-Man: 31k states took 4.75 h on an A40) |
 | 5 Activation cache, pairs | 1 | 3 | Choice-token and decision-token residuals |
 | 6 Fable analysis | 3 | 5 | Probe sweeps, steering checks |
-| 7 Causal tests | 4 | 12 | About 20 conditions over fixed levels |
+| 7 Causal tests | 4 | 26 | About 20 conditions × 200 levels × ~300 decisions at 12.7/s (13 h with action repeat k = 2) |
 | 8 Bake | 3 | 8 | Equivalence checks, T1/T2/T4 in weights |
 | 9 Demo | — | 4 | Recording, rehearsals |
 | 10 Release check | — | 4 | Fresh-pod reproduction of T1/T2 |
-| **Subtotal** | **~18 h ≈ $6** | **~51 h ≈ $30** | |
-| + 25% idle/setup overhead | ≈ $8 | ≈ $38 | |
+| **Subtotal** | **~18 h ≈ $6** | **~65 h ≈ $38** | |
+| + 25% idle/setup overhead | ≈ $8 | ≈ $48 | |
 
-- **Run 3 (Nimble 9B), Phases 1–9:** about the same as Run 2, roughly $35.
+- **Run 3 (Nimble 9B), Phases 1–9:** about the same as Run 2, roughly $45 at the measured throughput.
 - **Pod storage** (merged checkpoints, caches): roughly $5–15 a month. Keep the caches lean (Phase 5) and delete them after each run's Gate 8.
 - **Fable API:** expected to be modest, as in Pac-Man. Log tokens per session.
 
-**Forecast for all three runs: about $80–90**, inside the $100 RunPod budget with little margin. Biggest risks: scaling BC data up to 100k+ states (+$7–15), and Phase 7 played at 200 levels × full-length episodes without batching. The optional Kev 4B run (about $10) only goes ahead if the actuals leave room.
+**Forecast for all three runs (revised at Gate 1): about $100**, right at the RunPod budget. Spent so far: ~$0.38. Phase 7 is the lever: action repeat k = 2 or 100 levels per condition brings it back to about $85. Biggest risks: scaling BC data up to 100k+ states (+$7–15), and Phase 7 played at 200 levels × full-length episodes without batching. The optional Kev 4B run (about $10) only goes ahead if the actuals leave room.
 
 ---
 
