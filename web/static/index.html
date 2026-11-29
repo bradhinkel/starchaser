@@ -34,7 +34,7 @@
     <p><button id="go">Start</button></p>
     <div class="lbl">Finished episodes</div>
     <ol id="eps"></ol>
-    <p class="help">Gamepad: left stick or D-pad to move, A fires right, B or X fires left.
+    <p class="help">Gamepad: left stick or D-pad to move, A fires right, B or X fires left, Start pauses.
       Keyboard: arrow keys, D fires right, A fires left. Space pauses.</p>
   </div>
 </div>
@@ -57,7 +57,6 @@ function readInput() {
   let dx = 0, dy = 0, fireR = false, fireL = false;
   const gp = [...(navigator.getGamepads?.() || [])].find(g => g && g.connected);
   if (gp) {
-    $('pad').textContent = gp.id.slice(0, 28);
     const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, dz = 0.35, b = i => gp.buttons[i]?.pressed;
     dx = ax > dz ? 1 : ax < -dz ? -1 : 0;
     dy = ay > dz ? -1 : ay < -dz ? 1 : 0;           // stick up is negative; game y is up
@@ -73,7 +72,17 @@ function readInput() {
   return 3 * (dx + 1) + (dy + 1);
 }
 const pending = new Map();
+let startWas = false;
+function padStatus() {   // runs every frame, paused or not, so the Controller row shows what Chrome sees
+  const gp = [...(navigator.getGamepads?.() || [])].find(g => g && g.connected);
+  $('pad').textContent = gp ? gp.id.slice(0, 28) : (navigator.getGamepads ? 'none: press a pad button' : 'unsupported (use localhost)');
+  const st = !!gp?.buttons[9]?.pressed;            // Start/Menu toggles pause
+  if (st && !startWas && ws.readyState === 1) togglePause();
+  startWas = st;
+}
+addEventListener('gamepadconnected', e => { $('pad').textContent = e.gamepad.id.slice(0, 28); });
 function tick() {
+  padStatus();
   if (ws.readyState === 1 && !paused) {
     const a = readInput();
     const t = performance.now();
