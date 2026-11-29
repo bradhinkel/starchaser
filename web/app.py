@@ -1,8 +1,8 @@
 """Browser front end: gamepad (Gamepad API) or keyboard play, streamed frames, session recording.
 
     source scripts/env.sh
-    python -m web.app --player p1 [--port 8000] [--tps 15] [--distribution-mode hard]
-    # then open http://localhost:8000 in Chrome on Windows (WSL forwards localhost)
+    python -m web.app --player p1 [--port 8010] [--tps 15] [--distribution-mode hard]
+    # then open http://localhost:8010 in Chrome on Windows (WSL forwards localhost)
 
 The server owns one env and advances it at a fixed tick rate, applying the most recent input on each tick.
 Every input message carries the client's timestamp; the first frame that applied it echoes it back, so the page can
@@ -103,7 +103,7 @@ def build_app(args) -> FastAPI:
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--player", required=True)
-    p.add_argument("--port", type=int, default=8000)
+    p.add_argument("--port", type=int, default=8010)
     p.add_argument("--host", default="0.0.0.0")
     p.add_argument("--tps", type=int, default=15)
     p.add_argument("--distribution-mode", default="hard")

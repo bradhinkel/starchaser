@@ -21,7 +21,7 @@ Date: 2026-11-28 · Machine: laptop, WSL2 Ubuntu 24.04, CPU only · Fork `bradhi
 cd ~/Starchaser && source scripts/env.sh
 python -m game.record_human --player p1 --episodes 10     # keyboard window: arrows move, D fires right, A fires left
 # or, with a gamepad:
-python -m web.app --player p1                              # then open http://localhost:8000 in Chrome on Windows
+python -m web.app --player p1                              # then open http://localhost:8010 in Chrome on Windows
 python -m game.replay_check                                # checks every recorded episode replays exactly
 ```
 
