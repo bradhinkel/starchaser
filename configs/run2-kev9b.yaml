@@ -1,0 +1,18 @@
+# Run 2: Kev 9B (the headline). Same harness; only the scorer changes.
+run: run2
+scorer:
+  backend: kev
+  run: jaredpalmer/kev-9b
+  dtype: bf16
+  fused: false
+game:
+  distribution_mode: hard
+  num: 8
+  rand_seed: 0
+levels:
+  train: {start_level: 0, num_levels: 500}
+  heldout: {start_level: 10000, num_levels: 1000}
+agent:
+  k: 1
+  sample: false
+  max_steps: 1000

@@ -1,0 +1,31 @@
+{
+ "states": 600,
+ "states_with_bolts": 287,
+ "k": 1,
+ "ship_steps_compared": 6292,
+ "ship_max_err": 1.0663603404736932e-05,
+ "ship_frac_err_lt_1e3": 1.0,
+ "threat8_visible": {
+  "label=False outcome=alive_8": 498,
+  "label=False outcome=bolt_death": 13,
+  "label=False outcome=other_death": 21,
+  "label=True outcome=bolt_death": 64,
+  "label=True outcome=other_death": 4
+ },
+ "threat8_all": {
+  "label=False outcome=alive_8": 498,
+  "label=False outcome=bolt_death": 12,
+  "label=False outcome=other_death": 21,
+  "label=True outcome=bolt_death": 65,
+  "label=True outcome=other_death": 4
+ },
+ "threat8_precision": 0.9411764705882353,
+ "threat8_recall_of_bolt_deaths": 0.8311688311688312,
+ "ttc_exact_frac": 0.9583333333333334,
+ "safe_action_vs_outcome": {
+  "safe=False survived=False": 26,
+  "safe=False survived=True": 3,
+  "safe=True survived=False": 6,
+  "safe=True survived=True": 123
+ }
+}

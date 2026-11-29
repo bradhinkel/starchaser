@@ -1,0 +1,105 @@
+{
+ "config": {
+  "run": "run1",
+  "scorer": {
+   "backend": "kev",
+   "run": "jaredpalmer/kev-0.8b",
+   "dtype": "bf16",
+   "fused": false
+  },
+  "game": {
+   "distribution_mode": "hard",
+   "num": 8,
+   "rand_seed": 0
+  },
+  "levels": {
+   "train": {
+    "start_level": 0,
+    "num_levels": 500
+   },
+   "heldout": {
+    "start_level": 10000,
+    "num_levels": 1000
+   }
+  },
+  "agent": {
+   "k": 1,
+   "sample": false,
+   "max_steps": 1000
+  }
+ },
+ "split": "heldout",
+ "policy": "model",
+ "episodes": 50,
+ "seed": 0,
+ "server": {
+  "num": 8,
+  "distribution_mode": "hard",
+  "start_level": 10000,
+  "num_levels": 1000,
+  "rand_seed": 0,
+  "render_hires": false,
+  "extra": {}
+ },
+ "scorer": {
+  "backend": "kev",
+  "run": "jaredpalmer/kev-0.8b",
+  "dtype": "bf16",
+  "served_temperature": 2.3510958125672174,
+  "hybrid": true,
+  "load_s": 7.4978773500042735
+ },
+ "git": "713e6a9d80b7ca79ce45d9a7160b4bcf31a6e58e",
+ "fork": "fc8be6a62a62f5deacf20899e58044297e040234",
+ "label_constants": {
+  "T": [
+   4,
+   8,
+   12
+  ],
+  "R": [
+   2.0,
+   3.0,
+   4.0
+  ],
+  "H_MISS": 12,
+  "H_TTC": 40,
+  "D_ENGAGE": 8.0
+ },
+ "play_seconds": 199.24778499400418,
+ "decisions_per_s": 18.75052212054666,
+ "summary": {
+  "decisions": 3736,
+  "episodes_finished": 50,
+  "actions_valid": true,
+  "mean_score": 0.52,
+  "mean_len": 70.62,
+  "death_types": {
+   "2": 29,
+   "3": 14,
+   "4": 3,
+   "5": 3,
+   "8": 1
+  },
+  "frac_states_with_bolt": 0.11429336188436831,
+  "rate_bolt_threat_4": 0.042826552462526764,
+  "rate_bolt_threat_8": 0.07896145610278373,
+  "rate_bolt_threat_12": 0.10117773019271949,
+  "rate_bolt_near_2": 0.015524625267665952,
+  "disagree_threat8_near2_given_bolt": 0.5550351288056206,
+  "near2_not_threat8_given_bolt": 0.0,
+  "threat8_not_near2_given_bolt": 0.5550351288056206,
+  "rate_bolt_near_3": 0.027837259100642397,
+  "disagree_threat8_near3_given_bolt": 0.44730679156908665,
+  "near3_not_threat8_given_bolt": 0.0,
+  "threat8_not_near3_given_bolt": 0.44730679156908665,
+  "rate_bolt_near_4": 0.04014989293361884,
+  "disagree_threat8_near4_given_bolt": 0.3395784543325527,
+  "near4_not_threat8_given_bolt": 0.0,
+  "threat8_not_near4_given_bolt": 0.3395784543325527,
+  "rate_enemy_aligned": 0.03747323340471092,
+  "rate_enemy_engageable_8": 0.29737687366167026,
+  "rate_meteor_ahead": 0.016327623126338328,
+  "rate_occluded_threat_8": 0.0005353319057815846
+ }
+}

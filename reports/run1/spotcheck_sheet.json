@@ -1,0 +1,225 @@
+{
+ "rows": [
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 91,
+   "level_seed": 10722,
+   "step": 83,
+   "threat8": true,
+   "ttc": 5.0,
+   "near3": false,
+   "dist": 4.605963521632774,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 71,
+   "level_seed": 10327,
+   "step": 53,
+   "threat8": true,
+   "ttc": 5.0,
+   "near3": false,
+   "dist": 4.1165298144588425,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 180,
+   "level_seed": 10204,
+   "step": 54,
+   "threat8": true,
+   "ttc": 3.0,
+   "near3": false,
+   "dist": 3.0957577728817656,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 14,
+   "level_seed": 10165,
+   "step": 48,
+   "threat8": true,
+   "ttc": 8.0,
+   "near3": false,
+   "dist": 6.6092089370582645,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 180,
+   "level_seed": 10204,
+   "step": 48,
+   "threat8": true,
+   "ttc": 8.0,
+   "near3": false,
+   "dist": 6.653578971935115,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/gate2_kev0.8b_zeroshot.parquet",
+   "episode": 28,
+   "level_seed": 10552,
+   "step": 48,
+   "threat8": true,
+   "ttc": 8.0,
+   "near3": false,
+   "dist": 7.289484517601681,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 91,
+   "level_seed": 10722,
+   "step": 102,
+   "threat8": true,
+   "ttc": 7.0,
+   "near3": false,
+   "dist": 5.6416320464318686,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 194,
+   "level_seed": 10296,
+   "step": 49,
+   "threat8": true,
+   "ttc": 5.0,
+   "near3": false,
+   "dist": 4.333174537361522,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 200,
+   "level_seed": 10571,
+   "step": 55,
+   "threat8": false,
+   "ttc": Infinity,
+   "near3": true,
+   "dist": 2.3832838297615613,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 67,
+   "level_seed": 10315,
+   "step": 84,
+   "threat8": false,
+   "ttc": Infinity,
+   "near3": true,
+   "dist": 1.6764949323639404,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 165,
+   "level_seed": 10814,
+   "step": 52,
+   "threat8": false,
+   "ttc": Infinity,
+   "near3": true,
+   "dist": 1.6064439168341034,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 171,
+   "level_seed": 10178,
+   "step": 57,
+   "threat8": false,
+   "ttc": Infinity,
+   "near3": true,
+   "dist": 1.3221419615091863,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 89,
+   "level_seed": 10443,
+   "step": 79,
+   "threat8": false,
+   "ttc": Infinity,
+   "near3": true,
+   "dist": 2.8067217150303936,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 174,
+   "level_seed": 10214,
+   "step": 38,
+   "threat8": false,
+   "ttc": Infinity,
+   "near3": true,
+   "dist": 2.2259462975634348,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 164,
+   "level_seed": 10960,
+   "step": 45,
+   "threat8": false,
+   "ttc": 10.0,
+   "near3": false,
+   "dist": 8.038126181065373,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 8,
+   "level_seed": 10273,
+   "step": 169,
+   "threat8": false,
+   "ttc": Infinity,
+   "near3": false,
+   "dist": 3.7576995129196664,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 105,
+   "level_seed": 10645,
+   "step": 125,
+   "threat8": false,
+   "ttc": 14.0,
+   "near3": false,
+   "dist": 10.747631155281512,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 183,
+   "level_seed": 10679,
+   "step": 53,
+   "threat8": false,
+   "ttc": 11.0,
+   "near3": false,
+   "dist": 8.997149241583584,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 162,
+   "level_seed": 10564,
+   "step": 49,
+   "threat8": false,
+   "ttc": Infinity,
+   "near3": false,
+   "dist": 3.6693043778150702,
+   "replay_matches_log": true
+  },
+  {
+   "src": "runs/run1/random_heldout.parquet",
+   "episode": 157,
+   "level_seed": 10268,
+   "step": 71,
+   "threat8": false,
+   "ttc": Infinity,
+   "near3": false,
+   "dist": 9.741987459572679,
+   "replay_matches_log": true
+  }
+ ],
+ "replay_mismatches": 0
+}
