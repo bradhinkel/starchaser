@@ -11,6 +11,9 @@ fire left, then moves. (Lowest-id tie-breaking made the ship drift to the bottom
 decisions.)
 Continuations: stay; hold a; and two seeded random move sequences (fixed per decision, shared across actions).
 Because set_state restores the RNGs too, the chosen action's future is exactly one of the simulated ones.
+--eps (DAgger-lite, for behaviour-cloning data): with probability eps the EXECUTED action is a uniform random one, but the
+row is still labelled by the oracle (`oracle_action`, `probs`), so the data shows how to recover from off-policy states.
+Scores from an eps > 0 run are not oracle scores.
 """
 from __future__ import annotations
 
@@ -71,16 +74,19 @@ def decide(env, S, k, rng, p):
 
 
 def play_level(args):
-    level, k, p, seed = args
+    level, k, p, seed, eps = args
     rng = np.random.default_rng([seed, level])
+    erng = np.random.default_rng([seed, level, 1])   # separate stream: eps=0 runs are unchanged
     env = level_env(level)
     rows, t0 = [], time.perf_counter()
     st = decode(env.get_info()[0])
     total, done, step = 0.0, False, 0
     while not done:
         S = env.get_state()
-        a, vals, target = decide(env, S, k, rng, p)
-        row = dict(env=0, episode=level, level_seed=level, step=st["meta"]["step"], action=a,
+        a_or, vals, target = decide(env, S, k, rng, p)
+        explore = bool(eps > 0 and erng.random() < eps)
+        a = int(erng.integers(0, N_ACTIONS)) if explore else a_or
+        row = dict(env=0, episode=level, level_seed=level, step=st["meta"]["step"], action=a, oracle_action=a_or, explore=explore,
                    order=json.dumps(list(range(N_ACTIONS))), probs=json.dumps([round(float(x), 5) for x in target]),
                    oracle_values=json.dumps([round(float(v), 4) for v in vals]), n_tokens=0, prefix_tokens=0,
                    reward=0.0, done=False, death_type=-1, state=json.dumps(st))
@@ -107,6 +113,7 @@ def main(argv=None):
     ap.add_argument("--k", type=int, default=1)
     ap.add_argument("--procs", type=int, default=20)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--eps", type=float, default=0.0, help="probability the executed action is random (labels stay the oracle's)")
     for key, v in DEFAULTS.items():
         ap.add_argument(f"--{key.replace('_', '-')}", type=type(v), default=v)
     ap.add_argument("--no-labels", action="store_true")
@@ -116,7 +123,7 @@ def main(argv=None):
     p = {key: getattr(a, key) for key in DEFAULTS}
     t0 = time.perf_counter()
     with Pool(a.procs) as pool:
-        res = pool.map(play_level, [(lv, a.k, p, a.seed) for lv in range(lo, hi)], chunksize=1)
+        res = pool.map(play_level, [(lv, a.k, p, a.seed, a.eps) for lv in range(lo, hi)], chunksize=1)
     rows = [r for rr, _ in res for r in rr]
     eps = pd.DataFrame([e for _, e in res])
     df = pd.DataFrame(rows)
@@ -128,7 +135,7 @@ def main(argv=None):
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(a.out, index=False)
     from harness.agent import git_sha
-    meta = dict(levels=a.levels, k=a.k, params=p, seed=a.seed, git=git_sha(), fork=git_sha("third_party/procgen"),
+    meta = dict(levels=a.levels, k=a.k, params=p, seed=a.seed, eps=a.eps, explored=int(df.explore.sum()), git=git_sha(), fork=git_sha("third_party/procgen"),
                 wall_s=time.perf_counter() - t0, decisions=len(df), episodes=len(eps),
                 mean_score=float(eps.score.mean()), se_score=float(eps.score.std() / np.sqrt(len(eps))),
                 mean_steps=float(eps.steps.mean()), finish_rate=float(eps.level_complete.mean()),

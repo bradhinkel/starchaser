@@ -16,3 +16,17 @@ agent:
   k: 2                               # action repeat, chosen at Gate 3 (oracle k=2 is 102% of k=1)
   sample: false
   max_steps: 1000
+train:                               # Phase 4 behaviour cloning (kev.train flags; checked against third_party/kev README)
+  base: Qwen/Qwen3.5-0.8B-Base
+  base_revision: dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68
+  init_from: jaredpalmer/kev-0.8b    # delta mode: keep the released adapter + pointer head
+  epochs: 2
+  lr: 5.0e-5                         # plan range 2e-5..5e-5; top end because the domain is new
+  batch: 8
+  accum: 1
+  lora: 16                           # recipe default (alpha 32 is fixed by kev.train)
+  max_state: 1024                    # states run 447-897 tokens with the question; Kev's default is 384
+  dtype: bf16
+  seed: 0
+  out: runs/run1/bc-kev0.8b
+  merged: checkpoints/run1/kev0.8b-starpilot

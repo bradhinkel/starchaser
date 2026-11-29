@@ -115,11 +115,14 @@ def main(argv=None):
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--levels", default=None, help="START:END: play each level once (1 env, reset per level), e.g. 10000:10100")
     p.add_argument("--k", type=int, default=None, help="override the config's action repeat")
+    p.add_argument("--run", default=None, help="override scorer.run (e.g. the merged checkpoint dir from train.merge)")
     p.add_argument("--out", required=True)
     a = p.parse_args(argv)
     cfg = yaml.safe_load(open(a.config))
     if a.k is not None:
         cfg["agent"]["k"] = a.k
+    if a.run is not None:
+        cfg["scorer"]["run"] = a.run
     k = int(cfg["agent"]["k"])
     proc = None if a.addr else spawn_server(cfg, a.split, a.port, num=1 if a.levels else None)
     client = GameClient(a.addr or f"tcp://127.0.0.1:{a.port}")
