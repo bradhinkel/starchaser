@@ -1,0 +1,150 @@
+{
+ "metrics": {
+  "oracle": {
+   "episodes": 100,
+   "decisions": 25089,
+   "mean_score": 16.77,
+   "se_score": 0.4054813824519585,
+   "mean_steps": 501.1,
+   "finish_rate": 0.98,
+   "n_threat": 372,
+   "n_near": 2149,
+   "evasion_threatened": 0.8736559139784946,
+   "evasion_near": 0.23266635644485809,
+   "accepted_ttc": 8.796717171717171,
+   "bolt_deaths_per_1k": 0.0,
+   "pursuit_rate": 0.10807830162668873,
+   "fire_when_aligned": 0.3488372093023256,
+   "engagement_range": 6.259109870533452,
+   "kills_per_100": 1.3909399321492717,
+   "time_in_line": 0.08398102754195065,
+   "fire_rate": 0.5523137630037068,
+   "stay_rate": 0.0
+  },
+  "human": {
+   "episodes": 23,
+   "decisions": 1865,
+   "mean_score": 1.2608695652173914,
+   "se_score": 0.36234519008271426,
+   "mean_steps": 81.08695652173913,
+   "finish_rate": 0.0,
+   "n_threat": 154,
+   "n_near": 36,
+   "evasion_threatened": 0.15584415584415584,
+   "evasion_near": 0.1111111111111111,
+   "accepted_ttc": 6.314285714285714,
+   "bolt_deaths_per_1k": 10.187667560321715,
+   "pursuit_rate": 0.16863406408094436,
+   "fire_when_aligned": 0.324,
+   "engagement_range": 4.417653679154873,
+   "kills_per_100": 1.5549597855227881,
+   "time_in_line": 0.13404825737265416,
+   "fire_rate": 0.23699731903485255,
+   "stay_rate": 0.45361930294906166
+  },
+  "zero-shot-kev0.8b": {
+   "episodes": 100,
+   "decisions": 3724,
+   "mean_score": 0.83,
+   "se_score": 0.15638272140986534,
+   "mean_steps": 73.94,
+   "finish_rate": 0.0,
+   "n_threat": 263,
+   "n_near": 0,
+   "evasion_threatened": 0.0,
+   "evasion_near": NaN,
+   "accepted_ttc": NaN,
+   "bolt_deaths_per_1k": 10.954828239112794,
+   "pursuit_rate": 0.0,
+   "fire_when_aligned": 0.6020942408376964,
+   "engagement_range": 5.727482285400891,
+   "kills_per_100": 1.1225317825263728,
+   "time_in_line": 0.05128893662728249,
+   "fire_rate": 0.583780880773362,
+   "stay_rate": 0.41407089151450055
+  },
+  "random": {
+   "episodes": 100,
+   "decisions": 4240,
+   "mean_score": 0.46,
+   "se_score": 0.07023769168568492,
+   "mean_steps": 84.29,
+   "finish_rate": 0.0,
+   "n_threat": 219,
+   "n_near": 123,
+   "evasion_threatened": 0.4520547945205479,
+   "evasion_near": 0.35772357723577236,
+   "accepted_ttc": 6.585034013605442,
+   "bolt_deaths_per_1k": 6.169177838414996,
+   "pursuit_rate": 0.2562358276643991,
+   "fire_when_aligned": 0.10512129380053908,
+   "engagement_range": 5.347793311077817,
+   "kills_per_100": 0.5457349626290189,
+   "time_in_line": 0.0875,
+   "fire_rate": 0.1830188679245283,
+   "stay_rate": 0.08089622641509434
+  }
+ },
+ "indices": {
+  "oracle": {
+   "fear": 1.1201303714193274,
+   "aggression": -0.20551842681854157
+  },
+  "human": {
+   "fear": -0.8656991403741813,
+   "aggression": 0.8692147613868582
+  },
+  "zero-shot-kev0.8b": {
+   "fear": -1.0317365668753193,
+   "aggression": -0.35336059984786916
+  },
+  "random": {
+   "fear": 0.2614370523925132,
+   "aggression": -0.3103357347204486
+  }
+ },
+ "krun": {
+  "1": {
+   "mean_score": 16.51,
+   "se": 0.4589172588877547,
+   "finish_rate": 0.97,
+   "evasion_threatened": 0.7507447864945382,
+   "evasion_near": 0.22244569589702334
+  },
+  "2": {
+   "mean_score": 16.77,
+   "se": 0.4054813824519585,
+   "finish_rate": 0.98,
+   "evasion_threatened": 0.8736559139784946,
+   "evasion_near": 0.23266635644485809
+  },
+  "4": {
+   "mean_score": 16.2,
+   "se": 0.4094835377359726,
+   "finish_rate": 0.98,
+   "evasion_threatened": 0.8846153846153846,
+   "evasion_near": 0.2578125
+  }
+ },
+ "index_spec": {
+  "fear": {
+   "evasion_threatened": 1,
+   "evasion_near": 1,
+   "accepted_ttc": 1,
+   "bolt_deaths_per_1k": -1
+  },
+  "aggression": {
+   "pursuit_rate": 1,
+   "fire_when_aligned": 1,
+   "engagement_range": -1,
+   "kills_per_100": 1,
+   "time_in_line": 1
+  },
+  "reference": "all agents in this table (provisional)"
+ },
+ "krun_vs_k1": {
+  "1": 1.0,
+  "2": 1.015748031496063,
+  "4": 0.9812235009085402
+ }
+}

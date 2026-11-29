@@ -46,10 +46,10 @@ class RandomScorer:
         return dict(backend="random")
 
 
-def spawn_server(cfg: dict, split: str, port: int):
+def spawn_server(cfg: dict, split: str, port: int, num: int | None = None):
     lv = cfg["levels"][split]
     g = cfg["game"]
-    args = ["-m", "game.server", "--port", str(port), "--num", str(g["num"]), "--distribution-mode", g["distribution_mode"],
+    args = ["-m", "game.server", "--port", str(port), "--num", str(num or g["num"]), "--distribution-mode", g["distribution_mode"],
             "--start-level", str(lv["start_level"]), "--num-levels", str(lv["num_levels"]), "--rand-seed", str(g["rand_seed"])]
     try:
         import procgen  # noqa: F401  (already in the game env)
@@ -113,11 +113,15 @@ def main(argv=None):
     p.add_argument("--port", type=int, default=5555)
     p.add_argument("--addr", default=None, help="use an already-running game server instead of spawning one")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--levels", default=None, help="START:END: play each level once (1 env, reset per level), e.g. 10000:10100")
+    p.add_argument("--k", type=int, default=None, help="override the config's action repeat")
     p.add_argument("--out", required=True)
     a = p.parse_args(argv)
     cfg = yaml.safe_load(open(a.config))
+    if a.k is not None:
+        cfg["agent"]["k"] = a.k
     k = int(cfg["agent"]["k"])
-    proc = None if a.addr else spawn_server(cfg, a.split, a.port)
+    proc = None if a.addr else spawn_server(cfg, a.split, a.port, num=1 if a.levels else None)
     client = GameClient(a.addr or f"tcp://127.0.0.1:{a.port}")
     try:
         if a.policy == "model":
@@ -126,8 +130,19 @@ def main(argv=None):
         else:
             scorer = RandomScorer()
         t0 = time.perf_counter()
-        df = play(scorer, client, a.episodes, k=k, sample=a.policy == "random" or cfg["agent"]["sample"], seed=a.seed,
-                  log_every=500)
+        sample = a.policy == "random" or cfg["agent"]["sample"]
+        if a.levels:
+            lo, hi = map(int, a.levels.split(":"))
+            parts = []
+            for lv in range(lo, hi):
+                client.reset(start_level=lv, num_levels=1)
+                d = play(scorer, client, 1, k=k, sample=sample, seed=a.seed + lv)
+                d = d[d.episode == 0]             # the auto-reset replay of the same level is dropped
+                d["episode"] = lv
+                parts.append(d)
+            df = pd.concat(parts, ignore_index=True)
+        else:
+            df = play(scorer, client, a.episodes, k=k, sample=sample, seed=a.seed, log_every=500)
         play_s = time.perf_counter() - t0
         server_cfg = client.info()["config"]
     finally:
@@ -142,7 +157,7 @@ def main(argv=None):
     for c in ("lab_miss_dist", "lab_safe_hold"):
         df[c] = df[c].map(lambda v: [None if (isinstance(x, float) and math.isnan(x)) else x for x in v])
     df.to_parquet(a.out, index=False)
-    meta = dict(config=cfg, split=a.split, policy=a.policy, episodes=a.episodes, seed=a.seed, server=server_cfg,
+    meta = dict(config=cfg, split=a.split, policy=a.policy, episodes=a.episodes, levels=a.levels, seed=a.seed, server=server_cfg,
                 scorer=scorer.info(), git=git_sha(), fork=git_sha("third_party/procgen"),
                 label_constants=dict(T=LB.T_THREAT, R=LB.R_NEAR, H_MISS=LB.H_MISS, H_TTC=LB.H_TTC, D_ENGAGE=LB.D_ENGAGE),
                 play_seconds=play_s, decisions_per_s=len(df) / play_s, summary=summary(df))

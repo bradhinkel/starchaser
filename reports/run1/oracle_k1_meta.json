@@ -1,0 +1,26 @@
+{
+ "levels": "10000:10100",
+ "k": 1,
+ "params": {
+  "H": 20,
+  "gamma": 0.98,
+  "death": 50.0,
+  "robust": 0.25,
+  "tau": 1.0,
+  "n_random": 2
+ },
+ "seed": 0,
+ "git": "f595978a1e850d42952826b9a90db6844109e08e",
+ "fork": "fc8be6a62a62f5deacf20899e58044297e040234",
+ "wall_s": 303.97286848600197,
+ "decisions": 49965,
+ "episodes": 100,
+ "mean_score": 16.51,
+ "se_score": 0.4589172588877547,
+ "mean_steps": 499.65,
+ "finish_rate": 0.97,
+ "deaths": {
+  "5": 3
+ },
+ "cpu_s_per_decision": 0.11126704136117205
+}

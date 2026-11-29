@@ -13,6 +13,6 @@ levels:
   train: {start_level: 0, num_levels: 500}
   heldout: {start_level: 10000, num_levels: 1000}
 agent:
-  k: 1                               # action repeat; Phase 3 chooses the final k
+  k: 2                               # action repeat, chosen at Gate 3 (oracle k=2 is 102% of k=1)
   sample: false
   max_steps: 1000
