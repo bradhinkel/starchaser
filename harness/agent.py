@@ -20,7 +20,7 @@ import pandas as pd
 
 from game.client import GameClient
 from harness.schema import ACTIONS, NAME_TO_ID, option_order, request
-from harness.serialize import PREAMBLE, serialize
+from harness.serialize import preamble, serialize
 
 
 def git_sha(path=".") -> str:
@@ -31,7 +31,7 @@ def git_sha(path=".") -> str:
 
 
 def play(scorer, client: GameClient, episodes: int, k: int = 1, sample: bool = False, seed: int = 0,
-         max_steps: int = 1000, keep_text: bool = False, log_every: int = 0) -> pd.DataFrame:
+         max_steps: int = 1000, keep_text: bool = False, log_every: int = 0, coords: str = "abs") -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     num = client.info()["num"]
     obs = client.observe(states=True)
@@ -40,14 +40,14 @@ def play(scorer, client: GameClient, episodes: int, k: int = 1, sample: bool = F
     ep_seed = list(obs["level_seeds"])
     finished, rows, t_start = 0, [], time.perf_counter()
     pending = [None] * num   # last decision row per env, filled with reward/done as the held steps play out
-    pt = PREAMBLE + "\n"
+    pt = preamble(coords) + "\n"
     while finished < episodes:
         states = obs["states"]
         reqs, orders = [], []
         for i in range(num):
             order = option_order(ep_seed[i], states[i]["meta"]["step"])
             orders.append(order)
-            reqs.append(request(serialize(states[i]), order))
+            reqs.append(request(serialize(states[i], coords=coords), order))
         t0 = time.perf_counter()
         scored = scorer.score(reqs, prefix_text=pt)
         t_score = (time.perf_counter() - t0) / num

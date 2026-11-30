@@ -1,0 +1,33 @@
+# Run 1: Kev 0.8B (the cheap end-to-end pass). Model names live here, not in code (CLAUDE.md rule 10).
+run: dagger2
+scorer:
+  backend: kev
+  run: jaredpalmer/kev-0.8b          # Hub repo; revision is recorded per run from the loaded checkpoint
+  dtype: bf16
+  fused: false                       # eager DeltaNet kernels + preamble prefix cache (Phase 1: fused is wrong with a cache)
+game:
+  distribution_mode: hard
+  num: 8                             # envs per batch
+  rand_seed: 0
+levels:
+  train: {start_level: 0, num_levels: 500}
+  heldout: {start_level: 10000, num_levels: 1000}
+agent:
+  k: 2                               # action repeat, chosen at Gate 3 (oracle k=2 is 102% of k=1)
+  sample: false
+  max_steps: 1000
+train:                               # DAgger round 2, threat-weighted, absolute coords, k=2
+  base: Qwen/Qwen3.5-0.8B-Base
+  base_revision: dc7cdfe2ee4154fa7e30f5b51ca41bfa40174e68
+  init_from: runs/dagger1/bc-kev0.8b # warm start from the DAgger 1 adapter + head
+  data: runs/dagger2/bc/train.jsonl
+  epochs: 1
+  lr: 5.0e-5
+  batch: 8
+  accum: 1
+  lora: 16
+  max_state: 1024
+  dtype: bf16
+  seed: 0
+  out: runs/dagger2/bc-kev0.8b
+  merged: checkpoints/dagger2/kev0.8b-starpilot-dagger2

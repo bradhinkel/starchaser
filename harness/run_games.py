@@ -67,12 +67,12 @@ def spawn_server(cfg: dict, split: str, port: int, num: int | None = None):
     raise RuntimeError("game server did not start")
 
 
-def add_labels(df: pd.DataFrame, k: int) -> pd.DataFrame:
+def add_labels(df: pd.DataFrame, k: int, coords: str = "abs") -> pd.DataFrame:
     labs, texts = [], []
     for s in df["state"]:
         st = json.loads(s)
         labs.append(LB.compute(st, k=k))
-        texts.append(serialize(st))
+        texts.append(serialize(st, coords=coords))
     L = pd.DataFrame(labs)
     L.columns = [f"lab_{c}" for c in L.columns]
     out = pd.concat([df.reset_index(drop=True), L], axis=1)
@@ -116,9 +116,12 @@ def main(argv=None):
     p.add_argument("--levels", default=None, help="START:END: play each level once (1 env, reset per level), e.g. 10000:10100")
     p.add_argument("--k", type=int, default=None, help="override the config's action repeat")
     p.add_argument("--run", default=None, help="override scorer.run (e.g. the merged checkpoint dir from train.merge)")
+    p.add_argument("--sample", action="store_true", help="sample actions from the model's probabilities (DAgger "
+                   "data collection); default greedy unless the config says otherwise")
     p.add_argument("--out", required=True)
     a = p.parse_args(argv)
     cfg = yaml.safe_load(open(a.config))
+    coords = cfg.get("serializer", {}).get("coords", "abs")
     if a.k is not None:
         cfg["agent"]["k"] = a.k
     if a.run is not None:
@@ -133,19 +136,19 @@ def main(argv=None):
         else:
             scorer = RandomScorer()
         t0 = time.perf_counter()
-        sample = a.policy == "random" or cfg["agent"]["sample"]
+        sample = a.policy == "random" or cfg["agent"]["sample"] or a.sample
         if a.levels:
             lo, hi = map(int, a.levels.split(":"))
             parts = []
             for lv in range(lo, hi):
                 client.reset(start_level=lv, num_levels=1)
-                d = play(scorer, client, 1, k=k, sample=sample, seed=a.seed + lv)
+                d = play(scorer, client, 1, k=k, sample=sample, seed=a.seed + lv, coords=coords)
                 d = d[d.episode == 0]             # the auto-reset replay of the same level is dropped
                 d["episode"] = lv
                 parts.append(d)
             df = pd.concat(parts, ignore_index=True)
         else:
-            df = play(scorer, client, a.episodes, k=k, sample=sample, seed=a.seed, log_every=500)
+            df = play(scorer, client, a.episodes, k=k, sample=sample, seed=a.seed, log_every=500, coords=coords)
         play_s = time.perf_counter() - t0
         server_cfg = client.info()["config"]
     finally:
@@ -155,12 +158,12 @@ def main(argv=None):
             except Exception:
                 proc.kill()
             proc.wait(timeout=30)
-    df = add_labels(df, k)
+    df = add_labels(df, k, coords)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     for c in ("lab_miss_dist", "lab_safe_hold"):
         df[c] = df[c].map(lambda v: [None if (isinstance(x, float) and math.isnan(x)) else x for x in v])
     df.to_parquet(a.out, index=False)
-    meta = dict(config=cfg, split=a.split, policy=a.policy, episodes=a.episodes, levels=a.levels, seed=a.seed, server=server_cfg,
+    meta = dict(config=cfg, split=a.split, policy=a.policy, sample=bool(sample), coords=coords, episodes=a.episodes, levels=a.levels, seed=a.seed, server=server_cfg,
                 scorer=scorer.info(), git=git_sha(), fork=git_sha("third_party/procgen"),
                 label_constants=dict(T=LB.T_THREAT, R=LB.R_NEAR, H_MISS=LB.H_MISS, H_TTC=LB.H_TTC, D_ENGAGE=LB.D_ENGAGE),
                 play_seconds=play_s, decisions_per_s=len(df) / play_s, summary=summary(df))

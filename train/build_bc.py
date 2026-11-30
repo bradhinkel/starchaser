@@ -58,9 +58,9 @@ def target(row, hard_mix: float, tie_spread: bool = False) -> dict:
     return {i: float(round(x, 6)) for i, x in enumerate(t) if x > 0}
 
 
-def record(row, hard_mix: float, tag: str, tie_spread: bool = False) -> dict:
+def record(row, hard_mix: float, tag: str, tie_spread: bool = False, coords: str = "abs") -> dict:
     st = json.loads(row.state)
-    req = request(serialize(st), option_order(int(row.level_seed), int(row.step)), target=target(row, hard_mix, tie_spread),
+    req = request(serialize(st, coords=coords), option_order(int(row.level_seed), int(row.step)), target=target(row, hard_mix, tie_spread),
                   label=int(row.oracle_action))
     req["_meta"] = {"source": "starpilot_oracle", "id": f"{tag}/{row.level_seed}/{row.step}/{row.src}/{row.dup}",
                     "group_id": f"level/{row.level_seed}", "category": row.cat, "explore": bool(row.explore),
@@ -80,7 +80,10 @@ def main(argv=None):
     ap.add_argument("--dagger", action="append", default=[], help="oracle-labelled MODEL states (oracle/label_states.py)")
     ap.add_argument("--critical_dup", type=int, default=2, help="copies of DAgger states where the model's action was "
                     "deadly (value < -DEADLY) but an escape existed")
+    ap.add_argument("--calm_frac", type=float, default=1.0, help="fraction of non-critical DAgger calm states kept")
+    ap.add_argument("--threat_dup", type=int, default=1, help="copies of every DAgger threat state (lab_bolt_threat_8)")
     ap.add_argument("--tie_spread", action="store_true")
+    ap.add_argument("--coords", default="abs", choices=["abs", "rel"], help="serializer coordinates (harness/serialize.py)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     rng = np.random.default_rng(a.seed)
@@ -124,11 +127,13 @@ def main(argv=None):
         best, mine = V.max(1), V[np.arange(len(dg)), dg.action.astype(int).values]
         hopeless = best < -DEADLY
         critical = (mine < -DEADLY) & ~hopeless
-        keep = dg[~hopeless]
+        drop_calm = (dg.cat == "calm").values & ~critical & (np.random.default_rng([a.seed, 7]).random(len(dg)) >= a.calm_frac)
+        keep = dg[~hopeless & ~drop_calm]
         crit = dg[critical]
-        extra = pd.concat([keep] + [crit] * (a.critical_dup - 1))
-        dag_card = dict(sources=a.dagger, rows=int(len(dg)), hopeless_dropped=int(hopeless.sum()),
-                        critical=int(critical.sum()), critical_dup=a.critical_dup, added=int(len(extra)),
+        thr = keep[keep.cat == "threat"]
+        extra = pd.concat([keep] + [crit] * (a.critical_dup - 1) + [thr] * (a.threat_dup - 1))
+        dag_card = dict(sources=a.dagger, rows=int(len(dg)), hopeless_dropped=int(hopeless.sum()), calm_frac=a.calm_frac, calm_dropped=int((drop_calm & ~hopeless).sum()),
+                        critical=int(critical.sum()), critical_dup=a.critical_dup, threat_dup=a.threat_dup, added=int(len(extra)),
                         category={k: int(v) for k, v in keep.cat.value_counts().items()})
         train = pd.concat([train, extra])
         train = train.iloc[rng.permutation(len(train))]
@@ -139,12 +144,12 @@ def main(argv=None):
     for name, part in (("train", train), ("dev", dev)):
         with (out / f"{name}.jsonl").open("w") as f:
             for row in part.itertuples():
-                f.write(json.dumps(record(row, a.hard_mix, name, a.tie_spread)) + "\n")
+                f.write(json.dumps(record(row, a.hard_mix, name, a.tie_spread, a.coords)) + "\n")
     sha = {n: hashlib.sha256((out / f"{n}.jsonl").read_bytes()).hexdigest() for n in ("train", "dev")}
     from harness.agent import git_sha
     card = dict(sources=a.src, n_source_rows=int(len(df)), n_train=int(len(train)), n_dev=int(len(dev)),
                 dev_levels=a.dev_levels, hard_mix=a.hard_mix, quota=QUOTA, max_dup=a.max_dup, seed=a.seed,
-                composition=comp, dagger=dag_card, tie_spread=a.tie_spread, train_levels=int(train.level_seed.nunique()),
+                composition=comp, dagger=dag_card, tie_spread=a.tie_spread, coords=a.coords, train_levels=int(train.level_seed.nunique()),
                 explore_frac_train=float(train.explore.mean()),
                 oracle_action_dist_train={int(k): int(v) for k, v in train.oracle_action.value_counts().sort_index().items()},
                 category_dev={k: int(v) for k, v in dev.cat.value_counts().items()},

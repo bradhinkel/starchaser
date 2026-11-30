@@ -67,3 +67,28 @@ def test_schema_order_and_request():
     q = r["questions"]["action"]
     assert list(q["criteria"]) == [ACTIONS[a][0] for a in o] and q["label"] == "fire-right"
     assert abs(sum(q["target"].values()) - 1) < 1e-9
+
+
+def test_rel_coords_add_offsets_only_and_abs_is_unchanged():
+    from harness.serialize import PREAMBLE_REL, preamble
+    states = _states(80)
+    REL = re.compile(rf"^({'|'.join(map(re.escape, LABELS.values()))}): x {NUM} y {NUM} dx {NUM} dy {NUM} vx {NUM} vy {NUM}( w {NUM} h {NUM})?( health \d+)?$")
+    for st in states:
+        a, r = serialize(st), serialize(st, coords="rel")
+        assert a.startswith(PREAMBLE) and r.startswith(PREAMBLE_REL) and preamble("rel") == PREAMBLE_REL
+        ba, br = a[len(PREAMBLE):].strip().split("\n"), r[len(PREAMBLE_REL):].strip().split("\n")
+        assert ba[:2] == br[:2] and len(ba) == len(br)
+        sx, sy = st["ship"]["x"], st["ship"]["y"]
+        for la, lr in zip(ba[2:], br[2:]):
+            if la == "Nothing else is visible.":
+                assert lr == la
+                continue
+            assert REL.match(lr), lr
+            assert not BANNED.search(lr), lr
+            # dropping dx/dy gives back the v1 line exactly
+            parts = lr.split(" ")
+            i = parts.index("dx")
+            assert " ".join(parts[:i] + parts[i + 4:]) == la
+            x, y, dx, dy = (float(parts[parts.index(f)+1]) for f in ("x", "y", "dx", "dy"))
+            assert abs(dx - (x - sx)) <= 0.11 and abs(dy - (y - sy)) <= 0.11
+    assert not BANNED.search(PREAMBLE_REL.replace("closest", ""))
