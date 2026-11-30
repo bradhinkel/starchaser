@@ -24,3 +24,22 @@ def test_categories_are_exclusive():
                            lab_bolt_near_3=[True, True, False, False, False],
                            lab_bolt_present=[True, True, True, False, True]))
     assert list(category(df)) == ["threat", "near", "bolt", "calm", "threat"]
+
+
+def test_tie_spread_shares_hard_mass_over_tied_moves_only():
+    v = [-50.0] * 11
+    for i in (1, 2, 7):           # three equally safe moves; fire-right (9) is deadly
+        v[i] = 0.0
+    p = [0.0] * 11
+    for i in (1, 2, 7):
+        p[i] = 1 / 3
+    row = SimpleNamespace(probs=json.dumps(p), oracle_action=7, oracle_values=json.dumps(v))
+    t = target(row, hard_mix=0.5, tie_spread=True)
+    assert sum(t.values()) == pytest.approx(1.0, abs=1e-5)
+    assert t[1] == pytest.approx(t[2]) == pytest.approx(t[7])
+    assert set(t) == {1, 2, 7}
+    # fire-right / stay keep the oracle's tie-break even with tie_spread
+    v2 = [0.0] * 11
+    row2 = SimpleNamespace(probs=json.dumps([1 / 11] * 11), oracle_action=9, oracle_values=json.dumps(v2))
+    t2 = target(row2, hard_mix=0.5, tie_spread=True)
+    assert max(t2, key=t2.get) == 9

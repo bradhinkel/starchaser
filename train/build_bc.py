@@ -27,6 +27,7 @@ from harness.schema import option_order, request
 from harness.serialize import serialize
 
 N_ACTIONS = 11
+DEADLY = 20.0      # an action whose oracle value is below -DEADLY dies in every simulated continuation
 QUOTA = dict(threat=0.20, near=0.25, bolt=0.20, calm=0.35)
 
 
@@ -37,21 +38,33 @@ def category(df: pd.DataFrame) -> pd.Series:
     return pd.Series(np.select([thr, near, bolt], ["threat", "near", "bolt"], "calm"), index=df.index)
 
 
-def target(row, hard_mix: float) -> dict:
+FIRE_RIGHT, STAY, TIE_TOL = 9, 4, 1e-6
+
+
+def target(row, hard_mix: float, tie_spread: bool = False) -> dict:
+    """(1 - hard_mix) * softmax + hard_mix on the oracle's choice. With tie_spread, when the oracle's choice is a move
+    (not fire-right/stay) that is exactly tied with other moves, the hard part is shared equally by those tied actions:
+    the oracle's order among equal moves is arbitrary and unlearnable."""
     p = np.asarray(json.loads(row.probs), dtype=float)
     p = p / p.sum()
     a = int(row.oracle_action)
     t = (1 - hard_mix) * p
-    t[a] += hard_mix
+    tied = [a]
+    if tie_spread and a not in (FIRE_RIGHT, STAY) and isinstance(getattr(row, "oracle_values", None), str):
+        v = np.asarray(json.loads(row.oracle_values), dtype=float)
+        tied = [i for i in range(N_ACTIONS) if v[i] >= v[a] - TIE_TOL]
+    for i in tied:
+        t[i] += hard_mix / len(tied)
     return {i: float(round(x, 6)) for i, x in enumerate(t) if x > 0}
 
 
-def record(row, hard_mix: float, tag: str) -> dict:
+def record(row, hard_mix: float, tag: str, tie_spread: bool = False) -> dict:
     st = json.loads(row.state)
-    req = request(serialize(st), option_order(int(row.level_seed), int(row.step)), target=target(row, hard_mix),
+    req = request(serialize(st), option_order(int(row.level_seed), int(row.step)), target=target(row, hard_mix, tie_spread),
                   label=int(row.oracle_action))
     req["_meta"] = {"source": "starpilot_oracle", "id": f"{tag}/{row.level_seed}/{row.step}/{row.src}/{row.dup}",
-                    "group_id": f"level/{row.level_seed}", "category": row.cat, "explore": bool(row.explore)}
+                    "group_id": f"level/{row.level_seed}", "category": row.cat, "explore": bool(row.explore),
+                    "dagger": bool(getattr(row, "dagger", False))}
     return req
 
 
@@ -64,6 +77,10 @@ def main(argv=None):
     ap.add_argument("--hard_mix", type=float, default=0.5)
     ap.add_argument("--max_dup", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--dagger", action="append", default=[], help="oracle-labelled MODEL states (oracle/label_states.py)")
+    ap.add_argument("--critical_dup", type=int, default=2, help="copies of DAgger states where the model's action was "
+                    "deadly (value < -DEADLY) but an escape existed")
+    ap.add_argument("--tie_spread", action="store_true")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
     rng = np.random.default_rng(a.seed)
@@ -97,18 +114,37 @@ def main(argv=None):
     train["dup"] = train.groupby(level=0).cumcount()
     dev = dev.loc[rng.choice(dev.index.values, size=min(a.n_dev, len(dev)), replace=False)].copy()
     dev["dup"] = 0
+    dag_card = {}
+    if a.dagger:
+        dg = pd.concat([pd.read_parquet(x) for x in a.dagger], ignore_index=True)
+        assert dg.level_seed.max() < 10000
+        dg = dg[~dg.level_seed.between(lo, hi - 1)].copy()          # dev levels stay out
+        dg["src"], dg["cat"] = len(a.src), category(dg)
+        V = np.array([json.loads(v) for v in dg.oracle_values])
+        best, mine = V.max(1), V[np.arange(len(dg)), dg.action.astype(int).values]
+        hopeless = best < -DEADLY
+        critical = (mine < -DEADLY) & ~hopeless
+        keep = dg[~hopeless]
+        crit = dg[critical]
+        extra = pd.concat([keep] + [crit] * (a.critical_dup - 1))
+        dag_card = dict(sources=a.dagger, rows=int(len(dg)), hopeless_dropped=int(hopeless.sum()),
+                        critical=int(critical.sum()), critical_dup=a.critical_dup, added=int(len(extra)),
+                        category={k: int(v) for k, v in keep.cat.value_counts().items()})
+        train = pd.concat([train, extra])
+        train = train.iloc[rng.permutation(len(train))]
+        train["dup"] = train.groupby(level=0).cumcount()
 
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     for name, part in (("train", train), ("dev", dev)):
         with (out / f"{name}.jsonl").open("w") as f:
             for row in part.itertuples():
-                f.write(json.dumps(record(row, a.hard_mix, name)) + "\n")
+                f.write(json.dumps(record(row, a.hard_mix, name, a.tie_spread)) + "\n")
     sha = {n: hashlib.sha256((out / f"{n}.jsonl").read_bytes()).hexdigest() for n in ("train", "dev")}
     from harness.agent import git_sha
     card = dict(sources=a.src, n_source_rows=int(len(df)), n_train=int(len(train)), n_dev=int(len(dev)),
                 dev_levels=a.dev_levels, hard_mix=a.hard_mix, quota=QUOTA, max_dup=a.max_dup, seed=a.seed,
-                composition=comp, train_levels=int(train.level_seed.nunique()),
+                composition=comp, dagger=dag_card, tie_spread=a.tie_spread, train_levels=int(train.level_seed.nunique()),
                 explore_frac_train=float(train.explore.mean()),
                 oracle_action_dist_train={int(k): int(v) for k, v in train.oracle_action.value_counts().sort_index().items()},
                 category_dev={k: int(v) for k, v in dev.cat.value_counts().items()},
