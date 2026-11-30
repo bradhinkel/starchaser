@@ -1,0 +1,23 @@
+{
+ "src": [
+  "runs/run1/bc_trainlv.parquet"
+ ],
+ "k": 2,
+ "params": {
+  "H": 20,
+  "gamma": 0.98,
+  "death": 50.0,
+  "robust": 0.25,
+  "tau": 1.0,
+  "n_random": 2
+ },
+ "seed": 0,
+ "levels": 100,
+ "logged": 4301,
+ "labelled": 4301,
+ "levels_with_mismatch": 0,
+ "oracle_agrees_with_model": 0.6159032783073703,
+ "wall_s": 39.590133490011794,
+ "git": "2eccf102df41abffdb99da03ad410a465a5043ea",
+ "fork": "fc8be6a62a62f5deacf20899e58044297e040234"
+}

@@ -1,0 +1,5 @@
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+dagger1 acc 0.567 target-mass-at-argmax 0.372 CE 1.928 target entropy 1.256 pmax 0.372
+{'acc': {'bolt': 0.481, 'calm': 0.643, 'near': 0.561, 'threat': 0.364}, 'tmass': {'bolt': 0.339, 'calm': 0.397, 'near': 0.384, 'threat': 0.34}, 'ce': {'bolt': 1.986, 'calm': 1.893, 'near': 1.882, 'threat': 1.882}}
+{'fire-right': 336, 'right-down': 49, 'left-down': 46, 'right-up': 42, 'left-up': 38, 'fire-left': 24}

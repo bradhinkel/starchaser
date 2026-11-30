@@ -1,0 +1,23 @@
+{
+ "src": [
+  "runs/dagger1/play_100_475.parquet"
+ ],
+ "k": 2,
+ "params": {
+  "H": 20,
+  "gamma": 0.98,
+  "death": 50.0,
+  "robust": 0.25,
+  "tau": 1.0,
+  "n_random": 2
+ },
+ "seed": 0,
+ "levels": 375,
+ "logged": 16739,
+ "labelled": 16739,
+ "levels_with_mismatch": 0,
+ "oracle_agrees_with_model": 0.6144930999462334,
+ "wall_s": 128.83305458101677,
+ "git": "2eccf102df41abffdb99da03ad410a465a5043ea",
+ "fork": "fc8be6a62a62f5deacf20899e58044297e040234"
+}
