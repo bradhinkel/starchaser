@@ -16,3 +16,19 @@ agent:
   k: 2                               # chosen at Gate 3
   sample: false
   max_steps: 1000
+train:                               # Phase 4 behaviour cloning (flags checked against Kev README + kev-9b training_config.json)
+  base: Qwen/Qwen3.5-9B-Base
+  base_revision: 68c46c4b3498877f3ef123c856ecfde50c39f404
+  init_from: jaredpalmer/kev-9b
+  epochs: 1                          # plan: 1 epoch; a second can continue via --init_from the run
+  lr: 5.0e-5                         # Kev-9B base-recipe rate
+  batch: 4
+  accum: 2                           # effective batch 8, as Kev-9B's recipe
+  lora: 16
+  max_state: 1024
+  dtype: bf16
+  weights_dtype: bf16                # A40 48 GB: fp32 frozen 9B backbone is 36 GB (Kev trained 9B on H100s in fp32)
+  checkpointing: 1
+  seed: 0
+  out: runs/run2/bc-kev9b
+  merged: checkpoints/run2/kev9b-starpilot

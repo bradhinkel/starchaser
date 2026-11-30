@@ -39,7 +39,7 @@ def parity(ref_run: str, merged: Path, dev: str, n: int, device: str) -> dict:
                 break
     out = {}
     probs = {}
-    for name, run, dt in (("adapter_fp32", ref_run, "fp32"), ("merged_bf16", str(merged), "bf16")):
+    for name, run, dt in (("adapter", ref_run, "fp32"), ("merged_bf16", str(merged), "bf16")):   # a bf16-trained adapter loads bf16
         s = KevScorer(ScorerConfig(run=run, dtype=dt, device=device))
         res = []
         for i in range(0, len(reqs), 16):
@@ -47,7 +47,7 @@ def parity(ref_run: str, merged: Path, dev: str, n: int, device: str) -> dict:
         probs[name] = np.stack([r["probs"] for r in res])
         del s
         torch.cuda.empty_cache()
-    a, b = probs["adapter_fp32"], probs["merged_bf16"]
+    a, b = probs["adapter"], probs["merged_bf16"]
     out = dict(n=len(reqs), max_abs_dp=float(np.abs(a - b).max()), mean_abs_dp=float(np.abs(a - b).mean()),
                argmax_agreement=float((a.argmax(1) == b.argmax(1)).mean()))
     return out
@@ -64,7 +64,14 @@ def main(argv=None):
     from kev.checkpoint import Checkpoint, LoadOptions, write_meta
     ck = Checkpoint(a.run)
     assert not ck.full, "already a full-weight checkpoint"
+    trained_bf16 = ck.meta.weights_dtype == "bf16"
+    if trained_bf16:
+        # trained on a bf16 frozen backbone: kev.checkpoint would load it bf16 and unmerged. For the fold, load the base in
+        # fp32 instead (in memory only) so W + delta is computed in fp32 with one rounding, like the fp32-trained runs.
+        ck.meta.weights_dtype = "fp32"
     tok, model = ck.load(a.device, LoadOptions(dtype=None, merge=True))      # fp32 base + fp32 adapter, merged in fp32
+    if trained_bf16:
+        ck.meta.weights_dtype = "bf16"
     out = Path(a.out)
     if out.exists():
         shutil.rmtree(out)
@@ -81,7 +88,7 @@ def main(argv=None):
     torch.cuda.empty_cache()
     rep = dict(run=a.run, out=str(out), weights_sha256=Checkpoint(str(out)).weights_sha256(), fingerprint=fingerprint(out))
     if a.dev:
-        rep["parity_vs_adapter_fp32"] = parity(a.run, out, a.dev, a.n_parity, a.device)
+        rep["parity_vs_adapter"] = parity(a.run, out, a.dev, a.n_parity, a.device)
     (out / "merge_report.json").write_text(json.dumps(rep, indent=1))
     print(json.dumps({k: v for k, v in rep.items() if k != "fingerprint"}, indent=1))
 

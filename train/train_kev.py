@@ -18,7 +18,8 @@ def command(t: dict, data: str) -> list[str]:
     return [sys.executable, "-m", "kev.train", "--data", data, "--base", t["base"], "--base_revision", t["base_revision"],
             "--init_from", t["init_from"], "--epochs", str(t["epochs"]), "--lr", str(t["lr"]), "--batch", str(t["batch"]),
             "--accum", str(t["accum"]), "--lora", str(t["lora"]), "--max_state", str(t["max_state"]), "--dtype", t["dtype"],
-            "--seed", str(t["seed"]), "--device", "cuda", "--out", t["out"]]
+            "--seed", str(t["seed"]), "--device", "cuda", "--out", t["out"],
+            "--weights_dtype", t.get("weights_dtype", "fp32"), "--checkpointing", str(t.get("checkpointing", 0))]
 
 
 def main(argv=None):
