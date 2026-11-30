@@ -1,0 +1,67 @@
+{
+ "sources": [
+  "runs/run1/oracle_train_k2.parquet",
+  "runs/run1/oracle_train_k2_eps.parquet"
+ ],
+ "n_source_rows": 238610,
+ "n_train": 40000,
+ "n_dev": 2000,
+ "dev_levels": "475:500",
+ "hard_mix": 0.5,
+ "quota": {
+  "threat": 0.2,
+  "near": 0.25,
+  "bolt": 0.2,
+  "calm": 0.35
+ },
+ "max_dup": 3,
+ "seed": 0,
+ "composition": {
+  "threat": {
+   "available": 4194,
+   "drawn": 8000,
+   "unique": 3590
+  },
+  "near": {
+   "available": 20594,
+   "drawn": 10000,
+   "unique": 10000
+  },
+  "bolt": {
+   "available": 80566,
+   "drawn": 8000,
+   "unique": 8000
+  },
+  "calm": {
+   "available": 121289,
+   "drawn": 14000,
+   "unique": 14000
+  }
+ },
+ "train_levels": 475,
+ "explore_frac_train": 0.049,
+ "oracle_action_dist_train": {
+  "0": 1569,
+  "1": 5365,
+  "2": 1544,
+  "3": 2169,
+  "5": 2013,
+  "6": 1727,
+  "7": 6259,
+  "8": 1763,
+  "9": 16752,
+  "10": 839
+ },
+ "category_dev": {
+  "calm": 966,
+  "bolt": 806,
+  "near": 184,
+  "threat": 44
+ },
+ "sha256": {
+  "train": "817872b79f2ab6cf38ef832486d9c018a0ea90df6634de9f763c014102f4f429",
+  "dev": "097aeac1f52511ab2f4a66f85b74af07019893e7196a71f63b4ee42d8cd22fbd"
+ },
+ "git": "1cf2f2f102666417df2e3fe4f71286e3bb79e929",
+ "fork": "fc8be6a62a62f5deacf20899e58044297e040234"
+}

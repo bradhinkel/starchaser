@@ -1,0 +1,91 @@
+{
+ "run": "runs/run1/bc-kev0.8b",
+ "out": "checkpoints/run1/kev0.8b-starpilot",
+ "weights_sha256": "8a45a0f9f6ccfc8d9aad080eedee22cac7fbd5ea9ecb3564dbde940ced6f0eb5",
+ "fingerprint": {
+  "model.safetensors": {
+   "file_sha256": "4551bd187c8111cae9304398299ca4b3160d71ebb812243b9a889f1cf862d12b",
+   "n_tensors": 320,
+   "tensors": {
+    "embed_tokens.weight": {
+     "dtype": "BF16",
+     "sha": "608f0ef5537344b9",
+     "sum": 43113.68008068811,
+     "first": [
+      0.01251220703125,
+      0.01416015625,
+      -0.0166015625,
+      -0.01123046875
+     ],
+     "n": 254279680
+    },
+    "layers.12.mlp.down_proj.weight": {
+     "dtype": "BF16",
+     "sha": "69214b1233aef34e",
+     "sum": 2.9538895468140254,
+     "first": [
+      -0.021484375,
+      -0.0250244140625,
+      0.015869140625,
+      -0.01031494140625
+     ],
+     "n": 3670016
+    },
+    "layers.17.linear_attn.in_proj_z.weight": {
+     "dtype": "BF16",
+     "sha": "e12192d176e8495f",
+     "sum": -110.0737769511179,
+     "first": [
+      -0.004425048828125,
+      -0.002899169921875,
+      0.0023193359375,
+      -0.0002880096435546875
+     ],
+     "n": 2097152
+    },
+    "layers.21.linear_attn.dt_bias": {
+     "dtype": "BF16",
+     "sha": "a4bddfddca7a084d",
+     "sum": -4.6484375,
+     "first": [
+      -0.18359375,
+      5.125,
+      -4.65625,
+      2.328125
+     ],
+     "n": 16
+    },
+    "layers.5.linear_attn.dt_bias": {
+     "dtype": "BF16",
+     "sha": "ff26a071cce66e89",
+     "sum": -43.8994140625,
+     "first": [
+      -0.1298828125,
+      -3.859375,
+      -1.1484375,
+      -5.1875
+     ],
+     "n": 16
+    },
+    "norm.weight": {
+     "dtype": "BF16",
+     "sha": "1ef597bf7b98b2de",
+     "sum": 3388.5888671875,
+     "first": [
+      -0.77734375,
+      2.75,
+      2.640625,
+      3.0625
+     ],
+     "n": 1024
+    }
+   }
+  }
+ },
+ "parity_vs_adapter_fp32": {
+  "n": 256,
+  "max_abs_dp": 0.011343389749526978,
+  "mean_abs_dp": 0.000518341432325542,
+  "argmax_agreement": 1.0
+ }
+}
