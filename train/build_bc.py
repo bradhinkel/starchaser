@@ -81,6 +81,7 @@ def main(argv=None):
     ap.add_argument("--critical_dup", type=int, default=2, help="copies of DAgger states where the model's action was "
                     "deadly (value < -DEADLY) but an escape existed")
     ap.add_argument("--calm_frac", type=float, default=1.0, help="fraction of non-critical DAgger calm states kept")
+    ap.add_argument("--bolt_frac", type=float, default=1.0, help="fraction of non-critical DAgger bolt states kept")
     ap.add_argument("--threat_dup", type=int, default=1, help="copies of every DAgger threat state (lab_bolt_threat_8)")
     ap.add_argument("--tie_spread", action="store_true")
     ap.add_argument("--coords", default="abs", choices=["abs", "rel"], help="serializer coordinates (harness/serialize.py)")
@@ -128,11 +129,13 @@ def main(argv=None):
         hopeless = best < -DEADLY
         critical = (mine < -DEADLY) & ~hopeless
         drop_calm = (dg.cat == "calm").values & ~critical & (np.random.default_rng([a.seed, 7]).random(len(dg)) >= a.calm_frac)
+        drop_bolt = (dg.cat == "bolt").values & ~critical & (np.random.default_rng([a.seed, 8]).random(len(dg)) >= a.bolt_frac)
+        drop_calm = drop_calm | drop_bolt
         keep = dg[~hopeless & ~drop_calm]
         crit = dg[critical]
         thr = keep[keep.cat == "threat"]
         extra = pd.concat([keep] + [crit] * (a.critical_dup - 1) + [thr] * (a.threat_dup - 1))
-        dag_card = dict(sources=a.dagger, rows=int(len(dg)), hopeless_dropped=int(hopeless.sum()), calm_frac=a.calm_frac, calm_dropped=int((drop_calm & ~hopeless).sum()),
+        dag_card = dict(sources=a.dagger, rows=int(len(dg)), hopeless_dropped=int(hopeless.sum()), calm_frac=a.calm_frac, bolt_frac=a.bolt_frac, calm_dropped=int((drop_calm & ~drop_bolt & ~hopeless).sum()), bolt_dropped=int((drop_bolt & ~hopeless).sum()),
                         critical=int(critical.sum()), critical_dup=a.critical_dup, threat_dup=a.threat_dup, added=int(len(extra)),
                         category={k: int(v) for k, v in keep.cat.value_counts().items()})
         train = pd.concat([train, extra])
