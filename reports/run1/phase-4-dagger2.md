@@ -136,3 +136,9 @@ Either way, Kev 0.8B (DAgger 3 rel) is the model I'd take into Phase 5. Brad set
 3. **Terminate the stopped pods** that only duplicate laptop data (all but `7gdk0di5otit53`) to stop the disk charges.
 
 **My recommendation:** options 1 and 3. Round 4 can run on its own pod later if the demo needs a stronger player.
+
+## Decision (Brad, 2026-12-01)
+
+**Gate 4 PASSES at a bar of ≥ 50% of the oracle** (≥ 8.4 on held-out), with the unchanged evasion split. Kev 0.8B DAgger 3 rel (68%, `checkpoints/dagger3rel/kev0.8b-starpilot-dagger3rel`) is the model for Phase 5.
+
+The stopped pods `rmmxdc06qo2p5h`, `it7bgt3lkg7x6v`, `9cna93x1jud351`, `cwmauurj1c37re` and `zuqwx5ytz2pum7` were terminated on Brad's OK. Their data is on the laptop, with every checkpoint present. A `list-pods` read afterwards showed only `7gdk0di5otit53` (stopped, Kev 9B checkpoint).

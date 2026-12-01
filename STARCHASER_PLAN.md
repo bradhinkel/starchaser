@@ -326,7 +326,7 @@ starchaser/
 - [ ] Generalization reported: train-level vs held-out-level score gap.
 - [ ] Run 1 only: if Gate 4 fails, the report says whether it looks like capacity (train-level score is also low) or data (train-level fine, held-out poor), and Run 2 goes ahead either way with Brad's OK.
 
-*Run 1 note (2026-12-01):* Brad asked for a lower score bar; the goal is a competent player with a real fear/aggression split, not oracle parity. After three DAgger rounds Kev 0.8B (relative coordinates) scores 68% of the oracle. The new number is proposed in `reports/run1/phase-4-dagger2.md` and set by Brad.
+*Run 1 note (2026-12-01):* Brad asked for a lower score bar; the goal is a competent player with a real fear/aggression split, not oracle parity. After three DAgger rounds Kev 0.8B (relative coordinates) scores 68% of the oracle. Brad set the bar at **≥ 50% of the oracle** on 2026-12-01 (`reports/run1/phase-4-dagger2.md`); Gate 4 passes.
 
 ---
 
