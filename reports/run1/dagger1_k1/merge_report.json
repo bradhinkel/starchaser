@@ -1,0 +1,91 @@
+{
+ "run": "runs/dagger1_k1/bc-kev0.8b",
+ "out": "checkpoints/dagger1_k1/kev0.8b-starpilot-dagger1k1",
+ "weights_sha256": "0d4040d67a625e2c7fa192b5f531e47bb237d411ba2f4975b5b62254e6d13809",
+ "fingerprint": {
+  "model.safetensors": {
+   "file_sha256": "cf8697b4057ab73ec015a70050d95ada1400901d6aed29550bee4f4231ee3a75",
+   "n_tensors": 320,
+   "tensors": {
+    "embed_tokens.weight": {
+     "dtype": "BF16",
+     "sha": "608f0ef5537344b9",
+     "sum": 43113.68008068811,
+     "first": [
+      0.01251220703125,
+      0.01416015625,
+      -0.0166015625,
+      -0.01123046875
+     ],
+     "n": 254279680
+    },
+    "layers.12.mlp.down_proj.weight": {
+     "dtype": "BF16",
+     "sha": "4dce29f2f9032e02",
+     "sum": 2.5156947696814314,
+     "first": [
+      -0.02197265625,
+      -0.0244140625,
+      0.015625,
+      -0.0106201171875
+     ],
+     "n": 3670016
+    },
+    "layers.17.linear_attn.in_proj_z.weight": {
+     "dtype": "BF16",
+     "sha": "6cc2a6a4b48aff5d",
+     "sum": -111.47695337398909,
+     "first": [
+      -0.00445556640625,
+      -0.0030059814453125,
+      0.0022125244140625,
+      -0.000324249267578125
+     ],
+     "n": 2097152
+    },
+    "layers.21.linear_attn.dt_bias": {
+     "dtype": "BF16",
+     "sha": "a4bddfddca7a084d",
+     "sum": -4.6484375,
+     "first": [
+      -0.18359375,
+      5.125,
+      -4.65625,
+      2.328125
+     ],
+     "n": 16
+    },
+    "layers.5.linear_attn.dt_bias": {
+     "dtype": "BF16",
+     "sha": "ff26a071cce66e89",
+     "sum": -43.8994140625,
+     "first": [
+      -0.1298828125,
+      -3.859375,
+      -1.1484375,
+      -5.1875
+     ],
+     "n": 16
+    },
+    "norm.weight": {
+     "dtype": "BF16",
+     "sha": "1ef597bf7b98b2de",
+     "sum": 3388.5888671875,
+     "first": [
+      -0.77734375,
+      2.75,
+      2.640625,
+      3.0625
+     ],
+     "n": 1024
+    }
+   }
+  }
+ },
+ "parity_vs_adapter": {
+  "n": 256,
+  "max_abs_dp": 0.010694369673728943,
+  "mean_abs_dp": 0.000601320352870971,
+  "argmax_agreement": 0.98828125
+ }
+}

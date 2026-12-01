@@ -6,7 +6,7 @@ The plan is `STARCHASER_PLAN.md` (v2). Follow it phase by phase. Starpilot facts
 2. **Public by design.** No secrets/keys. Third-party code only via submodules or pinned downloads, licenses kept.
 3. **Determinism.** Seed everything. Log seed, git SHAs (ours + fork), model revision, config. Log `start_level` and `num_levels`.
 4. **Third-party commands.** Official READMEs (Procgen, Kev, Nimble) win over the plan; record differences in the phase report.
-5. **No derived features in model input.** The serializer emits raw entity fields only — no threat/collision/time_to_impact/safe/distance/nearest fields. A unit test enforces this.
+5. **No derived features in model input.** The serializer emits raw entity fields only — no threat/collision/time_to_impact/safe/distance/nearest fields. A unit test enforces this. Relative coordinates (each object's dx, dy from the ship, serializer `coords: rel`) are a change of coordinates, not a derived feature; Brad approved them on 2026-11-30.
 6. **Visible-only.** Main labels and model input use only non-occluded entities.
 7. **Pre-registration.** `tests/causal_tests.yaml` is committed before any steering run.
 8. **Cost.** Quote the live hourly price before creating any RunPod resource; stop pods when idle; record spend. Stop and ask if the forecast passes $100.

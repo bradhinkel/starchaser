@@ -1,0 +1,23 @@
+{
+ "src": [
+  "runs/dagger2/bc_trainlv.parquet"
+ ],
+ "k": 2,
+ "params": {
+  "H": 20,
+  "gamma": 0.98,
+  "death": 50.0,
+  "robust": 0.25,
+  "tau": 1.0,
+  "n_random": 2
+ },
+ "seed": 0,
+ "levels": 100,
+ "logged": 16561,
+ "labelled": 16561,
+ "levels_with_mismatch": 0,
+ "oracle_agrees_with_model": 0.5457399915464042,
+ "wall_s": 207.85813119501108,
+ "git": "a7245ccd3c0e6e40488b0b377c310ffe107397c7",
+ "fork": "fc8be6a62a62f5deacf20899e58044297e040234"
+}

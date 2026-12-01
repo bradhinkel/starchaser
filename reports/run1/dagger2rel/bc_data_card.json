@@ -1,0 +1,91 @@
+{
+ "sources": [
+  "runs/run1/oracle_train_k2.parquet",
+  "runs/run1/oracle_train_k2_eps.parquet"
+ ],
+ "n_source_rows": 238610,
+ "n_train": 95205,
+ "n_dev": 2000,
+ "dev_levels": "475:500",
+ "hard_mix": 0.5,
+ "quota": {
+  "threat": 0.2,
+  "near": 0.25,
+  "bolt": 0.2,
+  "calm": 0.35
+ },
+ "max_dup": 3,
+ "seed": 0,
+ "composition": {
+  "threat": {
+   "available": 4194,
+   "drawn": 8000,
+   "unique": 3590
+  },
+  "near": {
+   "available": 20594,
+   "drawn": 10000,
+   "unique": 10000
+  },
+  "bolt": {
+   "available": 80566,
+   "drawn": 8000,
+   "unique": 8000
+  },
+  "calm": {
+   "available": 121289,
+   "drawn": 14000,
+   "unique": 14000
+  }
+ },
+ "dagger": {
+  "sources": [
+   "runs/dagger1/label_0_100.parquet",
+   "runs/dagger1/label_100_475.parquet",
+   "runs/dagger2/label_greedy.parquet",
+   "runs/dagger2/label_sample.parquet"
+  ],
+  "rows": 92591,
+  "hopeless_dropped": 835,
+  "calm_frac": 0.15,
+  "calm_dropped": 52964,
+  "critical": 8741,
+  "critical_dup": 2,
+  "threat_dup": 3,
+  "added": 55205,
+  "category": {
+   "bolt": 18499,
+   "calm": 13578,
+   "threat": 3836,
+   "near": 2879
+  }
+ },
+ "tie_spread": true,
+ "coords": "rel",
+ "train_levels": 475,
+ "explore_frac_train": 0.02058715403602752,
+ "oracle_action_dist_train": {
+  "0": 5734,
+  "1": 13419,
+  "2": 5421,
+  "3": 5827,
+  "5": 5234,
+  "6": 5151,
+  "7": 14691,
+  "8": 5531,
+  "9": 32337,
+  "10": 1860
+ },
+ "category_dev": {
+  "calm": 966,
+  "bolt": 806,
+  "near": 184,
+  "threat": 44
+ },
+ "sha256": {
+  "train": "3d2e87f576c6637a968cb17238fea40a5a8219530e4c37bd9f209a0a58c0f2dd",
+  "dev": "fc62624a432781ecab5fcd0b4755b24a3e6b96d8883d248f7e6cdb4b4da4c373"
+ },
+ "git": "fd8bb36e98779bfbb87c84ff843aab50da880ef3",
+ "fork": "fc8be6a62a62f5deacf20899e58044297e040234"
+}

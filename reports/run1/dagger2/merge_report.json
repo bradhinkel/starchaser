@@ -1,0 +1,91 @@
+{
+ "run": "runs/dagger2/bc-kev0.8b",
+ "out": "checkpoints/dagger2/kev0.8b-starpilot-dagger2",
+ "weights_sha256": "43ff6afd3a3c67bec95432227fc0769126effd3a5471bb7a4f11a258f0e62924",
+ "fingerprint": {
+  "model.safetensors": {
+   "file_sha256": "4210f3b8d9dec72b75be99e95a1ec926a6299d943d0b9a58ab1905ee8567071e",
+   "n_tensors": 320,
+   "tensors": {
+    "embed_tokens.weight": {
+     "dtype": "BF16",
+     "sha": "608f0ef5537344b9",
+     "sum": 43113.68008068811,
+     "first": [
+      0.01251220703125,
+      0.01416015625,
+      -0.0166015625,
+      -0.01123046875
+     ],
+     "n": 254279680
+    },
+    "layers.12.mlp.down_proj.weight": {
+     "dtype": "BF16",
+     "sha": "23764accf1a86c47",
+     "sum": 3.4968822387600085,
+     "first": [
+      -0.02099609375,
+      -0.025146484375,
+      0.0162353515625,
+      -0.01043701171875
+     ],
+     "n": 3670016
+    },
+    "layers.17.linear_attn.in_proj_z.weight": {
+     "dtype": "BF16",
+     "sha": "b357f740d2f01831",
+     "sum": -109.99159298761515,
+     "first": [
+      -0.0040283203125,
+      -0.0029754638671875,
+      0.0021514892578125,
+      6.628036499023438e-05
+     ],
+     "n": 2097152
+    },
+    "layers.21.linear_attn.dt_bias": {
+     "dtype": "BF16",
+     "sha": "a4bddfddca7a084d",
+     "sum": -4.6484375,
+     "first": [
+      -0.18359375,
+      5.125,
+      -4.65625,
+      2.328125
+     ],
+     "n": 16
+    },
+    "layers.5.linear_attn.dt_bias": {
+     "dtype": "BF16",
+     "sha": "ff26a071cce66e89",
+     "sum": -43.8994140625,
+     "first": [
+      -0.1298828125,
+      -3.859375,
+      -1.1484375,
+      -5.1875
+     ],
+     "n": 16
+    },
+    "norm.weight": {
+     "dtype": "BF16",
+     "sha": "1ef597bf7b98b2de",
+     "sum": 3388.5888671875,
+     "first": [
+      -0.77734375,
+      2.75,
+      2.640625,
+      3.0625
+     ],
+     "n": 1024
+    }
+   }
+  }
+ },
+ "parity_vs_adapter": {
+  "n": 256,
+  "max_abs_dp": 0.01565605401992798,
+  "mean_abs_dp": 0.0006183071527630091,
+  "argmax_agreement": 0.984375
+ }
+}
