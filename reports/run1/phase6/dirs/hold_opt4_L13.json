@@ -1,0 +1,12 @@
+{
+ "method": "custom: low-minus-high P(hold) class means on no-bolt train states (scratch/fable/holdaxis.py)",
+ "tag": "starpilot",
+ "layer": 13,
+ "pos": "opt4",
+ "proj_on_mean": 3.3908259868621826,
+ "proj_off_mean": 1.7246724367141724,
+ "midpoint_c": 2.5577492117881775,
+ "proj_sd": 1.310378074645996,
+ "steps_mean_proj": 1.2113234996795654,
+ "source": "steps"
+}

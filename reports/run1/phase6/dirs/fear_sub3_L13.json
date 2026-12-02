@@ -1,0 +1,16 @@
+{
+ "method": "custom subspace: top-3 principal directions (uncentred SVD) of trajectory twin differences pooled over the 11 option tokens + decide, 600 train-split pairs (scratch/fable/subspace2.py)",
+ "tag": "starpilot",
+ "layer": 13,
+ "pos": "opt0..opt10+decide",
+ "shape": [
+  3,
+  1024
+ ],
+ "centres": [
+  1.814712405204773,
+  -0.6056361794471741,
+  -0.052655093371868134
+ ],
+ "note": "rows are orthonormal; ablation = pin each row's component to its centre at every post-preamble token"
+}

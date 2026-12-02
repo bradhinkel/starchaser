@@ -1,0 +1,25 @@
+{
+ "method": "diff-means (option-level, custom): mean twin0-twin1 difference of aggression pairs at the fire tokens (right-lane pairs at opt9 = fire-right, left-lane pairs at opt10 = fire-left; train split), then fear_main and hold_opt4_L13 projected out",
+ "tag": "starpilot",
+ "items": "pairs",
+ "kind": "aggression",
+ "layer": 13,
+ "pos": "opt9",
+ "fit_positions": [
+  "opt9",
+  "opt10"
+ ],
+ "midpoint_c": -0.055234745144844055,
+ "proj_on_mean": 0.2265012562274933,
+ "proj_off_mean": -0.3369707465171814,
+ "proj_sd": 0.6623635292053223,
+ "norm2_kept": 0.7581607103347778,
+ "source_direction": "a_fire_perp_L13",
+ "reproduce": [
+  "python scratch/fable/holdaxis.py f_dm_opt4_L13   # hold_opt4_L13",
+  "python scratch/fable/firedir.py 13 --save         # a_fire_L13",
+  "python scratch/fable/orth.py a_fire_L13 a_fire_perp_L13 fear_main,hold_opt4_L13"
+ ],
+ "pos_note": "read-out position for tools (fire-right token); fit on opt9 and opt10",
+ "midpoint_note": "midpoint_c = mean of on/off projections of aggression pairs at their own-side fire token (train split)"
+}

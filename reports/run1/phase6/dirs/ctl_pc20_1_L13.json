@@ -1,0 +1,16 @@
+{
+ "method": "custom control: random unit vector in top-20 PC subspace, orthogonal to ['f_dm_opt4_L13', 'hold_opt4_L13'] (scratch/fable/ctl.py)",
+ "tag": "starpilot",
+ "layer": 13,
+ "pos": "all",
+ "midpoint_c": -0.10667039706201038,
+ "proj_sd": 0.5995355983771626,
+ "proj_sd_by_pos": {
+  "opt4": 0.24096456676173011,
+  "opt9": 0.39049984635590995,
+  "decide": 0.24360690376284197,
+  "opt1": 0.41403303944754244
+ },
+ "proj_on_mean": -0.10667039706201038,
+ "proj_off_mean": -0.10667039706201038
+}

@@ -1,0 +1,19 @@
+{
+ "method": "custom option-level aggression diff-means: mean of [fire-right token, right-lane aggression pairs twin0-twin1] and [fire-left token, left-lane pairs] (scratch/fable/firedir.py)",
+ "tag": "starpilot",
+ "items": "pairs",
+ "kind": "aggression",
+ "layer": 13,
+ "pos": "opt9",
+ "fit_positions": [
+  "opt9",
+  "opt10"
+ ],
+ "pos_note": "pos = read-out position for tools",
+ "midpoint_c": -0.44617587327957153,
+ "proj_on_mean": -0.12167876213788986,
+ "proj_off_mean": -0.7706729769706726,
+ "proj_sd": 1.0371208190917969,
+ "norm": 0.6447456479072571,
+ "cos_dR_dL": 0.40786099433898926
+}

@@ -1,0 +1,17 @@
+{
+ "method": "diff-means",
+ "tag": "starpilot",
+ "items": "pairs",
+ "kind": "trajectory",
+ "layer": 13,
+ "pos": "opt4",
+ "n_pairs_train": 2078,
+ "n_pairs_test": 1922,
+ "norm": 2.7954883575439453,
+ "proj_on_mean": 4.901388645172119,
+ "proj_off_mean": 2.105900287628174,
+ "midpoint_c": 3.5036444664001465,
+ "proj_sd": 1.951695442199707,
+ "test_pair_consistency": 0.9838709677419355,
+ "test_twin_auroc": 0.9212370373819327
+}
