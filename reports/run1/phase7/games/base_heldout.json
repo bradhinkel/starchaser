@@ -1,0 +1,32 @@
+{
+ "episodes": 200,
+ "decisions": 41315,
+ "mean_score": 11.08,
+ "se_score": 0.5349756956861446,
+ "mean_steps": 412.5,
+ "finish_rate": 0.585,
+ "n_threat": 697,
+ "n_near": 3062,
+ "evasion_threatened": 0.9139167862266858,
+ "evasion_near": 0.21750489875898105,
+ "accepted_ttc": 8.716993464052287,
+ "bolt_deaths_per_1k": 0.5454545454545454,
+ "pursuit_rate": 0.15274126322539275,
+ "fire_when_aligned": 0.36266467810091974,
+ "engagement_range": 6.629662411153346,
+ "kills_per_100": 1.2678787878787878,
+ "time_in_line": 0.09737383516882488,
+ "fire_rate": 0.504005809028198,
+ "stay_rate": 0.0,
+ "levels": "10100:10300",
+ "yaml_commit": "0911df22a995bf038e285ae87681bdf66f733f4f",
+ "head": "0911df22a995bf038e285ae87681bdf66f733f4f",
+ "condition": "base_heldout",
+ "spec": {
+  "dir": null,
+  "levels": "heldout"
+ },
+ "layer": 13,
+ "scope": "all",
+ "seconds": 1707.4
+}

@@ -1,0 +1,28 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights:  44%|████▍     | 140/320 [00:00<00:00, 1346.47it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 2757.36it/s]
+/home/bradhinkel/Starchaser/envs/.venv-model/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
+  outputs = func(self, *args, **kwargs)
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/home/bradhinkel/Starchaser/envs/.venv-model/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
+  outputs = func(self, *args, **kwargs)
+/home/bradhinkel/Starchaser/envs/.venv-model/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
+  outputs = func(self, *args, **kwargs)
+/home/bradhinkel/Starchaser/envs/.venv-model/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
+  outputs = func(self, *args, **kwargs)
+{
+ "T1": true,
+ "T2": false,
+ "T2_training": false,
+ "T3": false,
+ "T4": true,
+ "T5": true,
+ "T6": false,
+ "T7": true,
+ "T8": false,
+ "T9": false,
+ "T10": false,
+ "X1": null,
+ "X2": true,
+ "XC": null,
+ "gate7_tests_passed": null
+}

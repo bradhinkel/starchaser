@@ -17,8 +17,8 @@ tuners:                  # live hooks: h <- h + (c - 1)((h.v) - mu) v at every p
     direction: runs/phase6/dirs/aggr_main.npy
     mu: -0.055234745144844055
     meter_pos: opt9      # fire-right token
-    range: [-4.0, 8.0]
-    detents: {-4: passive, 1: normal, 8: eager}   # labels to revisit with the Phase 7 fire-rate results
+    range: [-4.0, 1.0]   # Phase 7: x-4 fire-when-aligned 0.36 -> 0.22 (control -0.002), pursuit up; x8 not specific (XC)
+    detents: {-4: hesitant, 1: normal}
 
 # Demo levels: held-out (never trained on), outside the Phase 7 reserved range 10100-10299.
 levels: [10003, 10011, 10017, 10024, 10032, 10041]
