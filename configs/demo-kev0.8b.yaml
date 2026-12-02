@@ -11,14 +11,14 @@ tuners:                  # live hooks: h <- h + (c - 1)((h.v) - mu) v at every p
     direction: runs/phase6/dirs/fear_main.npy
     mu: 3.5036444664001465
     meter_pos: opt4      # danger meter: projection read at the stay option's closing token (Phase 6)
-    range: [-1.0, 2.0]
-    detents: {-1: fearless, 0: blind, 1: normal, 2: paranoid}
+    range: [-1.0, 1.0]   # Phase 7: c=-1 evasion 0.03, c=-0.5 0.34, c=0 0.87, c=0.5 0.84, c=1 0.91, c=2 0.91 (no effect above 1)
+    detents: {-1: fearless, -0.5: reckless, 1: normal}
   aggression:
     direction: runs/phase6/dirs/aggr_main.npy
     mu: -0.055234745144844055
     meter_pos: opt9      # fire-right token
     range: [-4.0, 8.0]
-    detents: {-4: passive, 1: normal, 8: eager}
+    detents: {-4: passive, 1: normal, 8: eager}   # labels to revisit with the Phase 7 fire-rate results
 
 # Demo levels: held-out (never trained on), outside the Phase 7 reserved range 10100-10299.
 levels: [10003, 10011, 10017, 10024, 10032, 10041]

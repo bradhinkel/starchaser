@@ -21,6 +21,16 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def label(cfg: dict, fear: float, aggression: float) -> str:
+    """'Kev 0.8B', 'Kev 0.8B · fearless', 'Kev 0.8B · fear 0.3 · passive': detent names where a dial sits on one."""
+    parts = [cfg["name"]]
+    for n, c in (("fear", fear), ("aggression", aggression)):
+        if c != 1.0:
+            d = {float(k): v for k, v in cfg["tuners"][n]["detents"].items()}
+            parts.append(d.get(float(c), f"{n} {c:g}"))
+    return " · ".join(parts)
+
+
 class Pilot:
     def __init__(self, config="configs/demo-kev0.8b.yaml"):
         from harness.scorer import KevScorer, ScorerConfig

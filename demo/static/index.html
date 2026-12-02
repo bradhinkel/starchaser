@@ -40,6 +40,10 @@
   .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--dim); }
   .tag.on { color:#000; background:var(--red); border-color:var(--red); }
   .tag.amber.on { background:var(--amber); border-color:var(--amber); }
+  .cmp canvas { width:min(60vh, 44vw); height:min(60vh, 44vw); }
+  .cap { display:flex; justify-content:space-between; gap:10px; margin-top:6px; font-size:14px; font-variant-numeric:tabular-nums; }
+  .cap b { font-weight:650; }
+  .mini { height:8px; margin-top:4px; }
   #recs { max-height:300px; overflow:auto; display:flex; flex-direction:column; gap:4px; }
   #recs button { text-align:left; background:#0f0f18; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px 8px; cursor:pointer; font-size:13px; }
   .help { color:var(--dim); font-size:12.5px; }
@@ -57,9 +61,18 @@
   <button data-m="kev">Model plays</button>
   <button data-m="tuned">Model + tuners</button>
   <button data-m="recs">Recordings</button>
+  <button data-m="compare">Side by side</button>
 </nav>
 <div id="wrap">
-  <div id="screen"><canvas id="cv" width="512" height="512"></canvas><div id="banner"></div></div>
+  <div id="screens" style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center">
+    <div id="screen" style="position:relative"><canvas id="cv" width="512" height="512"></canvas><div id="banner"></div>
+      <div class="cap hide" id="cap0"><b id="lab0"></b><span id="sc0"></span></div>
+      <div class="meter mini hide" id="mm0"><div id="dg0" style="background:linear-gradient(90deg,#3a6,#fb4,#f44)"></div></div></div>
+    <div id="screen2" class="hide" style="position:relative"><canvas id="cv2" width="512" height="512"></canvas><div class="banner2" id="banner2"
+      style="position:absolute;left:0;right:0;top:42%;text-align:center;font-size:22px;font-weight:700;text-shadow:0 2px 8px #000;pointer-events:none"></div>
+      <div class="cap" id="cap1"><b id="lab1"></b><span id="sc1"></span></div>
+      <div class="meter mini" id="mm1"><div id="dg1" style="background:linear-gradient(90deg,#3a6,#fb4,#f44)"></div></div></div>
+  </div>
   <div id="side">
     <div class="row"><span class="lbl">Level</span>
       <select id="level"></select></div>
@@ -78,7 +91,8 @@
       <div class="dial" style="margin-top:10px"><div class="row"><span class="h">Aggression</span><span id="av">1</span></div>
         <input type="range" id="aggr" step="0.25"><div class="ticks" id="aticks"></div></div>
       <p class="help">Each dial rescales one direction in the model's layer-13 activations:
-        1 is the model as trained, 0 erases the signal, negative values invert it. These are live hooks, not weight edits.</p>
+        1 is the model as trained, 0 erases the signal, negative values invert it. These are live hooks, not weight edits.
+        Fear only turns down: on this model, pushing it above 1 changed nothing in testing.</p>
     </div>
 
     <div id="p-kev" class="hide">
@@ -86,10 +100,19 @@
       <p class="help" id="where"></p>
     </div>
 
+    <div class="row hide" id="speedrow"><span class="lbl">Replay speed</span>
+      <select id="speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
     <div id="p-recs" class="hide">
-      <div class="row"><span class="h">Recordings</span>
-        <select id="speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+      <div class="h">Recordings</div>
       <div id="recs"></div>
+    </div>
+
+    <div id="p-compare" class="hide">
+      <div class="lbl">Left</div><select id="ra" style="width:100%"></select>
+      <div class="lbl" style="margin-top:8px">Right</div><select id="rb" style="width:100%"></select>
+      <div style="margin-top:10px"><button class="go" id="cgo">Play both</button></div>
+      <p class="help">Both replays start together on the same level, frame for frame. The bar under each screen is
+        that model's danger meter: what its fear direction reads at that moment, before any tuning.</p>
     </div>
 
     <div id="p-mind" class="hide">
@@ -118,13 +141,22 @@ function show(m) {
   $('p-kev').classList.toggle('hide', !(m === 'kev' || m === 'tuned'));
   $('p-tuners').classList.toggle('hide', m !== 'tuned');
   $('p-recs').classList.toggle('hide', m !== 'recs');
-  $('p-mind').classList.toggle('hide', m === 'human');
+  $('p-compare').classList.toggle('hide', m !== 'compare');
+  $('speedrow').classList.toggle('hide', !(m === 'recs' || m === 'compare'));
+  $('p-mind').classList.toggle('hide', m === 'human' || m === 'compare');
+  $('level').closest('.row').classList.toggle('hide', m === 'recs' || m === 'compare');
+  $('screens').classList.toggle('cmp', m === 'compare'); $('screen2').classList.toggle('hide', m !== 'compare');
+  ['cap0', 'mm0'].forEach(i => $(i).classList.toggle('hide', m !== 'compare'));
+  if (m === 'compare') loadCompare();
   $('err').textContent = '';
   if (m === 'recs') loadRecs();
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { stop(); show(b.dataset.m); });
 
-function stop() { if (sock) { sock.onclose = null; sock.close(); sock = null; } $('hgo').textContent = 'Start'; $('banner').textContent = ''; }
+let pair = [];
+function stop() { if (sock) { sock.onclose = null; sock.close(); sock = null; }
+  pair.forEach(s => { s.onclose = null; s.close(); }); pair = [];
+  $('hgo').textContent = 'Start'; $('banner').textContent = ''; $('banner2').textContent = ''; }
 function frame(m) {
   if (m.img) img.src = 'data:image/jpeg;base64,' + m.img;
   $('score').textContent = m.score ?? 0;
@@ -214,7 +246,33 @@ function replay(id) {
     if (m.type === 'end') { $('banner').textContent = `Game over · ${m.score} points`;
       $('status').textContent = m.verified === false ? 'replay did not match the recording!' : ''; } };
 }
-$('speed').onchange = () => sock && sock.readyState === 1 && sock.send(JSON.stringify({type: 'speed', value: +$('speed').value}));
+$('speed').onchange = () => [sock, ...pair].forEach(s => s && s.readyState === 1 && s.send(JSON.stringify({type: 'speed', value: +$('speed').value})));
+
+// ---- side by side: two recordings replayed in lockstep (both sockets open paused, then start together)
+const img2 = new Image(), ctx2 = $('cv2').getContext('2d'); ctx2.imageSmoothingEnabled = false;
+img2.onload = () => ctx2.drawImage(img2, 0, 0, 512, 512);
+async function loadCompare() {
+  const rs = (await (await fetch('/api/recordings')).json()).filter(r => r.kind === 'kev' || r.kind === 'human');
+  const opt = r => `<option value="${r.id}">${r.label || r.model} · level ${r.level} · ${r.score} pts</option>`;
+  $('ra').innerHTML = $('rb').innerHTML = rs.map(opt).join('');
+  const want = new URLSearchParams(location.search).get('pair');
+  if (want) { const [a, b] = want.split(','); $('ra').value = a; $('rb').value = b; }
+  else if (rs.length > 1) $('rb').value = rs[1].id;
+}
+function comparePlay(a, b) {
+  stop(); let ready = 0;
+  const views = [{img, ban: 'banner', lab: 'lab0', sc: 'sc0', dg: 'dg0'}, {img: img2, ban: 'banner2', lab: 'lab1', sc: 'sc1', dg: 'dg1'}];
+  pair = [a, b].map((id, i) => { const v = views[i], s = new WebSocket(`${wsBase}/ws/replay/${id}?paused=1`);
+    s.onopen = () => { s.send(JSON.stringify({type: 'speed', value: +$('speed').value}));
+      if (++ready === 2) pair.forEach(p => p.send(JSON.stringify({type: 'pause', value: false}))); };
+    s.onmessage = ev => { const m = JSON.parse(ev.data);
+      if (m.type === 'meta') $(v.lab).textContent = m.recording.label || m.recording.model;
+      if (m.type === 'frame') { if (m.img) v.img.src = 'data:image/jpeg;base64,' + m.img; $(v.sc).textContent = `${m.score ?? 0} pts`;
+        if (m.danger !== undefined) $(v.dg).style.width = Math.max(0, Math.min(100, 100 * m.danger / 6)).toFixed(1) + '%'; }
+      if (m.type === 'end') $(v.ban).textContent = `Game over · ${m.score} points`; };
+    return s; });
+}
+$('cgo').onclick = () => comparePlay($('ra').value, $('rb').value);
 
 async function loadRecs() {
   const rs = await (await fetch('/api/recordings')).json();
@@ -228,7 +286,9 @@ async function loadRecs() {
   $('level').innerHTML = INFO.levels.map(l => `<option>${l}</option>`).join('');
   $('where').textContent = `The model runs ${INFO.where}. It decides every ${INFO.k} frames.`;
   dial('fear', 'fticks', 'fv', INFO.tuners.fear); dial('aggr', 'aticks', 'av', INFO.tuners.aggression);
-  buildBars(); show('human');
+  buildBars();
+  const q = new URLSearchParams(location.search);
+  show(q.get('pair') ? 'compare' : 'human');
   const h = await (await fetch('/api/health')).json();
   if (!h.ok) $('where').textContent += ` (Model backend offline: ${h.error || 'unreachable'}.)`;
 })();

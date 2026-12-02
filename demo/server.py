@@ -31,6 +31,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from PIL import Image
 
+from demo.pilot import label
 from game.env import level_env
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -177,8 +178,7 @@ def build_app(a) -> FastAPI:
                 raise HTTPException(502, f"pilot: {type(e).__name__}: {e}")
         if "error" in rec:
             raise HTTPException(502, rec["error"])
-        tuned = fear != 1.0 or aggression != 1.0
-        rec["label"] = f"{cfg['name']}" + (f" · fear {fear:g} · aggression {aggression:g}" if tuned else "")
+        rec["label"] = label(cfg, fear, aggression)
         rid = recs.save(rec)
         return dict(id=rid, score=rec["score"], steps=rec["steps"], seconds=rec["seconds"], level_complete=rec["level_complete"])
 
@@ -188,7 +188,7 @@ def build_app(a) -> FastAPI:
         rec = recs.get(rid)
         env = level_env(int(rec["level"]), distribution_mode=mode, render_hires=True)
         frames = frame_actions(rec)
-        state = {"paused": False, "speed": 1.0}
+        state = {"paused": sock.query_params.get("paused") == "1", "speed": 1.0}   # compare view starts both paused
 
         async def reader():
             while True:
