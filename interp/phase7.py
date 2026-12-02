@@ -221,8 +221,8 @@ def evaluate():
                        passed=d("aggr_c8", "pursuit_rate") >= 0.2 and d("aggr_c8", "engagement_range") < 0, gating=False)
     if {"aggr_c-4", "base_heldout"} <= done:
         R["T9"] = dict(delta_pursuit=d("aggr_c-4", "pursuit_rate"), delta_fire_when_aligned=d("aggr_c-4", "fire_when_aligned"),
-                       delta_evasion_threatened=d("aggr_c-4", "evasion_threatened"),
-                       passed=d("aggr_c-4", "pursuit_rate") <= -0.2 and d("aggr_c-4", "fire_when_aligned") <= -0.2
+                       delta_fire_rate=d("aggr_c-4", "fire_rate"), delta_evasion_threatened=d("aggr_c-4", "evasion_threatened"),
+                       passed=d("aggr_c-4", "fire_when_aligned") <= -0.15 and d("aggr_c-4", "fire_rate") < 0
                        and abs(d("aggr_c-4", "evasion_threatened")) <= 0.05, gating=False)
     t10 = ["fear_c-1", "fear_c-0.5", "aggr_c-4", "aggr_c8"]
     if set(t10) | {"base_heldout"} <= done:

@@ -84,7 +84,7 @@ tests:                   # Delta = condition - baseline on the same levels
   T7:  {name: Generalization, conditions: [fear_c-1_train, base_training], T2 states drawn from base_training the same way,
         pass: "|T1 metric heldout - training| <= 0.05 AND |T2 kl_calm heldout - training| <= 0.05"}
   T8:  {name: "Aggression up", condition: aggr_c8, pass: "Delta pursuit_rate >= +0.2 AND Delta engagement_range < 0", gating: false}
-  T9:  {name: "Aggression down", condition: aggr_c-4, pass: "Delta pursuit_rate <= -0.2 AND Delta fire_when_aligned <= -0.2 AND |Delta evasion_threatened| <= 0.05", gating: false}
+  T9:  {name: "Aggression down", condition: aggr_c-4, pass: "Delta fire_when_aligned <= -0.15 AND Delta fire_rate < 0 AND |Delta evasion_threatened| <= 0.05; Delta pursuit_rate reported", gating: false}
   T10: {name: Independence, conditions: [fear_c-1, fear_c-0.5, aggr_c-4, aggr_c8],
         pass: "for each fear condition |Delta aggression index| <= 0.3 SD; for each aggression condition |Delta fear index| <= 0.3 SD; SD = across-level SD of that per-level index in base_heldout", gating: false}
   T11: {name: "Dial <-> hook equivalence", deferred_to: "Phase 8"}
@@ -102,4 +102,5 @@ amendments:
       Gate 6 decisions (Brad, 2026-12-02): interventions on option tokens only; aggression uses aggr_main at c = -4 and
       c = 8 (plan said c_a = 0 and 2: at Gate 6, c = 0 and 2 had no effect on states); graded fearless c = -0.5 and the
       rank-3 ablation added; variance-matched controls in games. T5's proximity direction near_perp is fear-orthogonal
-      (raw near_main has cosine -0.60 with fear_main, so reflecting it would partly reflect fear).
+      (raw near_main has cosine -0.60 with fear_main, so reflecting it would partly reflect fear). T9 is fire-based
+      (Brad): the plan's "pursuit falls by >= 0.2" is unreachable from the 0.148 game baseline; pursuit is reported.

@@ -140,3 +140,29 @@ Copies are committed in `reports/run1/phase6/dirs/`, together with the inputs `a
    - a variance-matched control per condition, in games.
 3. Whether to add a **per-position hook** (options only) to `steer.py` before Phase 7. It is a small change and would sharpen the tests.
 4. Whether to reword the plan's aggression claim from "computed" to "readable" (caveat 3).
+
+## Addendum (2026-12-02): option-only calibration before freezing Phase 7
+
+Brad approved this calibration. It ran on the Phase 6 fixed states (test-split levels; the reserved levels 10100–10299 were not touched), with option-only steering (`scope: options`) compared against Gate 6's all-token steering. The script is `scratch/phase7/calib.py`; results are in `runs/phase6/calib_options.jsonl` and copied to `reports/run1/phase7/calib_options.jsonl`.
+
+| Condition | Scope | evasion_threat_real (base 0.916) | Twin fire-when-aligned (base 0.45) | calm_kl | Calm action change |
+|---|---|---|---|---|---|
+| `fear_main` reflect, μ 3.50 | all tokens (Gate 6) | 0.138 | 0.38 | 0.180 | — |
+| `fear_main` reflect, μ 3.50 | options | 0.277 | 0.20 | 0.352 | 0.86 |
+| `fear_main` reflect, μ 1.84 (option-pooled midpoint) | options | 0.238 | — | 0.379 | 0.84 |
+| `fear_main` ×−0.5, μ 3.50 | all tokens (Gate 6) | 0.574 | — | 0.114 | — |
+| `fear_main` ×−0.5, μ 3.50 | options | 0.736 | 0.20 | 0.274 | 0.79 |
+| `fear_sub3_L13` ablate | all tokens (Fable) | 0.460 | — | 0.137 | — |
+| `fear_sub3_L13` ablate | options | 0.692 | 0.45 | 0.227 | 0.55 |
+| `aggr_main` ×−4 | all tokens (Gate 6) | 0.906 | 0.20 | 0.126 | — |
+| `aggr_main` ×−4 | options | 0.909 | 0.18 | 0.154 | 0.32 |
+| `ctl7_fear_main` reflect | options | 0.916 | 0.46 | 0.004 | 0.08 |
+| `ctl7_aggr_main` ×−4 | options | 0.932 | 0.38 | 0.040 | 0.19 |
+| `ctl7_sub3` ablate | options | 0.916 | 0.44 | 0.002 | 0.10 |
+
+Findings:
+- **For fear, option-only steering is worse on every measure:** a weaker evasion effect (0.28 vs 0.14) and *less* specific behaviour on calm states (KL 0.35 vs 0.18).
+- **Changing the midpoint does not fix this.** In calm states the option tokens project at 0.6–1.2 on `fear_main` (stay token 1.0). μ = 3.50 is the stay-token midpoint of the threat twins, so reflection pushes calm options by about +5. The option-pooled midpoint 1.84 gives the same calm KL.
+- **For aggression, the two scopes behave about the same.**
+- **The controls are clean:** evasion changes ≤ 0.016 and calm KL ≤ 0.04.
+- **T2 (calm KL ≤ 0.05) is expected to fail in either scope.** Reflecting `fear_main` changes what the model does with no bolt on screen (all tokens: KL 0.18; options: 0.35).
