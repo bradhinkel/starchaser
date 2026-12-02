@@ -1,0 +1,34 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 11136.00it/s]
+/home/bradhinkel/Starchaser/envs/.venv-model/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
+  outputs = func(self, *args, **kwargs)
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/home/bradhinkel/Starchaser/envs/.venv-model/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
+  outputs = func(self, *args, **kwargs)
+10000  trained  501 steps  13.0 pts  |  fear -1:  105 steps death 5  contrast -1.00  (14s)
+10001  trained  501 steps  16.0 pts  |  fear -1:  129 steps death 2  contrast 6.29  (28s)
+10002  trained  501 steps  15.0 pts  |  fear -1:   48 steps death 4  contrast -1.00  (39s)
+10003  trained  276 steps   3.0 pts  |  fear -1:   48 steps death 4  contrast -1.00  (46s)
+10004  trained  502 steps  16.0 pts  |  fear -1:  369 steps death 2  contrast 3.10  (63s)
+10005  trained  501 steps  16.0 pts  |  fear -1:   90 steps death 3  contrast 6.81  (76s)
+10006  trained  501 steps  17.0 pts  |  fear -1:   62 steps death 2  contrast 7.18  (87s)
+10007  trained  297 steps   3.0 pts  |  fear -1:  189 steps death 3  contrast 2.45  (97s)
+10008  trained  438 steps   1.0 pts  |  fear -1:   36 steps death 2  contrast 5.90  (107s)
+10009  trained  421 steps   7.0 pts  |  fear -1:   71 steps death 3  contrast 5.26  (117s)
+10010  trained  134 steps   0.0 pts  |  fear -1:   83 steps death 2  contrast 2.23  (121s)
+10011  trained  501 steps  22.0 pts  |  fear -1:  101 steps death 2  contrast 6.66  (134s)
+10012  trained  501 steps  15.0 pts  |  fear -1:  105 steps death 2  contrast 6.61  (146s)
+10013  trained  501 steps  13.0 pts  |  fear -1:  164 steps death 2  contrast 5.82  (159s)
+10014  trained  501 steps  15.0 pts  |  fear -1:   81 steps death 3  contrast 6.93  (172s)
+10015  trained  216 steps   2.0 pts  |  fear -1:   36 steps death 2  contrast 3.68  (177s)
+10016  trained  501 steps  15.0 pts  |  fear -1:  142 steps death 3  contrast 6.12  (190s)
+10017  trained  509 steps  17.0 pts  |  fear -1:   51 steps death 2  contrast 7.41  (202s)
+10018  trained  509 steps  24.0 pts  |  fear -1:   74 steps death 3  contrast 7.10  (213s)
+10019  trained  160 steps   0.0 pts  |  fear -1:   91 steps death 3  contrast 2.39  (218s)
+10020  trained  501 steps  14.0 pts  |  fear -1:  110 steps death 2  contrast 6.54  (231s)
+10021  trained  501 steps  21.0 pts  |  fear -1:   53 steps death 2  contrast 7.30  (243s)
+10022  trained  322 steps   3.0 pts  |  fear -1:  323 steps death 2  contrast 0.91  (257s)
+10023  trained  501 steps  12.0 pts  |  fear -1:  230 steps death 3  contrast 4.94  (273s)
+10024  trained  518 steps  20.0 pts  |  fear -1:  260 steps death 3  contrast 4.71  (290s)
+10025  trained  488 steps  11.0 pts  |  fear -1:   74 steps death 3  contrast 5.89  (303s)
+10026  trained  501 steps  12.0 pts  |  fear -1:   68 steps death 2  contrast 7.10  (316s)

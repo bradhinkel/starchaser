@@ -1,5 +1,8 @@
 # Run 1 · Phase 7 — Causal tests (Kev 0.8B) · Gate 7
 
+> **Gate 7 APPROVED by Brad on 2026-12-02, with the T2 failure.** Amendment 1 (T3 tolerance) accepted and recorded in
+> `tests/causal_tests.yaml`. Project paused afterwards; see "Paused state" at the end.
+
 **Verdict:** Gate 7 does not pass as pre-registered. **T2 (specificity) fails.** We expected this when we chose all-token scope at calibration (Gate 6 addendum).
 
 The other five gating tests pass:
@@ -177,3 +180,17 @@ The laptop is slower than the planned 24 GB card, and there are 27 conditions ra
 1. Approve Gate 7 with T2 failed and documented (recommended), or require a new, specific intervention form before Phase 8.
 2. Approve Amendment 1 (T3 tolerance), or keep the literal code result (T3 fail).
 3. What comes next: Phase 8 (weight edits and T11), or Run 2 (Kev 9B) first for the pitch's 0.8B vs 9B comparison.
+
+## Paused state (2026-12-02, about 23:05 UTC)
+
+**Laptop:** nothing is running.
+- The Phase 7 run and eval are finished.
+- The demo page server and its game server are stopped. Restart with `source scripts/env.sh && python -m demo.server --port 8020`.
+
+**Demo pair recorder:** stopped at 26 of 100 levels. Nothing was saved, because the script writes only at the end. Rerunning it takes about 20 min: `PYTHONPATH=. envs/.venv-model/bin/python -m demo.record_pairs`. In the partial log, levels 10023, 10024 and 10025 had strong contrasts.
+
+**RunPod:** the only pod is `starchaser-run2-bc` (7gdk0di5otit53, A40), already EXITED.
+- Its disk still bills while it is stopped.
+- The two serverless endpoints (danger-switch-demo, toolrouter-demo) belong to the other demos and scale to 0 workers. They were not touched.
+
+**Next, when resumed:** record the demo pairs; then Phase 8 or Run 2 (Brad's choice).

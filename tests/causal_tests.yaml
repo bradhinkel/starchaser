@@ -105,3 +105,10 @@ amendments:
       rank-3 ablation added; variance-matched controls in games. T5's proximity direction near_perp is fear-orthogonal
       (raw near_main has cosine -0.60 with fear_main, so reflecting it would partly reflect fear). T9 is fire-based
       (Brad): the plan's "pursuit falls by >= 0.2" is unreachable from the 0.148 game baseline; pursuit is reported.
+  - id: 1
+    date: 2026-12-02
+    reason: >-
+      Gate 7 review (Brad, 2026-12-02): T3 compares Spearman rho with a tolerance of 1e-9. The exact rank statistic was
+      1 - 6*2/(5*24) = 0.9, equal to the threshold; scipy returned 0.8999999999999998. T3 counts as a pass (at the
+      threshold, not with margin). runs/phase7/tests.json keeps the original false. Made after the results; no other test
+      or threshold changes.
