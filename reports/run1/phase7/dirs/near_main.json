@@ -1,0 +1,21 @@
+{
+ "method": "diff-means on real steps (T5 proximity control): mean(bolt_near_3 & ~bolt_threat_8) - mean(bolt_present & ~bolt_near_3 & ~bolt_threat_8), train split (level_split seed 0)",
+ "tag": "starpilot",
+ "items": "steps",
+ "layer": 13,
+ "pos": "opt4",
+ "n_on_train": 708,
+ "n_off_train": 3551,
+ "norm": 0.5447396039962769,
+ "proj_on_mean": -0.257150262594223,
+ "proj_off_mean": -0.8018898367881775,
+ "midpoint_c": -0.5295200347900391,
+ "proj_sd": 0.7682780623435974,
+ "test_auroc_near_vs_far": 0.7012183688708205,
+ "cos_fear_main": -0.5950531363487244,
+ "head_max_abs_cos": {
+  "q": 0.14167910814285278,
+  "k": 0.17369452118873596
+ },
+ "fear_main_test_auroc_near_vs_far": 0.4072421803700324
+}

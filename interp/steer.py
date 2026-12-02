@@ -1,8 +1,8 @@
 """Phase 6 interventions on Kev (GPU; the laptop RTX 5070 is enough for 0.8B).
 
-Every intervention is a forward hook on decoder layer L (interp.hooks.ResidualHooks.steer) applied to every token
-AFTER the shared rules preamble (the preamble's cache is built once, unhooked): the state lines, the question, every
-option and <decide>. Modes, for a unit direction v and a centre c:
+Every intervention is a forward hook on decoder layer L (interp.hooks.ResidualHooks.steer) applied (scope 'all', the
+Phase 6 default) to every token AFTER the shared rules preamble (the preamble's cache is built once, unhooked): the state lines, the question, every
+option and <decide>; or (scope 'options', Phase 7) only to the tokens of the option spans. Modes, for a unit direction v and a centre c:
   ablate   h <- h - ((h.v) - c) v          pin the component to c (the class midpoint)
   reflect  h <- h - 2((h.v) - c) v         mirror about the midpoint (on <-> off)
   scale    h <- h + (alpha-1)((h.v) - c) v
@@ -44,15 +44,33 @@ def load_scorer(tag: str):
     return s
 
 
-def steer_ctx(s, layer=None, v=None, mode=None, alpha=1.0, c=0.0):
+def option_span(s) -> tuple[int, int]:
+    """Token ids that open and close each option in Kev's encoding (<|box_start|> name: text <|box_end|>)."""
+    return tuple(int(s.tok.convert_tokens_to_ids(t)) for t in ("<|box_start|>", "<|box_end|>"))
+
+
+def steer_ctx(s, layer=None, v=None, mode=None, alpha=1.0, c=0.0, scope="all"):
+    """scope 'all': every post-preamble token (Phase 6). scope 'options': only the tokens of the option spans
+    (Phase 7, Gate 6 decision). v may be [k, d] with orthonormal rows and c a length-k list: one hook per row, which for
+    ablate equals pinning the k-dim subspace (rows orthonormal, so the per-row projections are independent)."""
     if v is None:
         return nullcontext()
     import torch
+    from contextlib import ExitStack
     from interp.hooks import ResidualHooks
-    vt = torch.tensor(np.asarray(v, dtype=np.float32))
-    if mode == "ablate":
-        return ResidualHooks(s.backbone).steer(layer, vt, mode="scale", alpha=0.0, c=c)
-    return ResidualHooks(s.backbone).steer(layer, vt, mode=mode, alpha=alpha, c=c)
+    if scope not in ("all", "options"):
+        raise ValueError(scope)
+    span = option_span(s) if scope == "options" else None
+    V = np.atleast_2d(np.asarray(v, dtype=np.float32))
+    C = np.broadcast_to(np.asarray(c, dtype=np.float64), (len(V),))
+    if len(V) > 1 and not np.allclose(V @ V.T, np.eye(len(V)), atol=1e-4):
+        raise ValueError("subspace rows must be orthonormal")
+    m, a = ("scale", 0.0) if mode == "ablate" else (mode, alpha)
+    stack = ExitStack()
+    hooks = ResidualHooks(s.backbone)
+    for vi, ci in zip(V, C):
+        stack.enter_context(hooks.steer(layer, torch.tensor(vi), mode=m, alpha=a, c=float(ci), span=span))
+    return stack
 
 
 def random_direction(d: int, seed: int) -> np.ndarray:
@@ -191,19 +209,19 @@ def baseline_probs(s, tag: str, rows) -> np.ndarray:
     return P0
 
 
-def state_condition(s, tag, layer=None, v=None, mode=None, alpha=1.0, c=0.0) -> dict:
+def state_condition(s, tag, layer=None, v=None, mode=None, alpha=1.0, c=0.0, scope="all") -> dict:
     rows = eval_states()
     P0 = baseline_probs(s, tag, rows)
     if v is None:
         return state_metrics(rows, P0)
-    with steer_ctx(s, layer, v, mode, alpha, c):
+    with steer_ctx(s, layer, v, mode, alpha, c, scope):
         P = score_states(s, rows)
     return state_metrics(rows, P, P0)
 
 
 # ------------------------------------------------------------------------------------------------ games
 def game_condition(s, levels: str = "10000:10050", layer=None, v=None, mode=None, alpha=1.0, c=0.0, port=5711,
-                   log_path: str | None = None) -> dict:
+                   log_path: str | None = None, scope="all", allow_reserved=False) -> dict:
     import yaml
 
     from eval.metrics import compute
@@ -211,7 +229,7 @@ def game_condition(s, levels: str = "10000:10050", layer=None, v=None, mode=None
     from harness.agent import play
     from harness.run_games import add_labels, spawn_server
     lo, hi = map(int, levels.split(":"))
-    if set(range(lo, hi)) & set(RESERVED):
+    if set(range(lo, hi)) & set(RESERVED) and not allow_reserved:
         raise SystemExit(f"levels {levels} overlap the Phase 7 reserved range 10100-10299")
     cfg = yaml.safe_load(open(CONFIG))
     k = int(cfg["agent"]["k"])
@@ -219,7 +237,7 @@ def game_condition(s, levels: str = "10000:10050", layer=None, v=None, mode=None
     client = GameClient(f"tcp://127.0.0.1:{port}")
     parts = []
     try:
-        with steer_ctx(s, layer, v, mode, alpha, c):
+        with steer_ctx(s, layer, v, mode, alpha, c, scope):
             for lv in range(lo, hi):
                 client.reset(start_level=lv, num_levels=1)
                 d = play(s, client, 1, k=k, sample=False, seed=lv, coords="rel")

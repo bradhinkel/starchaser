@@ -394,6 +394,15 @@ Stretch: does an `occluded_threat` representation exist when occluded entities a
 - [ ] Aggression direction: `enemy_engageable_d` probe AUROC ≥ 0.85 with selectivity ≥ 0.2, and |cosine| ≤ 0.2 with the head (it must not just be the "fire" output direction).
 - [ ] Fear–aggression relationship reported: the cosine per layer, plus a cross-steering matrix (steer fear → change in the aggression index, and the reverse). This sets whether the demo has one dial or two.
 
+**Run 1 amendment (Brad, 2026-12-02, Gate 6 approved; `reports/run1/phase-6.md`):**
+- **Aggression is "readable", not "computed".** `enemy_engageable_8` is already readable from the raw input (logistic 0.852, MLP 0.930) and from the base model (0.893), so the claim for aggression is that the tuned model *reads* it, not that tuning computed it. The model's aggression is already high (it fires right in about half of all states), and the dial mainly turns it **down**.
+- **Directions:** fear = `fear_main` (L13, stay token, diff-means on trajectory pairs); aggression = `aggr_main` (L13 fire tokens, orthogonal to fear). Two dials.
+- **Phase 7 changes:**
+  - interventions touch **only the option tokens** (each `<|box_start|> … <|box_end|>` span), not every token;
+  - the aggression tests use c_a = −4 and +8 (c_a = 0 and 2 did nothing at Gate 6);
+  - added tests: graded fearless (c = −0.5), rank-3 fear ablation, and variance-matched controls played in games.
+  - Recorded as amendment 0 in `tests/causal_tests.yaml`.
+
 ---
 
 ## Phase 7: Pre-registered causal tests, then steering
@@ -409,7 +418,7 @@ All interventions use the Pac-Man forms:
 - **reflection:** `h ← h − 2((h·v) − μ)v`
 - **scaled family:** `h ← h + (c−1)((h·v) − μ)v`
 
-Here c = 1 is unchanged, −1 is reflection (fearless), 0 collapses the direction to the midpoint (blind), and 2 is amplified (paranoid). Interventions are applied at every token position at the chosen layer.
+Here c = 1 is unchanged, −1 is reflection (fearless), 0 collapses the direction to the midpoint (blind), and 2 is amplified (paranoid). Interventions are applied at every token position at the chosen layer. *(Run 1: option tokens only, per the Gate 6 amendment.)*
 
 | ID | Test | Pass criterion |
 |---|---|---|

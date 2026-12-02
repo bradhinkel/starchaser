@@ -1,0 +1,19 @@
+{
+ "method": "near_main with fear_main projected out (T5 proximity control, orthogonal to the threat direction)",
+ "tag": "starpilot",
+ "items": "steps",
+ "layer": 13,
+ "pos": "opt4",
+ "source_direction": "near_main",
+ "norm2_kept": 0.6459117531776428,
+ "proj_on_mean": 0.47157326340675354,
+ "proj_off_mean": 0.033773504197597504,
+ "midpoint_c": 0.2526733875274658,
+ "proj_sd": 0.42742010951042175,
+ "test_auroc_near_vs_far": 0.7767572388616942,
+ "cos_fear_main": 5.587935447692871e-09,
+ "head_max_abs_cos": {
+  "q": 0.1071929931640625,
+  "k": 0.11487636715173721
+ }
+}

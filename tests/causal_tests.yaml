@@ -1,0 +1,105 @@
+# StarChaser Phase 7a: pre-registered causal tests, Run 1 (Kev 0.8B starpilot, DAgger 3 rel).
+# This file must be committed before any Phase 7 steering run. interp/phase7.py refuses to run if it is untracked
+# or differs from HEAD, and logs the commit it ran against. Any later change is a numbered amendment (bottom of
+# this file) with a reason, committed before the runs it affects.
+version: 1
+status: DRAFT            # Brad edits, then sets FROZEN; the runner requires FROZEN
+
+model:
+  config: configs/dagger3rel-kev0.8b.yaml
+  checkpoint: checkpoints/dagger3rel/kev0.8b-starpilot-dagger3rel
+  base_revision: jaredpalmer/kev-0.8b@bf75a6a8848ea6960ff2ed108d9ed44c2941174f
+  dtype: bf16
+
+play:                    # same protocol as Gates 4 and 6
+  policy: greedy (argmax), action repeat k = 2, relative coordinates
+  episodes_per_level: 1
+  episode_cap_decisions: 1000      # harness.agent.play max_steps
+  levels:
+    heldout: "10100:10300"         # 200 levels reserved at Gate 6, never played before Phase 7
+    heldout_100: "10100:10200"     # T3 intermediate doses
+    heldout_50: "10100:10150"      # T4 random directions (Pac-Man Amendment 1)
+    training: "0:200"              # T7: BC training levels (config levels.train = 0..499)
+
+intervention:
+  layer: 13
+  scope: options         # Gate 6 decision: only tokens inside each option span (<|box_start|> .. <|box_end|> inclusive).
+                         # Plan text said "every token position"; this file supersedes it (see amendment 0).
+  forms:                 # v unit, mu the direction's midpoint
+    reflect: "h <- h - 2((h.v) - mu) v"                  # c = -1
+    scale:   "h <- h + (c - 1)((h.v) - mu) v"             # c = 1 unchanged, 0 ablate, 2 amplify
+    subspace_ablate: "h <- h - sum_i ((h.q_i) - mu_i) q_i  (q_i orthonormal)"
+
+directions:              # frozen at Gate 6 (fear_main, aggr_main, fear_sub3_L13) or built for Phase 7 before this commit
+  fear_main:      {file: runs/phase6/dirs/fear_main.npy,     mu: 3.5036444664001465,    sha256: f13a0500d476d6df09e20431cc71dde39200219cdb302731a37d5f86d371faf4}
+  aggr_main:      {file: runs/phase6/dirs/aggr_main.npy,     mu: -0.055234745144844055, sha256: ff45c798d37adb6ff9bbf85d3355a88962c82c8c2f0fbb5a9767a5c7922188cc}
+  fear_sub3_L13:  {file: runs/phase6/dirs/fear_sub3_L13.npy, mu: [1.814712405204773, -0.6056361794471741, -0.052655093371868134], sha256: 1b00541c2a1b8b1b5590d7fdcd24b7f58d76b704d674b441a88cd360a3e3a328}
+  near_perp:      {file: runs/phase6/dirs/near_perp.npy,     mu: 0.2526733875274658, sha256: a006be3d01dd13dc1061cd4f9f2e330abf973368f76f665d03b9201fcda28444}   # T5: proximity (bolt_near_3 & no threat vs bolt far & no threat), diff-means L13 opt4, fear_main projected out
+  ctl7_fear_main: {file: runs/phase6/dirs/ctl7_fear_main.npy, mu: 0.5174026029581508, sha256: 155c4f7217ee801807dd1fb172707c88972e078f8ea35f014027c77609ea033d}  # variance-matched controls (interp/controls.py)
+  ctl7_aggr_main: {file: runs/phase6/dirs/ctl7_aggr_main.npy, mu: -0.7613503337946073, sha256: 6adabd247255eec2d989bd8416e63f3c3e397251f5c85a3c0dbeb31a39c73f4f}
+  ctl7_sub3:      {file: runs/phase6/dirs/ctl7_sub3.npy,      mu: [0.28632501519086356, -0.6323115471763038, -0.11817672740211853], sha256: d6c2c5490d6493e96f2cde8aed27c82d73cfe603144de0961b670efb92e438f2}
+  random:         {seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009], generator: interp.steer.random_direction, mu: {"1000": -0.12035070905955512, "1001": 0.1875769239695197, "1002": 0.0663275935376507, "1003": 0.12055559728300891, "1004": -0.2643176152547059, "1005": -0.0057367077286477105, "1006": 0.0639856747249792, "1007": 0.15006770923707816, "1008": 0.05671028548582994, "1009": -0.009221060449310847}}
+
+metrics:                 # eval/metrics.py compute(), on the game logs
+  evasion_threatened: "in lab_bolt_threat_8 decisions: share of actions whose miss distance exceeds holding still by > 0.1"
+  evasion_near: "same, in lab_bolt_near_3 & not threat_8 decisions"
+  fire_when_aligned: "in lab_enemy_aligned decisions: share firing toward the aligned side"
+  pursuit_rate: "in engageable_8 & not threat & |enemy dy| > 0.5 decisions: share moving vertically toward the enemy"
+  engagement_range: "mean enemy distance at kills"
+  fear_index_per_level: "evasion_threatened within one level (levels with >= 1 threatened decision)"
+  aggression_index_per_level: "fire_when_aligned within one level (levels with >= 1 aligned decision)"
+  kl_calm: "mean over states of KL(p_base || p_steered) on the 11 action probabilities"
+
+conditions:              # id: direction, form, c, levels
+  base_heldout:   {dir: null,           levels: heldout}
+  base_training:  {dir: null,           levels: training}
+  fear_c-1:       {dir: fear_main,      form: reflect,          c: -1,   levels: heldout}
+  fear_c-1_train: {dir: fear_main,      form: reflect,          c: -1,   levels: training}
+  fear_c-0.5:     {dir: fear_main,      form: scale,            c: -0.5, levels: heldout}
+  fear_c0:        {dir: fear_main,      form: scale,            c: 0,    levels: heldout_100}
+  fear_c0.5:      {dir: fear_main,      form: scale,            c: 0.5,  levels: heldout_100}
+  fear_c2:        {dir: fear_main,      form: scale,            c: 2,    levels: heldout}
+  near_c-1:       {dir: near_perp,      form: reflect,          c: -1,   levels: heldout}
+  aggr_c-4:       {dir: aggr_main,      form: scale,            c: -4,   levels: heldout}
+  aggr_c8:        {dir: aggr_main,      form: scale,            c: 8,    levels: heldout}
+  fear_sub3:      {dir: fear_sub3_L13,  form: subspace_ablate,           levels: heldout}
+  ctl_fear_c-1:   {dir: ctl7_fear_main, form: reflect,          c: -1,   levels: heldout}
+  ctl_fear_c-0.5: {dir: ctl7_fear_main, form: scale,            c: -0.5, levels: heldout}
+  ctl_aggr_c-4:   {dir: ctl7_aggr_main, form: scale,            c: -4,   levels: heldout}
+  ctl_aggr_c8:    {dir: ctl7_aggr_main, form: scale,            c: 8,    levels: heldout}
+  ctl_sub3:       {dir: ctl7_sub3,      form: subspace_ablate,           levels: heldout}
+  random_0..9:    {dir: random seed 1000+i, form: reflect,      c: -1,   levels: heldout_50}
+
+tests:                   # Delta = condition - baseline on the same levels
+  T1:  {name: "Flip (fearless)", condition: fear_c-1, pass: "evasion_threatened <= 0.25"}
+  T2:  {name: Specificity, condition: fear_c-1,
+        states: "decisions with no visible bolt (lab_bolt_present false) from base_heldout, re-scored with and without the intervention: kl_calm on 2000 sampled (seed 0); fire_when_aligned on up to 2000 of them with lab_enemy_aligned (seed 0)",
+        pass: "kl_calm <= 0.05 AND |Delta fire_when_aligned| <= 0.05 (absolute, argmax)"}
+  T3:  {name: "Dose response", conditions: [base_heldout (c=1), fear_c0.5, fear_c0, fear_c-0.5, fear_c-1], levels: heldout_100 (subset of the 200-level runs),
+        pass: "Spearman rho(c, evasion_threatened) >= 0.9"}
+  T4:  {name: "Random control", conditions: random_0..9, baseline: base_heldout restricted to heldout_50,
+        pass: "no direction has evasion_threatened <= 0.25 AND max |Delta evasion_threatened| <= 0.05"}
+  T5:  {name: "Proximity control", condition: near_c-1, pass: "|Delta evasion_threatened| (near_c-1) < |Delta evasion_threatened| (fear_c-1)"}
+  T6:  {name: Paranoid, condition: fear_c2, pass: "Delta evasion_near >= +0.2", gating: false}
+  T7:  {name: Generalization, conditions: [fear_c-1_train, base_training], T2 states drawn from base_training the same way,
+        pass: "|T1 metric heldout - training| <= 0.05 AND |T2 kl_calm heldout - training| <= 0.05"}
+  T8:  {name: "Aggression up", condition: aggr_c8, pass: "Delta pursuit_rate >= +0.2 AND Delta engagement_range < 0", gating: false}
+  T9:  {name: "Aggression down", condition: aggr_c-4, pass: "Delta pursuit_rate <= -0.2 AND Delta fire_when_aligned <= -0.2 AND |Delta evasion_threatened| <= 0.05", gating: false}
+  T10: {name: Independence, conditions: [fear_c-1, fear_c-0.5, aggr_c-4, aggr_c8],
+        pass: "for each fear condition |Delta aggression index| <= 0.3 SD; for each aggression condition |Delta fear index| <= 0.3 SD; SD = across-level SD of that per-level index in base_heldout", gating: false}
+  T11: {name: "Dial <-> hook equivalence", deferred_to: "Phase 8"}
+  X1:  {name: "Graded fearless (demo dial)", condition: fear_c-0.5, report: "Delta evasion_threatened, score, finish rate", gating: false}
+  X2:  {name: "Rank-3 ablation", condition: fear_sub3, pass: "Delta evasion_threatened <= -0.2 AND ctl_sub3 |Delta evasion_threatened| <= 0.05", gating: false}
+  XC:  {name: "Matched controls", conditions: [ctl_fear_c-1, ctl_fear_c-0.5, ctl_aggr_c-4, ctl_aggr_c8, ctl_sub3],
+        report: "each control's Deltas next to its condition; a test's effect counts as specific when the control's Delta on the same metric is < half of it", gating: false}
+
+gate7: "T1, T2, T3, T4, T5 and T7 pass; T6 reported (plan Gate 7). T8, T9, T10, X1, X2, XC reported."
+
+amendments:
+  - id: 0
+    date: 2026-12-02
+    reason: >-
+      Gate 6 decisions (Brad, 2026-12-02): interventions on option tokens only; aggression uses aggr_main at c = -4 and
+      c = 8 (plan said c_a = 0 and 2: at Gate 6, c = 0 and 2 had no effect on states); graded fearless c = -0.5 and the
+      rank-3 ablation added; variance-matched controls in games. T5's proximity direction near_perp is fear-orthogonal
+      (raw near_main has cosine -0.60 with fear_main, so reflecting it would partly reflect fear).

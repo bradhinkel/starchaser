@@ -1,0 +1,15 @@
+{
+ "method": "Phase 7 variance-matched control for fear_main: candidate 153 of 200 random unit vectors in the top-20 PC subspace at L13 (option positions, 1500 states, seed 0; candidates seed 7), orthogonal to ['fear_main', 'aggr_main', 'near_perp'] and fear_sub3_L13; closest option-position projection SD to the target (interp/controls.py)",
+ "tag": "starpilot",
+ "layer": 13,
+ "pos": "options",
+ "target": "fear_main",
+ "target_proj_sd_options": 0.9238475493634929,
+ "proj_sd_options": 0.7699348105258805,
+ "midpoint_c": 0.5174026029581508,
+ "cos_to_frozen": {
+  "fear_main": -2.976714185906615e-09,
+  "aggr_main": -9.987625917279308e-11,
+  "near_perp": 2.1285893048172966e-09
+ }
+}

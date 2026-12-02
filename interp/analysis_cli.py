@@ -212,8 +212,8 @@ def _cond(a, layer=None, v=None, mode=None, alpha=1.0, c=0.0, log=None):
     from interp import steer as ST
     s = _scorer(a.tag)
     if a.on == "games":
-        return ST.game_condition(s, a.levels, layer, v, mode, alpha, c, log_path=log)
-    return ST.state_condition(s, a.tag, layer, v, mode, alpha, c)
+        return ST.game_condition(s, a.levels, layer, v, mode, alpha, c, log_path=log, scope=getattr(a, "scope", "all"))
+    return ST.state_condition(s, a.tag, layer, v, mode, alpha, c, scope=getattr(a, "scope", "all"))
 
 
 def _base_games(a):
@@ -254,9 +254,10 @@ def _run_dir(a, mode, alpha):
     L = a.layer if a.layer is not None else info["layer"]
     c = _c_for(a, info)
     base = _baseline(a)
-    log = f"runs/phase6/games_{a.dir}_{mode}_{alpha}_L{L}.parquet" if a.on == "games" else None
+    sc = "" if a.scope == "all" else f"_{a.scope}"
+    log = f"runs/phase6/games_{a.dir}_{mode}_{alpha}_L{L}{sc}.parquet" if a.on == "games" else None
     new = _cond(a, L, v, mode, alpha, c, log=log)
-    _dump(dict(dir=a.dir, layer=L, mode=mode, alpha=alpha, c=c, on=a.on, tag=a.tag, levels=a.levels if a.on == "games" else None,
+    _dump(dict(dir=a.dir, layer=L, mode=mode, alpha=alpha, c=c, scope=a.scope, on=a.on, tag=a.tag, levels=a.levels if a.on == "games" else None,
                delta=_delta(base, new), baseline={k: _r(base[k]) for k in base if not isinstance(base[k], (dict, str))},
                intervened={k: _r(new[k]) for k in new if not isinstance(new[k], (dict, str))}, n=new.get("n")))
 
@@ -312,7 +313,7 @@ def main(argv=None):
     C = (["--C"], dict(type=float, default=0.05))
     DIR = (["--dir"], dict(required=True))
     ON = [(["--on"], dict(default="states", choices=["states", "games"])), (["--levels"], dict(default="10000:10050")),
-          (["--c"], dict(default=None))]
+          (["--c"], dict(default=None)), (["--scope"], dict(default="all", choices=["all", "options"]))]
     add("info", cmd_info)
     add("probe", cmd_probe, LAB, LAYER, POS, ITEMS, KIND, SUB, C, (["--save"], dict(default=None)),
         (["--no-carry"], dict(action="store_true")))
