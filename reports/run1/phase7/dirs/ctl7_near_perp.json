@@ -1,15 +1,15 @@
 {
- "method": "Phase 7 variance-matched control for near_perp: candidate 106 of 200 random unit vectors in the top-20 PC subspace at L13 (option positions, 1500 states, seed 0; candidates seed 7), orthogonal to ['fear_main', 'aggr_main', 'near_perp'] and fear_sub3_L13; closest option-position projection SD to the target (interp/controls.py)",
+ "method": "Phase 7 variance-matched control for near_perp: candidate 39 of 200 random unit vectors in the top-20 PC subspace at L13 (cached positions, 1500 states, seed 0; candidates seed 7), orthogonal to ['fear_main', 'aggr_main', 'near_perp'] and fear_sub3_L13; closest all-position projection SD to the target (interp/controls.py)",
  "tag": "starpilot",
  "layer": 13,
- "pos": "options",
+ "pos": "all",
  "target": "near_perp",
- "target_proj_sd_options": 0.4908697984479667,
- "proj_sd_options": 0.4908852372110153,
- "midpoint_c": -0.4933834430318796,
+ "target_proj_sd_allpos": 0.48057751230734397,
+ "proj_sd_allpos": 0.4812182148695208,
+ "midpoint_c": 0.5847311006028715,
  "cos_to_frozen": {
-  "fear_main": 8.215609580662642e-09,
-  "aggr_main": 1.7678376158791753e-09,
-  "near_perp": -2.0685190556951616e-09
+  "fear_main": -4.294846396926677e-09,
+  "aggr_main": -2.455176825733041e-10,
+  "near_perp": 9.052455226393752e-10
  }
 }

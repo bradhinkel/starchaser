@@ -1,25 +1,25 @@
 {
- "method": "Phase 7 control for the rank-3 ablation: 3 orthonormal random directions in the top-10 PC subspace at L13 (option positions; seed 8), orthogonal to ['fear_main', 'aggr_main', 'near_perp'] and fear_sub3_L13 (interp/controls.py)",
+ "method": "Phase 7 control for the rank-3 ablation: 3 orthonormal random directions in the top-10 PC subspace at L13 (cached positions; seed 8), orthogonal to ['fear_main', 'aggr_main', 'near_perp'] and fear_sub3_L13 (interp/controls.py)",
  "tag": "starpilot",
  "layer": 13,
- "pos": "options",
+ "pos": "all",
  "shape": [
   3,
   1024
  ],
  "centres": [
-  0.28632501519086356,
-  -0.6323115471763038,
-  -0.11817672740211853
+  -0.49385250522139224,
+  0.0787225845491482,
+  0.5846354157100708
  ],
- "proj_sd_options": [
-  0.650937048168019,
-  0.694062960974355,
-  0.5772408276638545
+ "proj_sd_allpos": [
+  0.8064001411745152,
+  0.6715153808272918,
+  0.5340060343321071
  ],
- "fear_sub3_proj_sd_options": [
-  0.96262477799341,
-  0.8172097783640178,
-  0.48863497877310896
+ "fear_sub3_proj_sd_allpos": [
+  0.9415524076163545,
+  0.8205406680795375,
+  0.4672239038149072
  ]
 }
