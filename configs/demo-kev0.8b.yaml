@@ -1,0 +1,24 @@
+# StarChaser demo (Run 1 build): Kev 0.8B starpilot plus Fable's two tuners. Model names and paths live here.
+name: Kev 0.8B
+model_config: configs/dagger3rel-kev0.8b.yaml     # game, levels, serializer, agent k
+checkpoint: checkpoints/dagger3rel/kev0.8b-starpilot-dagger3rel
+dtype: bf16
+max_steps: 1000
+
+tuners:                  # live hooks: h <- h + (c - 1)((h.v) - mu) v at every post-preamble token of layer `layer`
+  layer: 13
+  fear:
+    direction: runs/phase6/dirs/fear_main.npy
+    mu: 3.5036444664001465
+    meter_pos: opt4      # danger meter: projection read at the stay option's closing token (Phase 6)
+    range: [-1.0, 2.0]
+    detents: {-1: fearless, 0: blind, 1: normal, 2: paranoid}
+  aggression:
+    direction: runs/phase6/dirs/aggr_main.npy
+    mu: -0.055234745144844055
+    meter_pos: opt9      # fire-right token
+    range: [-4.0, 8.0]
+    detents: {-4: passive, 1: normal, 8: eager}
+
+# Demo levels: held-out (never trained on), outside the Phase 7 reserved range 10100-10299.
+levels: [10003, 10011, 10017, 10024, 10032, 10041]

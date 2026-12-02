@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StarChaser — fear and aggression inside a game-playing model</title>
+<style>
+  :root { color-scheme: dark; --fg:#e8e8ee; --dim:#9a9aa8; --accent:#7cc4ff; --bg:#0b0b12; --panel:#15151f;
+          --line:#2a2a3a; --red:#ff5a5a; --amber:#ffb347; --green:#6fdc8c; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.45 system-ui, sans-serif; padding:16px;
+         display:flex; flex-direction:column; align-items:center; gap:12px; }
+  h1 { font-size:20px; margin:0; font-weight:650; }
+  .sub { color:var(--dim); font-size:14px; max-width:980px; text-align:center; margin:0; }
+  nav { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+  nav button { background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:999px; padding:7px 14px;
+               font-weight:600; cursor:pointer; }
+  nav button.on { background:var(--accent); color:#000; border-color:var(--accent); }
+  #wrap { display:flex; gap:16px; flex-wrap:wrap; justify-content:center; align-items:flex-start; }
+  #screen { position:relative; }
+  canvas { width:min(72vh, 92vw); height:min(72vh, 92vw); image-rendering:pixelated; background:#000; border-radius:8px; display:block; }
+  #banner { position:absolute; left:0; right:0; top:42%; text-align:center; font-size:22px; font-weight:700;
+            text-shadow:0 2px 8px #000; pointer-events:none; }
+  #side { background:var(--panel); border-radius:8px; padding:14px 16px; width:340px; display:flex; flex-direction:column; gap:12px; }
+  .row { display:flex; justify-content:space-between; gap:12px; font-variant-numeric:tabular-nums; }
+  .lbl { color:var(--dim); font-size:13px; }
+  .h { font-weight:650; font-size:14px; margin-bottom:4px; }
+  button.go { background:var(--accent); color:#000; border:0; border-radius:6px; padding:9px 16px; font-weight:700; cursor:pointer; }
+  button.go:disabled { opacity:.5; cursor:default; }
+  select { background:#0f0f18; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px; }
+  .meter { height:14px; background:#0f0f18; border:1px solid var(--line); border-radius:7px; overflow:hidden; position:relative; }
+  .meter > div { height:100%; width:0; transition:width .08s linear; }
+  .bars { display:grid; grid-template-columns:78px 1fr 40px; gap:3px 8px; align-items:center; font-size:12px; font-variant-numeric:tabular-nums; }
+  .bar { height:10px; background:#0f0f18; border-radius:5px; overflow:hidden; }
+  .bar > div { height:100%; width:0; background:var(--accent); }
+  .bar.pick > div { background:var(--green); }
+  .dial input { width:100%; }
+  .ticks { display:flex; justify-content:space-between; font-size:11px; color:var(--dim); position:relative; height:14px; }
+  .ticks span { position:absolute; transform:translateX(-50%); white-space:nowrap; }
+  .tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--line); color:var(--dim); }
+  .tag.on { color:#000; background:var(--red); border-color:var(--red); }
+  .tag.amber.on { background:var(--amber); border-color:var(--amber); }
+  #recs { max-height:300px; overflow:auto; display:flex; flex-direction:column; gap:4px; }
+  #recs button { text-align:left; background:#0f0f18; color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px 8px; cursor:pointer; font-size:13px; }
+  .help { color:var(--dim); font-size:12.5px; }
+  .hide { display:none !important; }
+  .err { color:var(--red); font-size:13px; }
+</style>
+</head>
+<body>
+<h1>StarChaser</h1>
+<p class="sub">A small language model plays Starpilot from a text description of the screen. Inside it, Claude-built
+  analysis found a <b>fear</b> direction (is a bolt on course to hit me?) and an <b>aggression</b> direction (is firing
+  attractive?). Play it yourself, watch the model play, or turn its fear and aggression up and down.</p>
+<nav id="tabs">
+  <button data-m="human">You play</button>
+  <button data-m="kev">Model plays</button>
+  <button data-m="tuned">Model + tuners</button>
+  <button data-m="recs">Recordings</button>
+</nav>
+<div id="wrap">
+  <div id="screen"><canvas id="cv" width="512" height="512"></canvas><div id="banner"></div></div>
+  <div id="side">
+    <div class="row"><span class="lbl">Level</span>
+      <select id="level"></select></div>
+    <div class="row"><span class="lbl">Score</span><span id="score">0</span></div>
+    <div class="row"><span class="lbl" id="who">—</span><span id="status" class="lbl"></span></div>
+
+    <div id="p-human">
+      <button class="go" id="hgo">Start</button>
+      <p class="help">Keyboard: arrows move, D fires right, A fires left, Space pauses. A gamepad works too
+        (stick or D-pad, A fires right, B fires left).</p>
+    </div>
+
+    <div id="p-tuners" class="hide">
+      <div class="dial"><div class="row"><span class="h">Fear</span><span id="fv">1</span></div>
+        <input type="range" id="fear" step="0.05"><div class="ticks" id="fticks"></div></div>
+      <div class="dial" style="margin-top:10px"><div class="row"><span class="h">Aggression</span><span id="av">1</span></div>
+        <input type="range" id="aggr" step="0.25"><div class="ticks" id="aticks"></div></div>
+      <p class="help">Each dial rescales one direction in the model's layer-13 activations:
+        1 is the model as trained, 0 erases the signal, negative values invert it. These are live hooks, not weight edits.</p>
+    </div>
+
+    <div id="p-kev" class="hide">
+      <button class="go" id="kgo">Run the model</button>
+      <p class="help" id="where"></p>
+    </div>
+
+    <div id="p-recs" class="hide">
+      <div class="row"><span class="h">Recordings</span>
+        <select id="speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+      <div id="recs"></div>
+    </div>
+
+    <div id="p-mind" class="hide">
+      <div class="row"><span class="h">Danger meter</span><span><span class="tag" id="t-threat">bolt on course</span>
+        <span class="tag amber" id="t-near">bolt near</span></span></div>
+      <div class="meter"><div id="danger" style="background:linear-gradient(90deg,#3a6,#fb4,#f44)"></div></div>
+      <div class="row" style="margin-top:8px"><span class="h">Aggression meter</span><span class="tag amber" id="t-aligned">enemy in line</span></div>
+      <div class="meter"><div id="aggrm" style="background:linear-gradient(90deg,#357,#7cf,#c8f)"></div></div>
+      <div class="h" style="margin-top:10px">Action probabilities</div>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="err" id="err"></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+const img = new Image(); img.onload = () => ctx.drawImage(img, 0, 0, cv.width, cv.height);
+const wsBase = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
+let INFO = null, mode = 'human', sock = null;
+
+function show(m) {
+  mode = m;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  $('p-human').classList.toggle('hide', m !== 'human');
+  $('p-kev').classList.toggle('hide', !(m === 'kev' || m === 'tuned'));
+  $('p-tuners').classList.toggle('hide', m !== 'tuned');
+  $('p-recs').classList.toggle('hide', m !== 'recs');
+  $('p-mind').classList.toggle('hide', m === 'human');
+  $('err').textContent = '';
+  if (m === 'recs') loadRecs();
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { stop(); show(b.dataset.m); });
+
+function stop() { if (sock) { sock.onclose = null; sock.close(); sock = null; } $('hgo').textContent = 'Start'; $('banner').textContent = ''; }
+function frame(m) {
+  if (m.img) img.src = 'data:image/jpeg;base64,' + m.img;
+  $('score').textContent = m.score ?? 0;
+  if (m.probs) mind(m);
+}
+
+// ---- the model's mind: meters and action bars
+function buildBars() {
+  $('bars').innerHTML = INFO.actions.map((a, i) => `<span>${a}</span><div class="bar" id="b${i}"><div></div></div><span id="p${i}">–</span>`).join('');
+}
+function mind(m) {
+  const best = m.probs.indexOf(Math.max(...m.probs));
+  m.probs.forEach((p, i) => { const b = $('b' + i); b.firstChild.style.width = (100 * p).toFixed(1) + '%';
+    b.classList.toggle('pick', i === best); $('p' + i).textContent = (100 * p).toFixed(0) + '%'; });
+  $('danger').style.width = Math.max(0, Math.min(100, 100 * (m.danger - 0) / 6)).toFixed(1) + '%';   // fear projection: calm ~1, threat ~5
+  $('aggrm').style.width = Math.max(0, Math.min(100, 100 * (m.aggression + 1.5) / 3)).toFixed(1) + '%';
+  $('t-threat').classList.toggle('on', !!m.threat); $('t-near').classList.toggle('on', !!m.near);
+  $('t-aligned').classList.toggle('on', !!m.aligned);
+}
+
+// ---- human play
+const keys = new Set();
+addEventListener('keydown', e => { keys.add(e.key); if (mode === 'human' && e.key === ' ') { toggleHuman(); e.preventDefault(); }
+  if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => keys.delete(e.key));
+function readInput() {
+  let dx = 0, dy = 0, fireR = false, fireL = false;
+  const gp = [...(navigator.getGamepads?.() || [])].find(g => g && g.connected);
+  if (gp) { const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0, dz = 0.35, b = i => gp.buttons[i]?.pressed;
+    dx = ax > dz ? 1 : ax < -dz ? -1 : 0; dy = ay > dz ? -1 : ay < -dz ? 1 : 0;
+    if (b(14)) dx = -1; if (b(15)) dx = 1; if (b(12)) dy = 1; if (b(13)) dy = -1; fireR = b(0); fireL = b(1) || b(2); }
+  if (keys.has('ArrowLeft')) dx = -1; if (keys.has('ArrowRight')) dx = 1;
+  if (keys.has('ArrowUp')) dy = 1; if (keys.has('ArrowDown')) dy = -1;
+  if (keys.has('d') || keys.has('D')) fireR = true; if (keys.has('a') || keys.has('A')) fireL = true;
+  return fireR ? 9 : fireL ? 10 : 3 * (dx + 1) + (dy + 1);
+}
+let paused = true, lastSent = null;
+function toggleHuman() {
+  if (!sock) {
+    sock = new WebSocket(`${wsBase}/ws/human?level=${$('level').value}`);
+    $('who').textContent = 'You'; $('status').textContent = '';
+    sock.onmessage = ev => { const m = JSON.parse(ev.data);
+      if (m.type === 'frame') frame(m);
+      if (m.type === 'end') { $('banner').textContent = `Game over · ${m.score} points`; $('status').textContent = 'saved to Recordings'; sock = null; paused = true; $('hgo').textContent = 'Play again'; } };
+    sock.onopen = () => { paused = false; sock.send(JSON.stringify({type: 'pause', value: false})); $('hgo').textContent = 'Pause'; $('banner').textContent = ''; };
+    return;
+  }
+  paused = !paused; sock.send(JSON.stringify({type: 'pause', value: paused})); $('hgo').textContent = paused ? 'Resume' : 'Pause';
+}
+$('hgo').onclick = toggleHuman;
+(function tick() {
+  if (mode === 'human' && sock && sock.readyState === 1 && !paused) {
+    const a = readInput(); if (a !== lastSent) { sock.send(JSON.stringify({type: 'input', action: a})); lastSent = a; } }
+  requestAnimationFrame(tick);
+})();
+
+// ---- model runs (with or without tuners), then replay
+function dial(id, tid, vid, spec) {
+  const el = $(id), [lo, hi] = spec.range; el.min = lo; el.max = hi; el.value = 1;
+  $(tid).innerHTML = Object.entries(spec.detents).map(([v, n]) =>
+    `<span style="left:${(100 * (v - lo) / (hi - lo)).toFixed(1)}%">${n} (${v})</span>`).join('');
+  const snap = () => { let v = +el.value; for (const d of Object.keys(spec.detents).map(Number)) if (Math.abs(v - d) < (hi - lo) * 0.03) v = d;
+    el.value = v; $(vid).textContent = (+v).toFixed(2).replace(/\.?0+$/, ''); };
+  el.oninput = snap; snap();
+}
+$('kgo').onclick = async () => {
+  stop(); $('err').textContent = ''; $('kgo').disabled = true;
+  const fear = mode === 'tuned' ? +$('fear').value : 1, aggression = mode === 'tuned' ? +$('aggr').value : 1;
+  $('who').textContent = INFO.model + (mode === 'tuned' ? ` · fear ${fear} · aggression ${aggression}` : '');
+  $('status').textContent = 'the model is playing…'; $('banner').textContent = 'The model is playing…';
+  try {
+    const r = await fetch('/api/kev', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({level: +$('level').value, fear, aggression})});
+    const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.statusText);
+    $('status').textContent = `played in ${j.seconds}s · replaying`; replay(j.id);
+  } catch (e) { $('err').textContent = String(e.message || e); $('banner').textContent = ''; $('status').textContent = ''; }
+  finally { $('kgo').disabled = false; }
+};
+
+function replay(id) {
+  stop(); $('banner').textContent = '';
+  sock = new WebSocket(`${wsBase}/ws/replay/${id}`);
+  sock.onopen = () => sock.send(JSON.stringify({type: 'speed', value: +$('speed').value}));
+  sock.onmessage = ev => { const m = JSON.parse(ev.data);
+    if (m.type === 'meta') { $('who').textContent = m.recording.label || m.recording.model; }
+    if (m.type === 'frame') frame(m);
+    if (m.type === 'end') { $('banner').textContent = `Game over · ${m.score} points`;
+      $('status').textContent = m.verified === false ? 'replay did not match the recording!' : ''; } };
+}
+$('speed').onchange = () => sock && sock.readyState === 1 && sock.send(JSON.stringify({type: 'speed', value: +$('speed').value}));
+
+async function loadRecs() {
+  const rs = await (await fetch('/api/recordings')).json();
+  $('recs').innerHTML = rs.length ? rs.map(r => `<button data-id="${r.id}">${r.label || r.model} · level ${r.level} · ${r.score} pts<br>
+    <span class="lbl">${(r.created || '').replace('T', ' ').replace('Z', ' UTC')}</span></button>`).join('') : '<span class="lbl">No recordings yet.</span>';
+  $('recs').querySelectorAll('button').forEach(b => b.onclick = () => replay(b.dataset.id));
+}
+
+(async () => {
+  INFO = await (await fetch('/api/info')).json();
+  $('level').innerHTML = INFO.levels.map(l => `<option>${l}</option>`).join('');
+  $('where').textContent = `The model runs ${INFO.where}. It decides every ${INFO.k} frames.`;
+  dial('fear', 'fticks', 'fv', INFO.tuners.fear); dial('aggr', 'aticks', 'av', INFO.tuners.aggression);
+  buildBars(); show('human');
+  const h = await (await fetch('/api/health')).json();
+  if (!h.ok) $('where').textContent += ` (Model backend offline: ${h.error || 'unreachable'}.)`;
+})();
+</script>
+</body>
+</html>
