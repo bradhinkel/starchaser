@@ -353,6 +353,13 @@ The model only ever sees text, so exact counterfactuals can be built **at the te
 - [ ] Every twin's bolt velocity is within the in-play range, 100%.
 - [ ] Size, balance, storage size, and a data card are in the report.
 
+**Run 1 amendment (Brad, 2026-12-01):**
+- **Aggression pairs** are added for Phase 6's aggression direction. One enemy flyer is moved vertically into the ship's firing line (`enemy_aligned` on) or out of it by 1.4–2.0 units (off). Only that enemy's y changes, and there is no bolt threat in either twin. The same diff, label and range checks apply.
+- Cached states come from the **200 Gate 4 games** (100 held-out, 100 training levels) instead of ~500 new held-out episodes.
+- `{model}-base` is cached on the same items.
+
+See `reports/run1/phase-5.md`.
+
 ---
 
 ## Phase 6: Fable finds the concept

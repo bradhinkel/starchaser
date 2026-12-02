@@ -1,0 +1,67 @@
+{
+ "run": "checkpoints/dagger3rel/kev0.8b-starpilot-dagger3rel",
+ "tag": "starpilot",
+ "items": "runs/phase5/pairs.parquet",
+ "name": "pairs",
+ "n": 18000,
+ "layers": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  18,
+  20,
+  21,
+  22,
+  23
+ ],
+ "positions": [
+  "decide",
+  "opt0",
+  "opt1",
+  "opt2",
+  "opt3",
+  "opt4",
+  "opt5",
+  "opt6",
+  "opt7",
+  "opt8",
+  "opt9",
+  "opt10",
+  "focus"
+ ],
+ "shape": [
+  18000,
+  18,
+  13,
+  1024
+ ],
+ "dtype": "float16",
+ "bytes": 8626176000,
+ "gib": 8.03,
+ "prefix_tokens": 316,
+ "coords": "rel",
+ "wall_s": 574.0,
+ "model": {
+  "backend": "kev",
+  "run": "checkpoints/dagger3rel/kev0.8b-starpilot-dagger3rel",
+  "dtype": "bf16",
+  "served_temperature": 1.0,
+  "hybrid": true,
+  "load_s": 25.72112608398311
+ },
+ "parity": {
+  "n": 64,
+  "max_abs_dp": 0.0068315863609313965,
+  "argmax_agreement": 1.0
+ }
+}

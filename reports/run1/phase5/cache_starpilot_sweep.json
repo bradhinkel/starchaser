@@ -1,0 +1,73 @@
+{
+ "run": "checkpoints/dagger3rel/kev0.8b-starpilot-dagger3rel",
+ "tag": "starpilot",
+ "items": "runs/phase5/sweep_items.parquet",
+ "name": "sweep",
+ "n": 5000,
+ "layers": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  23
+ ],
+ "positions": [
+  "decide",
+  "opt0",
+  "opt1",
+  "opt2",
+  "opt3",
+  "opt4",
+  "opt5",
+  "opt6",
+  "opt7",
+  "opt8",
+  "opt9",
+  "opt10",
+  "focus"
+ ],
+ "shape": [
+  5000,
+  24,
+  13,
+  1024
+ ],
+ "dtype": "float16",
+ "bytes": 3194880000,
+ "gib": 2.98,
+ "prefix_tokens": 316,
+ "coords": "rel",
+ "wall_s": 206.5,
+ "model": {
+  "backend": "kev",
+  "run": "checkpoints/dagger3rel/kev0.8b-starpilot-dagger3rel",
+  "dtype": "bf16",
+  "served_temperature": 1.0,
+  "hybrid": true,
+  "load_s": 28.13393008708954
+ },
+ "parity": {
+  "n": 64,
+  "max_abs_dp": 0.0056791752576828,
+  "argmax_agreement": 1.0
+ }
+}
