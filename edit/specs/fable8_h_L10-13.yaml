@@ -1,0 +1,32 @@
+# gen.py 10x,10m,11x,11m,12x,12m,13x,13m | 10m,11x,11m,12x,12m,13x,13m | k=2  (x = mixer, m = mlp; writers negated along v, readers folded, bias k*mu*v at L13)
+name: fable8_h_L10-13
+direction: fear_main
+ops:
+- {op: scale_out, name: layers.10.linear_attn.out_proj.weight, s: -1}
+- {op: scale_out, name: layers.10.mlp.down_proj.weight, s: -1}
+- {op: scale_out, name: layers.11.self_attn.o_proj.weight, s: -1}
+- {op: scale_out, name: layers.11.mlp.down_proj.weight, s: -1}
+- {op: scale_out, name: layers.12.linear_attn.out_proj.weight, s: -1}
+- {op: scale_out, name: layers.12.mlp.down_proj.weight, s: -1}
+- {op: scale_out, name: layers.13.linear_attn.out_proj.weight, s: -1}
+- {op: scale_out, name: layers.13.mlp.down_proj.weight, s: -1}
+- {op: fold_in, name: layers.10.mlp.gate_proj.weight, s: -1}
+- {op: fold_in, name: layers.10.mlp.up_proj.weight, s: -1}
+- {op: fold_in, name: layers.11.self_attn.q_proj.weight, s: -1}
+- {op: fold_in, name: layers.11.self_attn.k_proj.weight, s: -1}
+- {op: fold_in, name: layers.11.self_attn.v_proj.weight, s: -1}
+- {op: fold_in, name: layers.11.mlp.gate_proj.weight, s: -1}
+- {op: fold_in, name: layers.11.mlp.up_proj.weight, s: -1}
+- {op: fold_in, name: layers.12.linear_attn.in_proj_qkv.weight, s: -1}
+- {op: fold_in, name: layers.12.linear_attn.in_proj_z.weight, s: -1}
+- {op: fold_in, name: layers.12.linear_attn.in_proj_a.weight, s: -1}
+- {op: fold_in, name: layers.12.linear_attn.in_proj_b.weight, s: -1}
+- {op: fold_in, name: layers.12.mlp.gate_proj.weight, s: -1}
+- {op: fold_in, name: layers.12.mlp.up_proj.weight, s: -1}
+- {op: fold_in, name: layers.13.linear_attn.in_proj_qkv.weight, s: -1}
+- {op: fold_in, name: layers.13.linear_attn.in_proj_z.weight, s: -1}
+- {op: fold_in, name: layers.13.linear_attn.in_proj_a.weight, s: -1}
+- {op: fold_in, name: layers.13.linear_attn.in_proj_b.weight, s: -1}
+- {op: fold_in, name: layers.13.mlp.gate_proj.weight, s: -1}
+- {op: fold_in, name: layers.13.mlp.up_proj.weight, s: -1}
+- {op: bias, layer: 13, c: mu, k: 2.0}

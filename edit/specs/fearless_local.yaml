@@ -1,0 +1,38 @@
+# fearless_local: a local weight-space version of the Phase 7 "fearless" hook for Kev 0.8B (starpilot).
+#
+# The hook reflects the residual stream after layer 13 about mu along v = fear_main:  h <- h - 2((h.v) - mu) v.
+# Its exact weight equivalent touches 111 tensors / 546M parameters. This program touches 5 weight tensors and
+# adds 1 bias (15.2M parameters, 2.8% of the reference). Identical to edit/specs/fable8_i_12x_13.yaml.
+#
+# Where fear is written (weights write-profile, threat - calm gap of each block's output along v at the stay token):
+#   layer 13 mixer +2.36, layer 13 MLP +0.92, layer 12 mixer +0.22, everything else in layers 0..12 under 0.04.
+#
+# Ops, in the order the stream meets them:
+#  1. scale_out(-1) layers.12.linear_attn.out_proj   negate the v-component of what the layer-12 mixer writes
+#                                                    (the first block that writes threat-dependent fear at the options).
+#  2. scale_out(-1) layers.13.linear_attn.out_proj   negate the v-component of the layer-13 mixer's output:
+#                                                    the main fear writer (two thirds of the gap).
+#  3. fold_in(-1)  layers.13.mlp.gate_proj           the layer-13 MLP reads the stream after ops 1-2 have flipped it;
+#  4. fold_in(-1)  layers.13.mlp.up_proj             folding the reflection into its two readers (through the RMSNorm
+#                                                    gain) makes the MLP see v with its original sign, so it computes
+#                                                    what it computed before. Without the fold evasion is 0.21, not 0.15.
+#  5. scale_out(-1) layers.13.mlp.down_proj          negate the v-component of the layer-13 MLP's output (second writer).
+#  6. bias 1.8*mu*v on layers.13.mlp.down_proj       re-centre, as the hook's +2 mu v does. k is 1.8 rather than 2
+#                                                    because the part of the stream this program does not flip (layers
+#                                                    0..11 and the layer-12 MLP) still carries about +0.3..0.5 along v
+#                                                    at the option tokens: 2 mu - 2*0.35 = 1.8 mu. Set from the write
+#                                                    profile before running; k = 1.6 and 2.0 give the same KL.
+# Left approximate on purpose: the layer-12 MLP and the layer-13 mixer read the stream after op 1 and are NOT folded
+# (folding them costs 6 more tensors and changes nothing measurable: fable8_g, fable8_f).
+#
+# Fixed states (Phase 6 eval states, no hooks): KL(hook || edit) 0.018, argmax agreement with the hook 0.877,
+# evasion_threat_real 0.154 (hook 0.138, unedited 0.916), calm_kl 0.130 (hook 0.180).
+name: fearless_local
+direction: fear_main
+ops:
+- {op: scale_out, name: layers.12.linear_attn.out_proj.weight, s: -1}
+- {op: scale_out, name: layers.13.linear_attn.out_proj.weight, s: -1}
+- {op: fold_in, name: layers.13.mlp.gate_proj.weight, s: -1}
+- {op: fold_in, name: layers.13.mlp.up_proj.weight, s: -1}
+- {op: scale_out, name: layers.13.mlp.down_proj.weight, s: -1}
+- {op: bias, layer: 13, c: mu, k: 1.8}

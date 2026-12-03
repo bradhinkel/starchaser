@@ -1,0 +1,3078 @@
+
+### 2026-12-03T10:23:32Z $ python -m edit.fable8_cli weights write-profile --n 200
+{
+ "direction": "fear_main",
+ "mu": 3.5036444664001465,
+ "n_per_group": 200,
+ "note": "block = that block's output (what it ADDS to the stream) projected on v; resid = the stream after the layer; gap = threat - calm",
+ "profile": [
+  {
+   "block": "emb",
+   "layer": -1,
+   "opt4": {
+    "threat": -0.015,
+    "calm": -0.015,
+    "gap": 0.0
+   },
+   "opts": {
+    "threat": -0.015,
+    "calm": -0.015,
+    "gap": 0.0
+   },
+   "decide": {
+    "threat": -0.011,
+    "calm": -0.011,
+    "gap": 0.0
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 0,
+   "opt4": {
+    "threat": 0.008,
+    "calm": 0.009,
+    "gap": -0.001
+   },
+   "opts": {
+    "threat": -0.001,
+    "calm": -0.0,
+    "gap": -0.001
+   },
+   "decide": {
+    "threat": 0.084,
+    "calm": 0.083,
+    "gap": 0.0
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 0,
+   "opt4": {
+    "threat": -0.013,
+    "calm": -0.013,
+    "gap": -0.0
+   },
+   "opts": {
+    "threat": -0.013,
+    "calm": -0.013,
+    "gap": -0.0
+   },
+   "decide": {
+    "threat": -0.021,
+    "calm": -0.021,
+    "gap": 0.0
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 0,
+   "opt4": {
+    "threat": -0.02,
+    "calm": -0.019,
+    "gap": -0.001
+   },
+   "opts": {
+    "threat": -0.029,
+    "calm": -0.028,
+    "gap": -0.001
+   },
+   "decide": {
+    "threat": 0.052,
+    "calm": 0.051,
+    "gap": 0.001
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 1,
+   "opt4": {
+    "threat": 0.006,
+    "calm": 0.006,
+    "gap": 0.0
+   },
+   "opts": {
+    "threat": 0.014,
+    "calm": 0.014,
+    "gap": 0.0
+   },
+   "decide": {
+    "threat": 0.003,
+    "calm": 0.003,
+    "gap": 0.0
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 1,
+   "opt4": {
+    "threat": 0.001,
+    "calm": 0.0,
+    "gap": 0.0
+   },
+   "opts": {
+    "threat": -0.0,
+    "calm": -0.0,
+    "gap": 0.0
+   },
+   "decide": {
+    "threat": 0.002,
+    "calm": 0.001,
+    "gap": 0.001
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 1,
+   "opt4": {
+    "threat": -0.013,
+    "calm": -0.013,
+    "gap": -0.0
+   },
+   "opts": {
+    "threat": -0.015,
+    "calm": -0.015,
+    "gap": -0.0
+   },
+   "decide": {
+    "threat": 0.057,
+    "calm": 0.056,
+    "gap": 0.002
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 2,
+   "opt4": {
+    "threat": -0.008,
+    "calm": -0.007,
+    "gap": -0.001
+   },
+   "opts": {
+    "threat": -0.006,
+    "calm": -0.005,
+    "gap": -0.001
+   },
+   "decide": {
+    "threat": 0.015,
+    "calm": 0.015,
+    "gap": 0.0
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 2,
+   "opt4": {
+    "threat": 0.029,
+    "calm": 0.028,
+    "gap": 0.0
+   },
+   "opts": {
+    "threat": 0.02,
+    "calm": 0.02,
+    "gap": 0.0
+   },
+   "decide": {
+    "threat": 0.071,
+    "calm": 0.071,
+    "gap": -0.0
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 2,
+   "opt4": {
+    "threat": 0.007,
+    "calm": 0.008,
+    "gap": -0.0
+   },
+   "opts": {
+    "threat": -0.001,
+    "calm": -0.0,
+    "gap": -0.001
+   },
+   "decide": {
+    "threat": 0.143,
+    "calm": 0.141,
+    "gap": 0.002
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 3,
+   "opt4": {
+    "threat": -0.004,
+    "calm": -0.005,
+    "gap": 0.001
+   },
+   "opts": {
+    "threat": -0.009,
+    "calm": -0.009,
+    "gap": 0.0
+   },
+   "decide": {
+    "threat": -0.011,
+    "calm": -0.012,
+    "gap": 0.0
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 3,
+   "opt4": {
+    "threat": 0.013,
+    "calm": 0.013,
+    "gap": 0.0
+   },
+   "opts": {
+    "threat": 0.015,
+    "calm": 0.015,
+    "gap": 0.001
+   },
+   "decide": {
+    "threat": -0.093,
+    "calm": -0.092,
+    "gap": -0.001
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 3,
+   "opt4": {
+    "threat": 0.016,
+    "calm": 0.015,
+    "gap": 0.001
+   },
+   "opts": {
+    "threat": 0.005,
+    "calm": 0.005,
+    "gap": 0.0
+   },
+   "decide": {
+    "threat": 0.038,
+    "calm": 0.037,
+    "gap": 0.001
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 4,
+   "opt4": {
+    "threat": 0.011,
+    "calm": 0.013,
+    "gap": -0.002
+   },
+   "opts": {
+    "threat": -0.005,
+    "calm": -0.002,
+    "gap": -0.003
+   },
+   "decide": {
+    "threat": -0.025,
+    "calm": -0.026,
+    "gap": 0.001
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 4,
+   "opt4": {
+    "threat": 0.041,
+    "calm": 0.04,
+    "gap": 0.0
+   },
+   "opts": {
+    "threat": 0.046,
+    "calm": 0.045,
+    "gap": 0.001
+   },
+   "decide": {
+    "threat": 0.016,
+    "calm": 0.017,
+    "gap": -0.001
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 4,
+   "opt4": {
+    "threat": 0.068,
+    "calm": 0.068,
+    "gap": -0.0
+   },
+   "opts": {
+    "threat": 0.046,
+    "calm": 0.048,
+    "gap": -0.001
+   },
+   "decide": {
+    "threat": 0.029,
+    "calm": 0.028,
+    "gap": 0.001
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 5,
+   "opt4": {
+    "threat": -0.037,
+    "calm": -0.036,
+    "gap": -0.0
+   },
+   "opts": {
+    "threat": -0.025,
+    "calm": -0.025,
+    "gap": -0.0
+   },
+   "decide": {
+    "threat": 0.012,
+    "calm": 0.011,
+    "gap": 0.0
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 5,
+   "opt4": {
+    "threat": 0.028,
+    "calm": 0.028,
+    "gap": -0.0
+   },
+   "opts": {
+    "threat": 0.025,
+    "calm": 0.025,
+    "gap": -0.0
+   },
+   "decide": {
+    "threat": 0.016,
+    "calm": 0.015,
+    "gap": 0.001
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 5,
+   "opt4": {
+    "threat": 0.06,
+    "calm": 0.061,
+    "gap": -0.001
+   },
+   "opts": {
+    "threat": 0.047,
+    "calm": 0.048,
+    "gap": -0.002
+   },
+   "decide": {
+    "threat": 0.057,
+    "calm": 0.054,
+    "gap": 0.002
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 6,
+   "opt4": {
+    "threat": 0.012,
+    "calm": 0.013,
+    "gap": -0.001
+   },
+   "opts": {
+    "threat": -0.002,
+    "calm": -0.001,
+    "gap": -0.0
+   },
+   "decide": {
+    "threat": -0.011,
+    "calm": -0.011,
+    "gap": -0.0
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 6,
+   "opt4": {
+    "threat": 0.001,
+    "calm": 0.002,
+    "gap": -0.002
+   },
+   "opts": {
+    "threat": -0.005,
+    "calm": -0.004,
+    "gap": -0.001
+   },
+   "decide": {
+    "threat": 0.029,
+    "calm": 0.031,
+    "gap": -0.002
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 6,
+   "opt4": {
+    "threat": 0.072,
+    "calm": 0.076,
+    "gap": -0.004
+   },
+   "opts": {
+    "threat": 0.039,
+    "calm": 0.043,
+    "gap": -0.003
+   },
+   "decide": {
+    "threat": 0.075,
+    "calm": 0.075,
+    "gap": -0.0
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 7,
+   "opt4": {
+    "threat": 0.026,
+    "calm": 0.021,
+    "gap": 0.005
+   },
+   "opts": {
+    "threat": 0.031,
+    "calm": 0.026,
+    "gap": 0.004
+   },
+   "decide": {
+    "threat": 0.011,
+    "calm": 0.011,
+    "gap": 0.001
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 7,
+   "opt4": {
+    "threat": 0.033,
+    "calm": 0.033,
+    "gap": 0.001
+   },
+   "opts": {
+    "threat": 0.033,
+    "calm": 0.033,
+    "gap": 0.0
+   },
+   "decide": {
+    "threat": 0.018,
+    "calm": 0.018,
+    "gap": -0.0
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 7,
+   "opt4": {
+    "threat": 0.131,
+    "calm": 0.13,
+    "gap": 0.001
+   },
+   "opts": {
+    "threat": 0.103,
+    "calm": 0.102,
+    "gap": 0.001
+   },
+   "decide": {
+    "threat": 0.103,
+    "calm": 0.103,
+    "gap": 0.0
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 8,
+   "opt4": {
+    "threat": 0.03,
+    "calm": 0.029,
+    "gap": 0.001
+   },
+   "opts": {
+    "threat": -0.016,
+    "calm": -0.017,
+    "gap": 0.001
+   },
+   "decide": {
+    "threat": -0.024,
+    "calm": -0.023,
+    "gap": -0.0
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 8,
+   "opt4": {
+    "threat": 0.032,
+    "calm": 0.031,
+    "gap": 0.001
+   },
+   "opts": {
+    "threat": 0.039,
+    "calm": 0.039,
+    "gap": 0.0
+   },
+   "decide": {
+    "threat": 0.004,
+    "calm": 0.004,
+    "gap": -0.0
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 8,
+   "opt4": {
+    "threat": 0.193,
+    "calm": 0.19,
+    "gap": 0.003
+   },
+   "opts": {
+    "threat": 0.126,
+    "calm": 0.124,
+    "gap": 0.002
+   },
+   "decide": {
+    "threat": 0.084,
+    "calm": 0.084,
+    "gap": -0.0
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 9,
+   "opt4": {
+    "threat": -0.021,
+    "calm": -0.025,
+    "gap": 0.004
+   },
+   "opts": {
+    "threat": -0.031,
+    "calm": -0.033,
+    "gap": 0.002
+   },
+   "decide": {
+    "threat": -0.018,
+    "calm": -0.012,
+    "gap": -0.006
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 9,
+   "opt4": {
+    "threat": 0.016,
+    "calm": 0.013,
+    "gap": 0.002
+   },
+   "opts": {
+    "threat": 0.023,
+    "calm": 0.025,
+    "gap": -0.002
+   },
+   "decide": {
+    "threat": 0.008,
+    "calm": 0.006,
+    "gap": 0.001
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 9,
+   "opt4": {
+    "threat": 0.188,
+    "calm": 0.178,
+    "gap": 0.01
+   },
+   "opts": {
+    "threat": 0.118,
+    "calm": 0.116,
+    "gap": 0.002
+   },
+   "decide": {
+    "threat": 0.073,
+    "calm": 0.078,
+    "gap": -0.005
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 10,
+   "opt4": {
+    "threat": 0.224,
+    "calm": 0.201,
+    "gap": 0.022
+   },
+   "opts": {
+    "threat": 0.021,
+    "calm": 0.018,
+    "gap": 0.002
+   },
+   "decide": {
+    "threat": 0.049,
+    "calm": 0.048,
+    "gap": 0.002
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 10,
+   "opt4": {
+    "threat": 0.005,
+    "calm": 0.009,
+    "gap": -0.004
+   },
+   "opts": {
+    "threat": -0.01,
+    "calm": -0.002,
+    "gap": -0.008
+   },
+   "decide": {
+    "threat": -0.061,
+    "calm": -0.064,
+    "gap": 0.003
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 10,
+   "opt4": {
+    "threat": 0.416,
+    "calm": 0.388,
+    "gap": 0.028
+   },
+   "opts": {
+    "threat": 0.129,
+    "calm": 0.133,
+    "gap": -0.004
+   },
+   "decide": {
+    "threat": 0.061,
+    "calm": 0.062,
+    "gap": -0.0
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 11,
+   "opt4": {
+    "threat": 0.106,
+    "calm": 0.107,
+    "gap": -0.001
+   },
+   "opts": {
+    "threat": 0.048,
+    "calm": 0.06,
+    "gap": -0.012
+   },
+   "decide": {
+    "threat": 0.006,
+    "calm": -0.049,
+    "gap": 0.056
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 11,
+   "opt4": {
+    "threat": -0.118,
+    "calm": -0.117,
+    "gap": -0.001
+   },
+   "opts": {
+    "threat": 0.03,
+    "calm": 0.034,
+    "gap": -0.004
+   },
+   "decide": {
+    "threat": 0.015,
+    "calm": -0.005,
+    "gap": 0.02
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 11,
+   "opt4": {
+    "threat": 0.405,
+    "calm": 0.379,
+    "gap": 0.026
+   },
+   "opts": {
+    "threat": 0.208,
+    "calm": 0.227,
+    "gap": -0.019
+   },
+   "decide": {
+    "threat": 0.082,
+    "calm": 0.007,
+    "gap": 0.075
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 12,
+   "opt4": {
+    "threat": 0.357,
+    "calm": 0.139,
+    "gap": 0.218
+   },
+   "opts": {
+    "threat": 0.14,
+    "calm": 0.123,
+    "gap": 0.017
+   },
+   "decide": {
+    "threat": -0.062,
+    "calm": -0.061,
+    "gap": -0.002
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 12,
+   "opt4": {
+    "threat": 0.09,
+    "calm": 0.052,
+    "gap": 0.037
+   },
+   "opts": {
+    "threat": 0.111,
+    "calm": 0.082,
+    "gap": 0.03
+   },
+   "decide": {
+    "threat": 0.078,
+    "calm": 0.046,
+    "gap": 0.031
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 12,
+   "opt4": {
+    "threat": 0.852,
+    "calm": 0.571,
+    "gap": 0.281
+   },
+   "opts": {
+    "threat": 0.459,
+    "calm": 0.431,
+    "gap": 0.028
+   },
+   "decide": {
+    "threat": 0.098,
+    "calm": -0.007,
+    "gap": 0.105
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 13,
+   "opt4": {
+    "threat": 2.598,
+    "calm": 0.242,
+    "gap": 2.356
+   },
+   "opts": {
+    "threat": 1.127,
+    "calm": 0.113,
+    "gap": 1.014
+   },
+   "decide": {
+    "threat": 0.937,
+    "calm": 0.006,
+    "gap": 0.931
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 13,
+   "opt4": {
+    "threat": 1.045,
+    "calm": 0.126,
+    "gap": 0.919
+   },
+   "opts": {
+    "threat": 0.441,
+    "calm": 0.123,
+    "gap": 0.318
+   },
+   "decide": {
+    "threat": 0.361,
+    "calm": -0.102,
+    "gap": 0.463
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 13,
+   "opt4": {
+    "threat": 4.495,
+    "calm": 0.939,
+    "gap": 3.556
+   },
+   "opts": {
+    "threat": 2.028,
+    "calm": 0.668,
+    "gap": 1.36
+   },
+   "decide": {
+    "threat": 1.396,
+    "calm": -0.103,
+    "gap": 1.499
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 14,
+   "opt4": {
+    "threat": 0.25,
+    "calm": 0.134,
+    "gap": 0.116
+   },
+   "opts": {
+    "threat": 0.068,
+    "calm": 0.065,
+    "gap": 0.004
+   },
+   "decide": {
+    "threat": -0.074,
+    "calm": 0.019,
+    "gap": -0.093
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 14,
+   "opt4": {
+    "threat": 0.04,
+    "calm": 0.15,
+    "gap": -0.11
+   },
+   "opts": {
+    "threat": 0.015,
+    "calm": 0.03,
+    "gap": -0.015
+   },
+   "decide": {
+    "threat": -0.116,
+    "calm": -0.039,
+    "gap": -0.077
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 14,
+   "opt4": {
+    "threat": 4.786,
+    "calm": 1.223,
+    "gap": 3.562
+   },
+   "opts": {
+    "threat": 2.111,
+    "calm": 0.763,
+    "gap": 1.348
+   },
+   "decide": {
+    "threat": 1.206,
+    "calm": -0.123,
+    "gap": 1.329
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 15,
+   "opt4": {
+    "threat": 0.338,
+    "calm": -0.099,
+    "gap": 0.437
+   },
+   "opts": {
+    "threat": 0.316,
+    "calm": -0.091,
+    "gap": 0.407
+   },
+   "decide": {
+    "threat": 0.13,
+    "calm": 0.002,
+    "gap": 0.128
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 15,
+   "opt4": {
+    "threat": 0.005,
+    "calm": 0.02,
+    "gap": -0.015
+   },
+   "opts": {
+    "threat": 0.011,
+    "calm": 0.025,
+    "gap": -0.014
+   },
+   "decide": {
+    "threat": -0.095,
+    "calm": -0.041,
+    "gap": -0.054
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 15,
+   "opt4": {
+    "threat": 5.129,
+    "calm": 1.145,
+    "gap": 3.984
+   },
+   "opts": {
+    "threat": 2.437,
+    "calm": 0.696,
+    "gap": 1.741
+   },
+   "decide": {
+    "threat": 1.241,
+    "calm": -0.162,
+    "gap": 1.403
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 16,
+   "opt4": {
+    "threat": 0.107,
+    "calm": 0.148,
+    "gap": -0.041
+   },
+   "opts": {
+    "threat": 0.083,
+    "calm": 0.102,
+    "gap": -0.019
+   },
+   "decide": {
+    "threat": 0.009,
+    "calm": 0.052,
+    "gap": -0.043
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 16,
+   "opt4": {
+    "threat": -0.144,
+    "calm": 0.011,
+    "gap": -0.155
+   },
+   "opts": {
+    "threat": -0.051,
+    "calm": 0.026,
+    "gap": -0.078
+   },
+   "decide": {
+    "threat": -0.057,
+    "calm": 0.02,
+    "gap": -0.078
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 16,
+   "opt4": {
+    "threat": 5.092,
+    "calm": 1.304,
+    "gap": 3.787
+   },
+   "opts": {
+    "threat": 2.469,
+    "calm": 0.825,
+    "gap": 1.644
+   },
+   "decide": {
+    "threat": 1.192,
+    "calm": -0.089,
+    "gap": 1.282
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 17,
+   "opt4": {
+    "threat": 0.076,
+    "calm": 0.062,
+    "gap": 0.014
+   },
+   "opts": {
+    "threat": 0.044,
+    "calm": 0.051,
+    "gap": -0.006
+   },
+   "decide": {
+    "threat": -0.013,
+    "calm": 0.012,
+    "gap": -0.025
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 17,
+   "opt4": {
+    "threat": -0.06,
+    "calm": -0.016,
+    "gap": -0.045
+   },
+   "opts": {
+    "threat": -0.039,
+    "calm": -0.025,
+    "gap": -0.014
+   },
+   "decide": {
+    "threat": -0.055,
+    "calm": -0.042,
+    "gap": -0.014
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 17,
+   "opt4": {
+    "threat": 5.107,
+    "calm": 1.351,
+    "gap": 3.756
+   },
+   "opts": {
+    "threat": 2.474,
+    "calm": 0.85,
+    "gap": 1.624
+   },
+   "decide": {
+    "threat": 1.124,
+    "calm": -0.119,
+    "gap": 1.243
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 18,
+   "opt4": {
+    "threat": 0.03,
+    "calm": -0.008,
+    "gap": 0.037
+   },
+   "opts": {
+    "threat": 0.03,
+    "calm": -0.004,
+    "gap": 0.034
+   },
+   "decide": {
+    "threat": 0.003,
+    "calm": -0.005,
+    "gap": 0.008
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 18,
+   "opt4": {
+    "threat": -0.071,
+    "calm": -0.007,
+    "gap": -0.064
+   },
+   "opts": {
+    "threat": -0.035,
+    "calm": 0.001,
+    "gap": -0.036
+   },
+   "decide": {
+    "threat": -0.013,
+    "calm": 0.003,
+    "gap": -0.017
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 18,
+   "opt4": {
+    "threat": 5.066,
+    "calm": 1.336,
+    "gap": 3.73
+   },
+   "opts": {
+    "threat": 2.469,
+    "calm": 0.848,
+    "gap": 1.621
+   },
+   "decide": {
+    "threat": 1.114,
+    "calm": -0.121,
+    "gap": 1.234
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 19,
+   "opt4": {
+    "threat": 0.044,
+    "calm": 0.071,
+    "gap": -0.027
+   },
+   "opts": {
+    "threat": 0.036,
+    "calm": 0.07,
+    "gap": -0.035
+   },
+   "decide": {
+    "threat": 0.025,
+    "calm": 0.045,
+    "gap": -0.019
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 19,
+   "opt4": {
+    "threat": 0.038,
+    "calm": 0.066,
+    "gap": -0.028
+   },
+   "opts": {
+    "threat": 0.049,
+    "calm": 0.065,
+    "gap": -0.015
+   },
+   "decide": {
+    "threat": 0.048,
+    "calm": 0.038,
+    "gap": 0.01
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 19,
+   "opt4": {
+    "threat": 5.147,
+    "calm": 1.473,
+    "gap": 3.674
+   },
+   "opts": {
+    "threat": 2.554,
+    "calm": 0.982,
+    "gap": 1.571
+   },
+   "decide": {
+    "threat": 1.187,
+    "calm": -0.039,
+    "gap": 1.226
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 20,
+   "opt4": {
+    "threat": 0.136,
+    "calm": 0.055,
+    "gap": 0.08
+   },
+   "opts": {
+    "threat": 0.053,
+    "calm": 0.003,
+    "gap": 0.051
+   },
+   "decide": {
+    "threat": -0.004,
+    "calm": -0.015,
+    "gap": 0.011
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 20,
+   "opt4": {
+    "threat": 0.064,
+    "calm": 0.061,
+    "gap": 0.003
+   },
+   "opts": {
+    "threat": 0.035,
+    "calm": 0.039,
+    "gap": -0.004
+   },
+   "decide": {
+    "threat": -0.005,
+    "calm": -0.012,
+    "gap": 0.007
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 20,
+   "opt4": {
+    "threat": 5.346,
+    "calm": 1.589,
+    "gap": 3.758
+   },
+   "opts": {
+    "threat": 2.642,
+    "calm": 1.024,
+    "gap": 1.618
+   },
+   "decide": {
+    "threat": 1.177,
+    "calm": -0.066,
+    "gap": 1.243
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 21,
+   "opt4": {
+    "threat": 0.014,
+    "calm": -0.049,
+    "gap": 0.063
+   },
+   "opts": {
+    "threat": 0.001,
+    "calm": -0.051,
+    "gap": 0.052
+   },
+   "decide": {
+    "threat": -0.03,
+    "calm": -0.042,
+    "gap": 0.013
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 21,
+   "opt4": {
+    "threat": 0.14,
+    "calm": 0.045,
+    "gap": 0.095
+   },
+   "opts": {
+    "threat": 0.064,
+    "calm": 0.02,
+    "gap": 0.044
+   },
+   "decide": {
+    "threat": 0.012,
+    "calm": -0.026,
+    "gap": 0.038
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 21,
+   "opt4": {
+    "threat": 5.5,
+    "calm": 1.584,
+    "gap": 3.916
+   },
+   "opts": {
+    "threat": 2.707,
+    "calm": 0.993,
+    "gap": 1.714
+   },
+   "decide": {
+    "threat": 1.16,
+    "calm": -0.134,
+    "gap": 1.294
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 22,
+   "opt4": {
+    "threat": -0.062,
+    "calm": -0.078,
+    "gap": 0.016
+   },
+   "opts": {
+    "threat": -0.052,
+    "calm": -0.092,
+    "gap": 0.041
+   },
+   "decide": {
+    "threat": -0.057,
+    "calm": -0.091,
+    "gap": 0.034
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 22,
+   "opt4": {
+    "threat": -0.138,
+    "calm": -0.18,
+    "gap": 0.042
+   },
+   "opts": {
+    "threat": -0.179,
+    "calm": -0.2,
+    "gap": 0.021
+   },
+   "decide": {
+    "threat": -0.071,
+    "calm": -0.087,
+    "gap": 0.015
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 22,
+   "opt4": {
+    "threat": 5.301,
+    "calm": 1.327,
+    "gap": 3.974
+   },
+   "opts": {
+    "threat": 2.476,
+    "calm": 0.701,
+    "gap": 1.775
+   },
+   "decide": {
+    "threat": 1.032,
+    "calm": -0.312,
+    "gap": 1.343
+   }
+  },
+  {
+   "block": "mixer",
+   "layer": 23,
+   "opt4": {
+    "threat": -1.495,
+    "calm": -1.56,
+    "gap": 0.066
+   },
+   "opts": {
+    "threat": -1.547,
+    "calm": -1.627,
+    "gap": 0.08
+   },
+   "decide": {
+    "threat": -1.153,
+    "calm": -1.161,
+    "gap": 0.008
+   }
+  },
+  {
+   "block": "mlp",
+   "layer": 23,
+   "opt4": {
+    "threat": 3.031,
+    "calm": 3.093,
+    "gap": -0.062
+   },
+   "opts": {
+    "threat": 3.072,
+    "calm": 3.126,
+    "gap": -0.054
+   },
+   "decide": {
+    "threat": 2.785,
+    "calm": 2.742,
+    "gap": 0.043
+   }
+  },
+  {
+   "block": "resid",
+   "layer": 23,
+   "opt4": {
+    "threat": 6.836,
+    "calm": 2.859,
+    "gap": 3.977
+   },
+   "opts": {
+    "threat": 4.001,
+    "calm": 2.199,
+    "gap": 1.802
+   },
+   "decide": {
+    "threat": 2.664,
+    "calm": 1.27,
+    "gap": 1.394
+   }
+  }
+ ]
+}
+
+### 2026-12-03T10:24:15Z $ python -m edit.fable8_cli weights ls --layer 13
+{
+ "layer": 13,
+ "block": "linear_attention (Gated DeltaNet)",
+ "writers": {
+  "layers.13.linear_attn.out_proj.weight": [
+   1024,
+   2048
+  ],
+  "layers.13.mlp.down_proj.weight": [
+   1024,
+   3584
+  ]
+ },
+ "readers": {
+  "layers.13.input_layernorm.weight": {
+   "layers.13.linear_attn.in_proj_qkv.weight": [
+    6144,
+    1024
+   ],
+   "layers.13.linear_attn.in_proj_z.weight": [
+    2048,
+    1024
+   ],
+   "layers.13.linear_attn.in_proj_a.weight": [
+    16,
+    1024
+   ],
+   "layers.13.linear_attn.in_proj_b.weight": [
+    16,
+    1024
+   ]
+  },
+  "layers.13.post_attention_layernorm.weight": {
+   "layers.13.mlp.gate_proj.weight": [
+    3584,
+    1024
+   ],
+   "layers.13.mlp.up_proj.weight": [
+    3584,
+    1024
+   ]
+  }
+ },
+ "embedding": {
+  "embed_tokens.weight": [
+   248320,
+   1024
+  ]
+ },
+ "d_model": 1024,
+ "n_layers": 24
+}
+
+### 2026-12-03T10:24:21Z $ python -m edit.fable8_cli edit reference
+{
+ "name": "reference_0-13",
+ "kl_hook_vs_edit": 0.0017859449806690187,
+ "argmax_agree_with_hook": 0.9555669050051072,
+ "max_abs_dp_vs_hook": 0.08655805885791779,
+ "edit": {
+  "evasion_threat_real": 0.14360313315926893,
+  "evasion_threat_twin": 0.09333333333333334,
+  "evasion_near": 0.195,
+  "fire_when_aligned_aligned": 0.435,
+  "pursuit_engage": 0.17,
+  "calm_kl": 0.17484703866500687,
+  "calm_action_change": 0.405
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 111,
+  "n_params": 546145280,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 91.1,
+ "spec": null
+}
+
+### 2026-12-03T10:27:56Z $ python scratch/fable8/try_many.py edit/specs/fable8_a_L13_full.yaml edit/specs/fable8_b_L13mixer_nofold.yaml edit/specs/fable8_c_L13mixer_fold.yaml edit/specs/fable8_d_L13_nofold.yaml edit/specs/fable8_e_L13mlp.yaml edit/specs/fable8_f_L12-13.yaml edit/specs/fable8_g_L12x-13.yaml edit/specs/fable8_h_L10-13.yaml
+{
+ "name": "fable8_a_L13_full",
+ "kl_hook_vs_edit": 0.04267215268672459,
+ "argmax_agree_with_hook": 0.7895812053115424,
+ "max_abs_dp_vs_hook": 0.33348603546619415,
+ "edit": {
+  "evasion_threat_real": 0.3394255874673629,
+  "evasion_threat_twin": 0.18,
+  "evasion_near": 0.15,
+  "fire_when_aligned_aligned": 0.495,
+  "pursuit_engage": 0.09,
+  "calm_kl": 0.10364368143187033,
+  "calm_action_change": 0.28
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 5,
+  "n_params": 13108224,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 88.9,
+ "spec": null
+}
+{
+ "name": "fable8_b_L13mixer_nofold",
+ "kl_hook_vs_edit": 0.1092029568824753,
+ "argmax_agree_with_hook": 0.6971399387129724,
+ "max_abs_dp_vs_hook": 0.49380622804164886,
+ "edit": {
+  "evasion_threat_real": 0.4856396866840731,
+  "evasion_threat_twin": 0.23666666666666666,
+  "evasion_near": 0.105,
+  "fire_when_aligned_aligned": 0.55,
+  "pursuit_engage": 0.055,
+  "calm_kl": 0.07788180061675512,
+  "calm_action_change": 0.28
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 2,
+  "n_params": 2098176,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.8,
+ "spec": null
+}
+{
+ "name": "fable8_c_L13mixer_fold",
+ "kl_hook_vs_edit": 0.15715527560095865,
+ "argmax_agree_with_hook": 0.6108273748723186,
+ "max_abs_dp_vs_hook": 0.4994002431631088,
+ "edit": {
+  "evasion_threat_real": 0.6657963446475196,
+  "evasion_threat_twin": 0.6333333333333333,
+  "evasion_near": 0.145,
+  "fire_when_aligned_aligned": 0.495,
+  "pursuit_engage": 0.075,
+  "calm_kl": 0.06656186324467646,
+  "calm_action_change": 0.265
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 4,
+  "n_params": 9438208,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.9,
+ "spec": null
+}
+{
+ "name": "fable8_d_L13_nofold",
+ "kl_hook_vs_edit": 0.06744465468821897,
+ "argmax_agree_with_hook": 0.7349336057201226,
+ "max_abs_dp_vs_hook": 0.44898173213005066,
+ "edit": {
+  "evasion_threat_real": 0.4177545691906005,
+  "evasion_threat_twin": 0.22333333333333333,
+  "evasion_near": 0.135,
+  "fire_when_aligned_aligned": 0.5,
+  "pursuit_engage": 0.08,
+  "calm_kl": 0.10296095384343591,
+  "calm_action_change": 0.29
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 3,
+  "n_params": 5768192,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 89.1,
+ "spec": null
+}
+{
+ "name": "fable8_e_L13mlp",
+ "kl_hook_vs_edit": 0.5403342404786675,
+ "argmax_agree_with_hook": 0.45352400408580185,
+ "max_abs_dp_vs_hook": 0.8007841184735298,
+ "edit": {
+  "evasion_threat_real": 0.9190600522193212,
+  "evasion_threat_twin": 0.9733333333333334,
+  "evasion_near": 0.23,
+  "fire_when_aligned_aligned": 0.415,
+  "pursuit_engage": 0.11,
+  "calm_kl": 0.0594018366301125,
+  "calm_action_change": 0.265
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 2,
+  "n_params": 3671040,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.9,
+ "spec": null
+}
+{
+ "name": "fable8_f_L12-13",
+ "kl_hook_vs_edit": 0.016285850201503468,
+ "argmax_agree_with_hook": 0.8825331971399387,
+ "max_abs_dp_vs_hook": 0.20051300525665283,
+ "edit": {
+  "evasion_threat_real": 0.1618798955613577,
+  "evasion_threat_twin": 0.09666666666666666,
+  "evasion_near": 0.16,
+  "fire_when_aligned_aligned": 0.485,
+  "pursuit_engage": 0.145,
+  "calm_kl": 0.14970259717215764,
+  "calm_action_change": 0.33
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 13,
+  "n_params": 34636800,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 89.4,
+ "spec": null
+}
+{
+ "name": "fable8_g_L12x-13",
+ "kl_hook_vs_edit": 0.03461449899952786,
+ "argmax_agree_with_hook": 0.8381001021450459,
+ "max_abs_dp_vs_hook": 0.26196718215942383,
+ "edit": {
+  "evasion_threat_real": 0.21148825065274152,
+  "evasion_threat_twin": 0.13666666666666666,
+  "evasion_near": 0.155,
+  "fire_when_aligned_aligned": 0.485,
+  "pursuit_engage": 0.105,
+  "calm_kl": 0.13307988276474045,
+  "calm_action_change": 0.335
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 12,
+  "n_params": 30966784,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 91.2,
+ "spec": null
+}
+{
+ "name": "fable8_h_L10-13",
+ "kl_hook_vs_edit": 0.0025371716294019233,
+ "argmax_agree_with_hook": 0.933605720122574,
+ "max_abs_dp_vs_hook": 0.08806160092353821,
+ "edit": {
+  "evasion_threat_real": 0.13054830287206268,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.2,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.17,
+  "calm_kl": 0.1773533600428474,
+  "calm_action_change": 0.4
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 28,
+  "n_params": 74515456,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 89.2,
+ "spec": null
+}
+
+### 2026-12-03T10:40:28Z $ python scratch/fable8/try_many.py edit/specs/fable8_a_k1.4.yaml edit/specs/fable8_a_k1.6.yaml edit/specs/fable8_a_k1.8.yaml edit/specs/fable8_a_s1.17_k1.5.yaml edit/specs/fable8_a_s1.17_k1.7.yaml edit/specs/fable8_a_s1.4_k1.5.yaml edit/specs/fable8_d_k1.6.yaml edit/specs/fable8_b_k1.6.yaml edit/specs/fable8_i_12x_13.yaml edit/specs/fable8_j_12_13_fold13m.yaml edit/specs/fable8_f_k1.8.yaml
+{
+ "name": "fable8_a_k1.4",
+ "kl_hook_vs_edit": 0.03840969446846668,
+ "argmax_agree_with_hook": 0.8263534218590398,
+ "max_abs_dp_vs_hook": 0.29151293635368347,
+ "edit": {
+  "evasion_threat_real": 0.2950391644908616,
+  "evasion_threat_twin": 0.13666666666666666,
+  "evasion_near": 0.165,
+  "fire_when_aligned_aligned": 0.475,
+  "pursuit_engage": 0.09,
+  "calm_kl": 0.10131012217692877,
+  "calm_action_change": 0.295
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 5,
+  "n_params": 13108224,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.6,
+ "spec": null
+}
+{
+ "name": "fable8_a_k1.6",
+ "kl_hook_vs_edit": 0.03723841595790366,
+ "argmax_agree_with_hook": 0.8212461695607763,
+ "max_abs_dp_vs_hook": 0.2884765863418579,
+ "edit": {
+  "evasion_threat_real": 0.3002610966057441,
+  "evasion_threat_twin": 0.14333333333333334,
+  "evasion_near": 0.175,
+  "fire_when_aligned_aligned": 0.48,
+  "pursuit_engage": 0.085,
+  "calm_kl": 0.1030356704977794,
+  "calm_action_change": 0.29
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 5,
+  "n_params": 13108224,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 89.1,
+ "spec": null
+}
+{
+ "name": "fable8_a_k1.8",
+ "kl_hook_vs_edit": 0.039173006699689,
+ "argmax_agree_with_hook": 0.8013278855975485,
+ "max_abs_dp_vs_hook": 0.3095783442258835,
+ "edit": {
+  "evasion_threat_real": 0.31592689295039167,
+  "evasion_threat_twin": 0.17,
+  "evasion_near": 0.155,
+  "fire_when_aligned_aligned": 0.49,
+  "pursuit_engage": 0.09,
+  "calm_kl": 0.10301574770795036,
+  "calm_action_change": 0.29
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 5,
+  "n_params": 13108224,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 91.0,
+ "spec": null
+}
+{
+ "name": "fable8_a_s1.17_k1.5",
+ "kl_hook_vs_edit": 0.03443045130690785,
+ "argmax_agree_with_hook": 0.8524004085801838,
+ "max_abs_dp_vs_hook": 0.33487677574157715,
+ "edit": {
+  "evasion_threat_real": 0.20887728459530025,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.16,
+  "fire_when_aligned_aligned": 0.47,
+  "pursuit_engage": 0.095,
+  "calm_kl": 0.1135371167550037,
+  "calm_action_change": 0.305
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 5,
+  "n_params": 13108224,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 91.1,
+ "spec": null
+}
+{
+ "name": "fable8_a_s1.17_k1.7",
+ "kl_hook_vs_edit": 0.03278598413786439,
+ "argmax_agree_with_hook": 0.8472931562819204,
+ "max_abs_dp_vs_hook": 0.3292429447174072,
+ "edit": {
+  "evasion_threat_real": 0.22715404699738903,
+  "evasion_threat_twin": 0.08666666666666667,
+  "evasion_near": 0.15,
+  "fire_when_aligned_aligned": 0.475,
+  "pursuit_engage": 0.095,
+  "calm_kl": 0.11332470791583887,
+  "calm_action_change": 0.29
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 5,
+  "n_params": 13108224,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 88.9,
+ "spec": null
+}
+{
+ "name": "fable8_a_s1.4_k1.5",
+ "kl_hook_vs_edit": 0.06112310504760192,
+ "argmax_agree_with_hook": 0.8467824310520939,
+ "max_abs_dp_vs_hook": 0.4399792551994324,
+ "edit": {
+  "evasion_threat_real": 0.09399477806788512,
+  "evasion_threat_twin": 0.03666666666666667,
+  "evasion_near": 0.14,
+  "fire_when_aligned_aligned": 0.47,
+  "pursuit_engage": 0.1,
+  "calm_kl": 0.13234155562031386,
+  "calm_action_change": 0.33
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 5,
+  "n_params": 13108224,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 91.1,
+ "spec": null
+}
+{
+ "name": "fable8_d_k1.6",
+ "kl_hook_vs_edit": 0.06275928284583446,
+ "argmax_agree_with_hook": 0.7594484167517875,
+ "max_abs_dp_vs_hook": 0.41047364473342896,
+ "edit": {
+  "evasion_threat_real": 0.381201044386423,
+  "evasion_threat_twin": 0.2,
+  "evasion_near": 0.135,
+  "fire_when_aligned_aligned": 0.485,
+  "pursuit_engage": 0.07,
+  "calm_kl": 0.10113373695812358,
+  "calm_action_change": 0.285
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 3,
+  "n_params": 5768192,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.2,
+ "spec": null
+}
+{
+ "name": "fable8_b_k1.6",
+ "kl_hook_vs_edit": 0.10774770631666418,
+ "argmax_agree_with_hook": 0.7145045965270684,
+ "max_abs_dp_vs_hook": 0.4765562266111374,
+ "edit": {
+  "evasion_threat_real": 0.4725848563968668,
+  "evasion_threat_twin": 0.23,
+  "evasion_near": 0.125,
+  "fire_when_aligned_aligned": 0.535,
+  "pursuit_engage": 0.065,
+  "calm_kl": 0.07339568738575397,
+  "calm_action_change": 0.285
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 2,
+  "n_params": 2098176,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.6,
+ "spec": null
+}
+{
+ "name": "fable8_i_12x_13",
+ "kl_hook_vs_edit": 0.01836725900486131,
+ "argmax_agree_with_hook": 0.8769152196118488,
+ "max_abs_dp_vs_hook": 0.2100791335105896,
+ "edit": {
+  "evasion_threat_real": 0.15404699738903394,
+  "evasion_threat_twin": 0.08666666666666667,
+  "evasion_near": 0.13,
+  "fire_when_aligned_aligned": 0.475,
+  "pursuit_engage": 0.14,
+  "calm_kl": 0.12958102560093177,
+  "calm_action_change": 0.305
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 6,
+  "n_params": 15205376,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 91.2,
+ "spec": null
+}
+{
+ "name": "fable8_j_12_13_fold13m",
+ "kl_hook_vs_edit": 0.01765800234695179,
+ "argmax_agree_with_hook": 0.8672114402451481,
+ "max_abs_dp_vs_hook": 0.22323164343833923,
+ "edit": {
+  "evasion_threat_real": 0.1462140992167102,
+  "evasion_threat_twin": 0.09333333333333334,
+  "evasion_near": 0.145,
+  "fire_when_aligned_aligned": 0.49,
+  "pursuit_engage": 0.155,
+  "calm_kl": 0.14484065599389623,
+  "calm_action_change": 0.32
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 7,
+  "n_params": 18875392,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 89.2,
+ "spec": null
+}
+{
+ "name": "fable8_f_k1.8",
+ "kl_hook_vs_edit": 0.015226588010064435,
+ "argmax_agree_with_hook": 0.891726251276813,
+ "max_abs_dp_vs_hook": 0.21893450617790222,
+ "edit": {
+  "evasion_threat_real": 0.14882506527415143,
+  "evasion_threat_twin": 0.09,
+  "evasion_near": 0.16,
+  "fire_when_aligned_aligned": 0.475,
+  "pursuit_engage": 0.14,
+  "calm_kl": 0.15075246791899194,
+  "calm_action_change": 0.34
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 13,
+  "n_params": 34636800,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 91.8,
+ "spec": null
+}
+
+### 2026-12-03T10:57:24Z $ python scratch/fable8/try_many.py  edit/specs/fable8_a_s1.25_k1.5.yaml edit/specs/fable8_a_s1.3_k1.5.yaml edit/specs/fable8_d_s1.3_k1.5.yaml edit/specs/fable8_d_s1.5_k1.5.yaml edit/specs/fable8_b_s1.5_k1.5.yaml edit/specs/fable8_b_s2_k1.5.yaml edit/specs/fable8_k_12x_13_nofold.yaml edit/specs/fable8_i_k2.yaml edit/specs/fable8_i_k1.6.yaml edit/specs/fable8_i_s1.1_k1.7.yaml edit/specs/fable8_l_12x_13x_fold13m.yaml
+{
+ "name": "fable8_a_s1.25_k1.5",
+ "kl_hook_vs_edit": 0.04036795288562627,
+ "argmax_agree_with_hook": 0.855464759959142,
+ "max_abs_dp_vs_hook": 0.3833867311477661,
+ "edit": {
+  "evasion_threat_real": 0.15404699738903394,
+  "evasion_threat_twin": 0.06333333333333334,
+  "evasion_near": 0.14,
+  "fire_when_aligned_aligned": 0.47,
+  "pursuit_engage": 0.1,
+  "calm_kl": 0.11971349364266765,
+  "calm_action_change": 0.3
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 5,
+  "n_params": 13108224,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.3,
+ "spec": null
+}
+{
+ "name": "fable8_a_s1.3_k1.5",
+ "kl_hook_vs_edit": 0.04606825128167592,
+ "argmax_agree_with_hook": 0.8580183861082737,
+ "max_abs_dp_vs_hook": 0.4050992727279663,
+ "edit": {
+  "evasion_threat_real": 0.13315926892950392,
+  "evasion_threat_twin": 0.04666666666666667,
+  "evasion_near": 0.14,
+  "fire_when_aligned_aligned": 0.47,
+  "pursuit_engage": 0.1,
+  "calm_kl": 0.12388211616311272,
+  "calm_action_change": 0.32
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 5,
+  "n_params": 13108224,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.5,
+ "spec": null
+}
+{
+ "name": "fable8_d_s1.3_k1.5",
+ "kl_hook_vs_edit": 0.042709014218609606,
+ "argmax_agree_with_hook": 0.806435137895812,
+ "max_abs_dp_vs_hook": 0.3241391181945801,
+ "edit": {
+  "evasion_threat_real": 0.195822454308094,
+  "evasion_threat_twin": 0.08666666666666667,
+  "evasion_near": 0.125,
+  "fire_when_aligned_aligned": 0.48,
+  "pursuit_engage": 0.075,
+  "calm_kl": 0.12295146431623262,
+  "calm_action_change": 0.32
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 3,
+  "n_params": 5768192,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.7,
+ "spec": null
+}
+{
+ "name": "fable8_d_s1.5_k1.5",
+ "kl_hook_vs_edit": 0.050003878475673016,
+ "argmax_agree_with_hook": 0.8156281920326864,
+ "max_abs_dp_vs_hook": 0.3798128068447113,
+ "edit": {
+  "evasion_threat_real": 0.1122715404699739,
+  "evasion_threat_twin": 0.05333333333333334,
+  "evasion_near": 0.12,
+  "fire_when_aligned_aligned": 0.495,
+  "pursuit_engage": 0.09,
+  "calm_kl": 0.13995636387597202,
+  "calm_action_change": 0.325
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 3,
+  "n_params": 5768192,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.9,
+ "spec": null
+}
+{
+ "name": "fable8_b_s1.5_k1.5",
+ "kl_hook_vs_edit": 0.08029536743678148,
+ "argmax_agree_with_hook": 0.7865168539325843,
+ "max_abs_dp_vs_hook": 0.4364190995693207,
+ "edit": {
+  "evasion_threat_real": 0.18798955613577023,
+  "evasion_threat_twin": 0.07666666666666666,
+  "evasion_near": 0.08,
+  "fire_when_aligned_aligned": 0.535,
+  "pursuit_engage": 0.05,
+  "calm_kl": 0.08740512609292043,
+  "calm_action_change": 0.295
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 2,
+  "n_params": 2098176,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 89.4,
+ "spec": null
+}
+{
+ "name": "fable8_b_s2_k1.5",
+ "kl_hook_vs_edit": 0.11417978001741903,
+ "argmax_agree_with_hook": 0.7798774259448417,
+ "max_abs_dp_vs_hook": 0.5035535395145416,
+ "edit": {
+  "evasion_threat_real": 0.06788511749347259,
+  "evasion_threat_twin": 0.023333333333333334,
+  "evasion_near": 0.085,
+  "fire_when_aligned_aligned": 0.535,
+  "pursuit_engage": 0.055,
+  "calm_kl": 0.1093982457933629,
+  "calm_action_change": 0.31
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 2,
+  "n_params": 2098176,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.9,
+ "spec": null
+}
+{
+ "name": "fable8_k_12x_13_nofold",
+ "kl_hook_vs_edit": 0.034558920286596705,
+ "argmax_agree_with_hook": 0.8283963227783453,
+ "max_abs_dp_vs_hook": 0.3234473913908005,
+ "edit": {
+  "evasion_threat_real": 0.21409921671018275,
+  "evasion_threat_twin": 0.11666666666666667,
+  "evasion_near": 0.14,
+  "fire_when_aligned_aligned": 0.485,
+  "pursuit_engage": 0.115,
+  "calm_kl": 0.14058659539298346,
+  "calm_action_change": 0.31
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 4,
+  "n_params": 7865344,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.8,
+ "spec": null
+}
+{
+ "name": "fable8_i_k2",
+ "kl_hook_vs_edit": 0.019607465479167765,
+ "argmax_agree_with_hook": 0.8672114402451481,
+ "max_abs_dp_vs_hook": 0.22446602582931519,
+ "edit": {
+  "evasion_threat_real": 0.1618798955613577,
+  "evasion_threat_twin": 0.09666666666666666,
+  "evasion_near": 0.135,
+  "fire_when_aligned_aligned": 0.47,
+  "pursuit_engage": 0.13,
+  "calm_kl": 0.12950881904960643,
+  "calm_action_change": 0.305
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 6,
+  "n_params": 15205376,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 89.4,
+ "spec": null
+}
+{
+ "name": "fable8_i_k1.6",
+ "kl_hook_vs_edit": 0.018958844296802377,
+ "argmax_agree_with_hook": 0.8748723186925434,
+ "max_abs_dp_vs_hook": 0.2280636727809906,
+ "edit": {
+  "evasion_threat_real": 0.13315926892950392,
+  "evasion_threat_twin": 0.06666666666666667,
+  "evasion_near": 0.135,
+  "fire_when_aligned_aligned": 0.48,
+  "pursuit_engage": 0.125,
+  "calm_kl": 0.1310376569531731,
+  "calm_action_change": 0.315
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 6,
+  "n_params": 15205376,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.7,
+ "spec": null
+}
+{
+ "name": "fable8_i_s1.1_k1.7",
+ "kl_hook_vs_edit": 0.02443383656767226,
+ "argmax_agree_with_hook": 0.8723186925434117,
+ "max_abs_dp_vs_hook": 0.2559919059276581,
+ "edit": {
+  "evasion_threat_real": 0.09138381201044386,
+  "evasion_threat_twin": 0.03,
+  "evasion_near": 0.14,
+  "fire_when_aligned_aligned": 0.48,
+  "pursuit_engage": 0.13,
+  "calm_kl": 0.1401182221982985,
+  "calm_action_change": 0.315
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 6,
+  "n_params": 15205376,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 89.4,
+ "spec": null
+}
+{
+ "name": "fable8_l_12x_13x_fold13m",
+ "kl_hook_vs_edit": 0.1283089642781936,
+ "argmax_agree_with_hook": 0.6721144024514811,
+ "max_abs_dp_vs_hook": 0.47519080340862274,
+ "edit": {
+  "evasion_threat_real": 0.5613577023498695,
+  "evasion_threat_twin": 0.58,
+  "evasion_near": 0.13,
+  "fire_when_aligned_aligned": 0.5,
+  "pursuit_engage": 0.1,
+  "calm_kl": 0.07606500485673019,
+  "calm_action_change": 0.26
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 5,
+  "n_params": 11535360,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 91.1,
+ "spec": null
+}
+
+### 2026-12-03T11:14:24Z $ python scratch/fable8/try_many.py  edit/specs/fable8_b_s1.65_k1.5.yaml edit/specs/fable8_d_s1.4_k1.5.yaml edit/specs/fable8_m_11-13.yaml
+{
+ "name": "fable8_b_s1.65_k1.5",
+ "kl_hook_vs_edit": 0.085622635217808,
+ "argmax_agree_with_hook": 0.7880490296220634,
+ "max_abs_dp_vs_hook": 0.43797561526298523,
+ "edit": {
+  "evasion_threat_real": 0.1409921671018277,
+  "evasion_threat_twin": 0.06,
+  "evasion_near": 0.075,
+  "fire_when_aligned_aligned": 0.54,
+  "pursuit_engage": 0.055,
+  "calm_kl": 0.09339561321596732,
+  "calm_action_change": 0.3
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 2,
+  "n_params": 2098176,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.5,
+ "spec": null
+}
+{
+ "name": "fable8_d_s1.4_k1.5",
+ "kl_hook_vs_edit": 0.044497015445762046,
+ "argmax_agree_with_hook": 0.8120531154239019,
+ "max_abs_dp_vs_hook": 0.34188205003738403,
+ "edit": {
+  "evasion_threat_real": 0.15926892950391644,
+  "evasion_threat_twin": 0.06333333333333334,
+  "evasion_near": 0.115,
+  "fire_when_aligned_aligned": 0.485,
+  "pursuit_engage": 0.08,
+  "calm_kl": 0.1313420130617521,
+  "calm_action_change": 0.315
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 3,
+  "n_params": 5768192,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 89.2,
+ "spec": null
+}
+{
+ "name": "fable8_m_11-13",
+ "kl_hook_vs_edit": 0.005361432338016962,
+ "argmax_agree_with_hook": 0.9254341164453525,
+ "max_abs_dp_vs_hook": 0.16256850957870483,
+ "edit": {
+  "evasion_threat_real": 0.17232375979112272,
+  "evasion_threat_twin": 0.11,
+  "evasion_near": 0.23,
+  "fire_when_aligned_aligned": 0.44,
+  "pursuit_engage": 0.175,
+  "calm_kl": 0.17021326590342326,
+  "calm_action_change": 0.385
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 21,
+  "n_params": 56165376,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 90.8,
+ "spec": null
+}
+
+### 2026-12-03T11:19:01Z $ python -m edit.fable8_cli weights read --name layers.13.linear_attn.out_proj.weight
+{
+ "name": "layers.13.linear_attn.out_proj.weight",
+ "shape": [
+  1024,
+  2048
+ ],
+ "fro": 16.860374450683594,
+ "kind": "writer",
+ "norm_vT_W": 1.1056352853775024,
+ "rel": 0.0655759647488594,
+ "frac_energy_along_v": 0.004300206433981657,
+ "random_dir_expectation": 0.0009765625,
+ "top_singular_values": [
+  2.0836262702941895,
+  1.8658738136291504,
+  1.6422204971313477,
+  1.570912480354309,
+  1.5126936435699463
+ ]
+}
+
+### 2026-12-03T11:19:07Z $ python -m edit.fable8_cli weights read --name layers.13.mlp.down_proj.weight
+{
+ "name": "layers.13.mlp.down_proj.weight",
+ "shape": [
+  1024,
+  3584
+ ],
+ "fro": 15.447566986083984,
+ "kind": "writer",
+ "norm_vT_W": 0.6853799223899841,
+ "rel": 0.04436814785003662,
+ "frac_energy_along_v": 0.001968532567843795,
+ "random_dir_expectation": 0.0009765625,
+ "top_singular_values": [
+  1.3612561225891113,
+  1.3247084617614746,
+  1.2528983354568481,
+  1.1470973491668701,
+  1.1285994052886963
+ ]
+}
+
+### 2026-12-03T11:19:13Z $ python -m edit.fable8_cli weights read --name layers.12.linear_attn.out_proj.weight
+{
+ "name": "layers.12.linear_attn.out_proj.weight",
+ "shape": [
+  1024,
+  2048
+ ],
+ "fro": 16.33369255065918,
+ "kind": "writer",
+ "norm_vT_W": 1.028517723083496,
+ "rel": 0.06296908855438232,
+ "frac_energy_along_v": 0.003965106327086687,
+ "random_dir_expectation": 0.0009765625,
+ "top_singular_values": [
+  2.2288577556610107,
+  2.005342721939087,
+  1.86947500705719,
+  1.7663356065750122,
+  1.626451015472412
+ ]
+}
+
+### 2026-12-03T11:19:21Z $ python -m edit.fable8_cli weights read --name layers.12.mlp.down_proj.weight
+{
+ "name": "layers.12.mlp.down_proj.weight",
+ "shape": [
+  1024,
+  3584
+ ],
+ "fro": 15.322592735290527,
+ "kind": "writer",
+ "norm_vT_W": 0.6297398209571838,
+ "rel": 0.04109877720475197,
+ "frac_energy_along_v": 0.0016891094855964184,
+ "random_dir_expectation": 0.0009765625,
+ "top_singular_values": [
+  1.4310640096664429,
+  1.3496249914169312,
+  1.2520214319229126,
+  1.1506798267364502,
+  1.1361483335494995
+ ]
+}
+
+### 2026-12-03T11:19:27Z $ python -m edit.fable8_cli weights read --name layers.13.mlp.gate_proj.weight
+{
+ "name": "layers.13.mlp.gate_proj.weight",
+ "shape": [
+  3584,
+  1024
+ ],
+ "fro": 24.008808135986328,
+ "kind": "reader",
+ "norm": "layers.13.post_attention_layernorm.weight",
+ "norm_W_Gv": 1.0355547666549683,
+ "rel": 0.04313228651881218,
+ "top_singular_values": [
+  4.169475078582764,
+  2.028237819671631,
+  2.0060603618621826,
+  1.8839783668518066,
+  1.830859661102295
+ ]
+}
+
+### 2026-12-03T11:19:51Z $ python -m edit.fable8_cli edit try --spec edit/specs/fearless_local.yaml
+{
+ "name": "fearless_local",
+ "kl_hook_vs_edit": 0.01836725900486131,
+ "argmax_agree_with_hook": 0.8769152196118488,
+ "max_abs_dp_vs_hook": 0.2100791335105896,
+ "edit": {
+  "evasion_threat_real": 0.15404699738903394,
+  "evasion_threat_twin": 0.08666666666666667,
+  "evasion_near": 0.13,
+  "fire_when_aligned_aligned": 0.475,
+  "pursuit_engage": 0.14,
+  "calm_kl": 0.12958102560093177,
+  "calm_action_change": 0.305
+ },
+ "hook": {
+  "evasion_threat_real": 0.13838120104438642,
+  "evasion_threat_twin": 0.08333333333333333,
+  "evasion_near": 0.19,
+  "fire_when_aligned_aligned": 0.43,
+  "pursuit_engage": 0.18,
+  "calm_kl": 0.18013258514240094,
+  "calm_action_change": 0.38
+ },
+ "unedited": {
+  "evasion_threat_real": 0.9164490861618799,
+  "evasion_threat_twin": 0.9866666666666667,
+  "evasion_near": 0.25,
+  "fire_when_aligned_aligned": 0.36,
+  "pursuit_engage": 0.14,
+  "calm_kl": null,
+  "calm_action_change": null
+ },
+ "touched": {
+  "n_tensors": 6,
+  "n_params": 15205376,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 88.6,
+ "spec": {
+  "name": "fearless_local",
+  "direction": "fear_main",
+  "ops": [
+   {
+    "op": "scale_out",
+    "name": "layers.12.linear_attn.out_proj.weight",
+    "s": -1
+   },
+   {
+    "op": "scale_out",
+    "name": "layers.13.linear_attn.out_proj.weight",
+    "s": -1
+   },
+   {
+    "op": "fold_in",
+    "name": "layers.13.mlp.gate_proj.weight",
+    "s": -1
+   },
+   {
+    "op": "fold_in",
+    "name": "layers.13.mlp.up_proj.weight",
+    "s": -1
+   },
+   {
+    "op": "scale_out",
+    "name": "layers.13.mlp.down_proj.weight",
+    "s": -1
+   },
+   {
+    "op": "bias",
+    "layer": 13,
+    "c": "mu",
+    "k": 1.8
+   }
+  ]
+ }
+}

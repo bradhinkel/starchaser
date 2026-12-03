@@ -1,0 +1,6 @@
+# gen.py 13x | - | k=1.5 s=-2.0 fold_s=-1  (x = mixer, m = mlp; writers negated along v, readers folded, bias k*mu*v at L13)
+name: fable8_b_s2_k1.5
+direction: fear_main
+ops:
+- {op: scale_out, name: layers.13.linear_attn.out_proj.weight, s: -2.0}
+- {op: bias, layer: 13, c: mu, k: 1.5}
