@@ -412,7 +412,11 @@ def save(only=None):
             k = key_of.get(n, pre + n)
             sd[k] = t.detach().to(torch.bfloat16).cpu().contiguous()
             delta[k] = sd[k]
+        extra = {k: v for k, v in delta.items() if k not in load_file(str(src / "model.safetensors"))}
+        for k in extra:                                  # not in the stock architecture: kept out of model.safetensors
+            sd.pop(k)
         save_file(sd, str(out / "full" / "model.safetensors"))
+        save_file(extra, str(out / "full" / "extra_params.safetensors"))
         save_file(delta, str(out / "delta.safetensors"))
         info = touched(T, params)
         card = f"""# {name}
@@ -426,12 +430,34 @@ Weight-edited Kev 0.8B Starpilot pilot (StarChaser Run 1, Phase 8). No hooks: th
 - `delta.safetensors` holds only the changed tensors (+ the new down_proj bias): load the base, then overwrite.
 - The embedding is tied to the LM head in this architecture: the edited embedding also changes the (unused) LM head.
   Kev's pointer head (`head.pt`) is unchanged.
-- The new bias lives on `layers.{sec['layer']}.mlp.down_proj.bias`, which the stock architecture does not have: loaders
-  must add it (demo.pilot / edit.wsp.WeightSwitch do), or use the delta with WeightSwitch.
+- **Load with `edit.phase8.load_edited(dir)`**, not a plain `from_pretrained`. The new bias on
+  `layers.{sec['layer']}.mlp.down_proj` is not in the stock architecture: it is stored in `full/extra_params.safetensors`,
+  and a plain load silently drops it (measured: evasion 0.73 instead of about 0.18 on 150 threat states for fearless).
 """
         (out / "MODEL_CARD.md").write_text(card)
         print(f"{name}: saved to {out} ({info['n_tensors']} tensors)")
         del T, sd, delta
+
+
+def load_edited(path, dtype="bf16"):
+    """-> KevScorer for a checkpoints/phase8/<name> directory: the full checkpoint plus its extra parameters (new biases),
+    attached as WeightSwitch does. The preamble prefix is built after the bias is in place."""
+    from safetensors.torch import load_file
+
+    from harness.scorer import KevScorer, ScorerConfig
+    from harness.serialize import preamble
+    path = Path(path)
+    s = KevScorer(ScorerConfig(run=str(path / "full"), dtype=dtype, max_state=4096))
+    names = dict(s.backbone.named_parameters())
+    extra = load_file(str(path / "full" / "extra_params.safetensors"))
+    sw = wsp.WeightSwitch(s.backbone)
+    sw.add("edited", {next(n for n in [k] + [k.split(".", i)[-1] for i in range(1, k.count(".") + 1)]
+                           if n.startswith("layers.") or n in names): t for k, t in extra.items()})
+    sw.use("edited")
+    s.pt = preamble("rel") + "\n"
+    s.invalidate()
+    s.build_prefix(s.pt)
+    return s
 
 
 def main(argv=None):

@@ -1,0 +1,39 @@
+{
+ "episodes": 200,
+ "decisions": 10047,
+ "mean_score": 0.905,
+ "se_score": 0.10694419246273983,
+ "mean_steps": 99.97,
+ "finish_rate": 0.0,
+ "n_threat": 671,
+ "n_near": 148,
+ "evasion_threatened": 0.02533532041728763,
+ "evasion_near": 0.07432432432432433,
+ "accepted_ttc": 8.666666666666666,
+ "bolt_deaths_per_1k": 8.352505751725518,
+ "pursuit_rate": 0.1418671015083571,
+ "fire_when_aligned": 0.3786231884057971,
+ "engagement_range": 7.435637387507668,
+ "kills_per_100": 0.9052715814744423,
+ "time_in_line": 0.05494177366378023,
+ "fire_rate": 0.7100627052851598,
+ "stay_rate": 0.0,
+ "levels": "10100:10300",
+ "yaml_commit": "309d33b2958145c8965be1fdb7e1381845158bd2",
+ "head": "309d33b2958145c8965be1fdb7e1381845158bd2",
+ "condition": "w_fearless",
+ "program": "fearless",
+ "spec": {
+  "dir": "fear_main",
+  "c": -1
+ },
+ "fold": null,
+ "touched": {
+  "n_tensors": 111,
+  "n_params": 546145280,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 375.2
+}

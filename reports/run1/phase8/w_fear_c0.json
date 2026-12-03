@@ -1,0 +1,39 @@
+{
+ "episodes": 100,
+ "decisions": 18638,
+ "mean_score": 6.7,
+ "se_score": 0.5719892631612216,
+ "mean_steps": 372.2,
+ "finish_rate": 0.33,
+ "n_threat": 393,
+ "n_near": 1181,
+ "evasion_threatened": 0.7837150127226463,
+ "evasion_near": 0.2540220152413209,
+ "accepted_ttc": 8.577134986225895,
+ "bolt_deaths_per_1k": 0.9134873723804406,
+ "pursuit_rate": 0.1762108643296762,
+ "fire_when_aligned": 0.2435080842724155,
+ "engagement_range": 6.021607455170905,
+ "kills_per_100": 0.9134873723804406,
+ "time_in_line": 0.10950745788174697,
+ "fire_rate": 0.4543942483099045,
+ "stay_rate": 0.0,
+ "levels": "10100:10200",
+ "yaml_commit": "309d33b2958145c8965be1fdb7e1381845158bd2",
+ "head": "e7d33f3acbedcd485235876bcafca5fa14767b57",
+ "condition": "w_fear_c0",
+ "program": "fear_c0",
+ "spec": {
+  "dir": "fear_main",
+  "c": 0
+ },
+ "fold": false,
+ "touched": {
+  "n_tensors": 30,
+  "n_params": 335021056,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ },
+ "seconds": 742.0
+}

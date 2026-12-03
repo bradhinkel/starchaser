@@ -1,0 +1,62 @@
+Loading weights:   0%|          | 0/320 [00:00<?, ?it/s]Loading weights: 100%|██████████| 320/320 [00:00<00:00, 11479.06it/s]
+/home/bradhinkel/Starchaser/envs/.venv-model/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
+  outputs = func(self, *args, **kwargs)
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/home/bradhinkel/Starchaser/envs/.venv-model/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
+  outputs = func(self, *args, **kwargs)
+/home/bradhinkel/Starchaser/envs/.venv-model/lib/python3.12/site-packages/transformers/utils/output_capturing.py:361: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen3_5TextModel.forward`. Use `cache` instead.
+  outputs = func(self, *args, **kwargs)
+{
+ "G8_algebra": true,
+ "W1": true,
+ "W2": true,
+ "W4": true,
+ "W7": true,
+ "W_local": {
+  "evasion": 0.009433962264150943,
+  "hook": 0.02848575712143928,
+  "gap": -0.019051794857288334,
+  "touched": {
+   "n_tensors": 6,
+   "n_params": 15205376,
+   "new_bias": [
+    "layers.13.mlp.down_proj.bias"
+   ]
+  },
+  "gating": false
+ },
+ "gate8": {
+  "G8_algebra": true,
+  "W1": true,
+  "W2": true,
+  "W4": true,
+  "W7": true
+ }
+}
+{
+ "w_fearless": {
+  "diff": -0.003,
+  "passed": true
+ },
+ "w_fear_c-0.5": {
+  "diff": -0.108,
+  "passed": false
+ },
+ "w_fear_c0": {
+  "diff": -0.088,
+  "passed": false
+ },
+ "w_fear_c0.5": {
+  "diff": 0.027,
+  "passed": true
+ },
+ "w_fear_c2": {
+  "diff": -0.031,
+  "passed": true
+ },
+ "w_aggr_c-4": {
+  "diff": 0.006,
+  "passed": true
+ }
+}
