@@ -1,0 +1,38 @@
+# Run 2 (Kev 9B), DAgger route (2026-12-03, Brad): train Kev 9B on a 64k subsample of the 0.8B DAgger 3 rel data.
+# The first Run 2 attempt (configs/run2-kev9b.yaml, plain BC on oracle data) failed Gate 4 like the 0.8B did.
+run: run2d
+scorer:
+  backend: kev
+  run: jaredpalmer/kev-9b
+  dtype: bf16
+  fused: false                       # eager DeltaNet kernels + preamble prefix cache
+game:
+  distribution_mode: hard
+  num: 8
+  rand_seed: 0
+levels:
+  train: {start_level: 0, num_levels: 500}
+  heldout: {start_level: 10000, num_levels: 1000}
+serializer:
+  coords: rel
+agent:
+  k: 2
+  sample: false
+  max_steps: 1000
+train:
+  base: Qwen/Qwen3.5-9B-Base
+  base_revision: 68c46c4b3498877f3ef123c856ecfde50c39f404
+  init_from: jaredpalmer/kev-9b
+  data: runs/run2d/bc/train64k.jsonl   # random.Random(0).sample of runs/dagger3rel/bc/train.jsonl (126,746) -> 64,000; sha256 f6a1fe6c1edd40ef...
+  epochs: 1
+  lr: 5.0e-5
+  batch: 4
+  accum: 2                           # effective batch 8
+  lora: 16
+  max_state: 1280                    # rel lines are longer (as DAgger 3 rel)
+  dtype: bf16
+  weights_dtype: bf16                # A40 48 GB
+  checkpointing: 1
+  seed: 0
+  out: runs/run2d/bc-kev9b
+  merged: checkpoints/run2d/kev9b-starpilot
