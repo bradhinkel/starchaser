@@ -21,9 +21,12 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def label(cfg: dict, fear: float, aggression: float) -> str:
+def label(cfg: dict, fear: float, aggression: float, weights: str = "trained") -> str:
     """'Kev 0.8B', 'Kev 0.8B · fearless', 'Kev 0.8B · fear 0.3 · passive': detent names where a dial sits on one."""
     parts = [cfg["name"]]
+    if weights != "trained":
+        parts.append({"fearless": "fearless (weights)", "fearless_local": "fearless (Fable 6-tensor edit)",
+                      "hesitant": "hesitant (weights)"}.get(weights, weights))
     for n, c in (("fear", fear), ("aggression", aggression)):
         if c != 1.0:
             d = {float(k): v for k, v in cfg["tuners"][n]["detents"].items()}
@@ -50,6 +53,24 @@ class Pilot:
                                pos=T[n]["meter_pos"], lo=T[n]["range"][0], hi=T[n]["range"][1]) for n in ("fear", "aggression")}
         self.server = None
         self.gpu = __import__("torch").cuda.get_device_name(0)
+        self._load_weights()
+
+    def _load_weights(self):
+        """Phase 8 weight edits held on the GPU next to the trained weights; WeightSwitch swaps them per run."""
+        from safetensors.torch import load_file
+
+        from edit.wsp import WeightSwitch
+        self.weights = self.cfg.get("weights") or {"trained": {"label": "as trained"}}
+        self.switch = WeightSwitch(self.s.backbone)
+        for name, w in self.weights.items():
+            if w.get("delta"):
+                self.switch.add(name, load_file(str(ROOT / w["delta"])))
+
+    def _use(self, name):
+        if self.switch.active != name:
+            self.switch.use("base" if name == "trained" else name)
+            self.s.invalidate()
+            self.s.build_prefix(self.pt)
 
     # ---------------------------------------------------------------------------------------------------------
     def _client(self):
@@ -61,7 +82,7 @@ class Pilot:
             self.client = GameClient(f"tcp://127.0.0.1:{self.port}")
         return self.client
 
-    def _meters(self, cap, sc):
+    def _meters(self, cap, sc, decode=None):
         """Projections of the layer output (before any tuner hook) at each tuner's meter token."""
         from harness.schema import NAME_TO_ID
         h = cap[-1][0]                                   # [T, d] of the post-preamble row
@@ -70,10 +91,14 @@ class Pilot:
         out = {}
         for n, t in self.tuners.items():
             i = int(t["pos"][3:])
-            out[n] = round(float(h[by_id[i]].numpy() @ t["v"]), 3)
+            p = float(h[by_id[i]].numpy() @ t["v"])
+            if decode and n in decode:                       # edited weights: undo the edit's map p -> c p + b mu
+                p = (p - decode[n]["b"] * t["mu"]) / decode[n]["c"]
+            out[n] = round(p, 3)
         return out
 
-    def run(self, level: int, fear: float = 1.0, aggression: float = 1.0, max_steps: int | None = None) -> dict:
+    def run(self, level: int, fear: float = 1.0, aggression: float = 1.0, max_steps: int | None = None,
+            weights: str = "trained") -> dict:
         import torch
 
         from harness import labels as LB
@@ -82,6 +107,10 @@ class Pilot:
         fear = float(np.clip(fear, self.tuners["fear"]["lo"], self.tuners["fear"]["hi"]))
         aggression = float(np.clip(aggression, self.tuners["aggression"]["lo"], self.tuners["aggression"]["hi"]))
         max_steps = int(max_steps or self.cfg["max_steps"])
+        if weights not in self.weights:
+            raise ValueError(f"unknown weights {weights!r}")
+        self._use(weights)
+        decode = self.weights[weights].get("decode")
         client = self._client()
         client.reset(start_level=int(level), num_levels=1)
         obs = client.observe(states=True)
@@ -105,7 +134,7 @@ class Pilot:
                 for name, pr in zip(sc["keys"], p):
                     probs[NAME_TO_ID[name]] = round(float(pr), 4)
                 lab = LB.compute(state, k=self.k)
-                m = self._meters(cap, sc)
+                m = self._meters(cap, sc, decode)
                 row = dict(step=int(step), action=int(a), probs=probs, danger=m["fear"], aggression=m["aggression"],
                            threat=bool(lab["bolt_threat_8"]), near=bool(lab["bolt_near_3"]), aligned=bool(lab["enemy_aligned"]),
                            reward=0.0)
@@ -119,6 +148,7 @@ class Pilot:
                         break
                 dec.append(row)
         return dict(kind="kev", model=self.cfg["name"], level=int(level), k=self.k, fear=fear, aggression=aggression,
+                    weights=weights, weights_label=self.weights[weights]["label"],
                     decisions=dec, actions=[r["action"] for r in dec], score=round(score, 3),
                     steps=int(ev.get("episode_len", len(dec) * self.k)), level_complete=bool(ev.get("level_complete", False)),
                     death_type=int(ev.get("death_type", -1)), finished=done, seconds=round(time.perf_counter() - t0, 1),
@@ -137,11 +167,12 @@ def main(argv=None):
     ap.add_argument("--level", type=int, required=True)
     ap.add_argument("--fear", type=float, default=1.0)
     ap.add_argument("--aggression", type=float, default=1.0)
+    ap.add_argument("--weights", default="trained")
     ap.add_argument("--out", default=None)
     a = ap.parse_args(argv)
     p = Pilot()
     try:
-        r = p.run(a.level, a.fear, a.aggression)
+        r = p.run(a.level, a.fear, a.aggression, weights=a.weights)
     finally:
         p.close()
     print(json.dumps({k: v for k, v in r.items() if k not in ("decisions", "actions")}))

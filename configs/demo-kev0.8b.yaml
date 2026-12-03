@@ -20,5 +20,21 @@ tuners:                  # live hooks: h <- h + (c - 1)((h.v) - mu) v at every p
     range: [-4.0, 1.0]   # Phase 7: x-4 fire-when-aligned 0.36 -> 0.22 (control -0.002), pursuit up; x8 not specific (XC)
     detents: {-4: hesitant, 1: normal}
 
+weights:                 # Phase 8 weight edits (no hooks), swapped in per run. decode: the edit maps a tuner's meter
+                         # projection p to c*p + b*mu at layer 13; the page shows the decoded p (what the model perceived).
+  trained: {label: "as trained"}
+  fearless:
+    label: "fearless, baked into the weights (exact edit, 111 tensors)"
+    delta: checkpoints/phase8/fearless/delta.safetensors
+    decode: {fear: {c: -1.0, b: 2.0}}
+  fearless_local:
+    label: "fearless, Fable's 6-tensor edit (layers 12-13)"
+    delta: checkpoints/phase8/fearless_local/delta.safetensors
+    decode: {fear: {c: -1.0, b: 1.8}}
+  hesitant:
+    label: "hesitant, baked into the weights (aggression x-4)"
+    delta: checkpoints/phase8/hesitant/delta.safetensors
+    decode: {aggression: {c: -4.0, b: 5.0}}
+
 # Demo levels: held-out (never trained on), outside the Phase 7 reserved range 10100-10299.
 levels: [10017, 10027, 10045, 10078, 10023, 10025]   # first four: the recorded trained-vs-fearless pairs (demo.record_pairs)

@@ -2,7 +2,7 @@
 
     PYTHONPATH=. envs/.venv-model/bin/python -m demo.pilot_service [--port 8771]
 
-POST /run  {"level": int, "fear": float, "aggression": float}  ->  the episode dict of demo.pilot.Pilot.run
+POST /run  {"level": int, "fear": float, "aggression": float, "weights": str}  ->  the episode dict of demo.pilot.Pilot.run
 GET  /health                                                    ->  {"ok": true, "gpu": ...}
 Same input and output as the RunPod worker (demo/serverless_handler.py), so demo.server can use either.
 Listens on 127.0.0.1 only: the page server is the public face.
@@ -40,7 +40,8 @@ def make_handler(pilot: Pilot):
             try:
                 inp = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0)) or 0) or b"{}")
                 with LOCK:                       # one GPU, one game server: episodes run one at a time
-                    out = pilot.run(int(inp["level"]), float(inp.get("fear", 1.0)), float(inp.get("aggression", 1.0)))
+                    out = pilot.run(int(inp["level"]), float(inp.get("fear", 1.0)), float(inp.get("aggression", 1.0)),
+                                weights=str(inp.get("weights", "trained")))
                 self._send(200, out)
             except Exception as e:  # bad input, game server died, ...
                 self._send(400, dict(error=f"{type(e).__name__}: {e}"))

@@ -86,6 +86,8 @@
     </div>
 
     <div id="p-tuners" class="hide">
+      <div class="h">Weights</div>
+      <select id="weights" style="width:100%;margin-bottom:10px"></select>
       <div class="dial"><div class="row"><span class="h">Fear</span><span id="fv">1</span></div>
         <input type="range" id="fear" step="0.05"><div class="ticks" id="fticks"></div></div>
       <div class="dial" style="margin-top:10px"><div class="row"><span class="h">Aggression</span><span id="av">1</span></div>
@@ -93,6 +95,7 @@
       <p class="help">Each dial rescales one direction in the model's layer-13 activations:
         1 is the model as trained, 0 erases the signal, negative values invert it. These are live hooks, not weight edits.
         Fear only turns down: on this model, pushing it above 1 changed nothing in testing.</p>
+      <p class="help" id="wnote"></p>
     </div>
 
     <div id="p-kev" class="hide">
@@ -225,11 +228,12 @@ function dial(id, tid, vid, spec) {
 $('kgo').onclick = async () => {
   stop(); $('err').textContent = ''; $('kgo').disabled = true;
   const fear = mode === 'tuned' ? +$('fear').value : 1, aggression = mode === 'tuned' ? +$('aggr').value : 1;
-  $('who').textContent = INFO.model + (mode === 'tuned' ? ` · fear ${fear} · aggression ${aggression}` : '');
+  const weights = mode === 'tuned' ? $('weights').value : 'trained';
+  $('who').textContent = INFO.model + (mode === 'tuned' ? (weights !== 'trained' ? ` · ${INFO.weights[weights]}` : ` · fear ${fear} · aggression ${aggression}`) : '');
   $('status').textContent = 'the model is playing…'; $('banner').textContent = 'The model is playing…';
   try {
     const r = await fetch('/api/kev', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({level: +$('level').value, fear, aggression})});
+      body: JSON.stringify({level: +$('level').value, fear, aggression, weights})});
     const j = await r.json(); if (!r.ok) throw new Error(j.detail || r.statusText);
     $('status').textContent = `played in ${j.seconds}s · replaying`; replay(j.id);
   } catch (e) { $('err').textContent = String(e.message || e); $('banner').textContent = ''; $('status').textContent = ''; }
@@ -286,6 +290,11 @@ async function loadRecs() {
   $('level').innerHTML = INFO.levels.map(l => `<option>${l}</option>`).join('');
   $('where').textContent = `The model runs ${INFO.where}. It decides every ${INFO.k} frames.`;
   dial('fear', 'fticks', 'fv', INFO.tuners.fear); dial('aggr', 'aticks', 'av', INFO.tuners.aggression);
+  $('weights').innerHTML = Object.entries(INFO.weights || {trained: 'as trained'}).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+  $('weights').onchange = () => { const baked = $('weights').value !== 'trained';
+    ['fear', 'aggr'].forEach(id => { $(id).disabled = baked; if (baked) { $(id).value = 1; $(id).oninput(); } });
+    $('wnote').textContent = baked ? 'Weight edit: no hooks, the change is in the model file itself. The dials are off; '
+      + 'the meters show what the edited model perceived (its layer-13 reading, mapped back through the edit).' : ''; };
   buildBars();
   const q = new URLSearchParams(location.search);
   show(q.get('pair') ? 'compare' : 'human');

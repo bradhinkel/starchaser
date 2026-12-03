@@ -45,8 +45,9 @@ class LocalPilot:
         self.url = url.rstrip("/")
         self.where = "on this laptop's GPU"
 
-    def run(self, level, fear, aggression):
-        req = urllib.request.Request(self.url + "/run", data=json.dumps(dict(level=level, fear=fear, aggression=aggression)).encode(),
+    def run(self, level, fear, aggression, weights="trained"):
+        req = urllib.request.Request(self.url + "/run", data=json.dumps(dict(level=level, fear=fear, aggression=aggression,
+                                                                             weights=weights)).encode(),
                                      headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=600) as r:
             return json.loads(r.read())
@@ -72,8 +73,8 @@ class RunPodPilot:
         with urllib.request.urlopen(req, timeout=60) as r:
             return json.loads(r.read())
 
-    def run(self, level, fear, aggression):
-        job = self._req("/run", dict(input=dict(level=level, fear=fear, aggression=aggression)))
+    def run(self, level, fear, aggression, weights="trained"):
+        job = self._req("/run", dict(input=dict(level=level, fear=fear, aggression=aggression, weights=weights)))
         t0 = time.time()
         while time.time() - t0 < 300:
             res = self._req(f"/status/{job['id']}")
@@ -152,7 +153,8 @@ def build_app(a) -> FastAPI:
     def info():
         T = cfg["tuners"]
         return dict(model=cfg["name"], levels=cfg["levels"], k=int(mcfg["agent"]["k"]), tps=a.tps, actions=ACTION_NAMES,
-                    where=pilot.where, tuners={n: dict(range=T[n]["range"], detents=T[n]["detents"]) for n in ("fear", "aggression")})
+                    where=pilot.where, tuners={n: dict(range=T[n]["range"], detents=T[n]["detents"]) for n in ("fear", "aggression")},
+                    weights={k: w["label"] for k, w in (cfg.get("weights") or {"trained": {"label": "as trained"}}).items()})
 
     @app.get("/api/health")
     def health():
@@ -167,18 +169,21 @@ def build_app(a) -> FastAPI:
         try:
             level = int(body["level"])
             fear, aggression = float(body.get("fear", 1.0)), float(body.get("aggression", 1.0))
+            weights = str(body.get("weights", "trained"))
         except (KeyError, ValueError):
-            raise HTTPException(400, "level, fear, aggression")
+            raise HTTPException(400, "level, fear, aggression, weights")
+        if weights not in (cfg.get("weights") or {"trained": None}):
+            raise HTTPException(400, "unknown weights")
         if level not in cfg["levels"] and not a.any_level:
             raise HTTPException(400, "level not offered")
         async with busy:                                   # one episode at a time on the GPU
             try:
-                rec = await asyncio.to_thread(pilot.run, level, fear, aggression)
+                rec = await asyncio.to_thread(pilot.run, level, fear, aggression, weights)
             except Exception as e:
                 raise HTTPException(502, f"pilot: {type(e).__name__}: {e}")
         if "error" in rec:
             raise HTTPException(502, rec["error"])
-        rec["label"] = label(cfg, fear, aggression)
+        rec["label"] = label(cfg, fear, aggression, weights)
         rid = recs.save(rec)
         return dict(id=rid, score=rec["score"], steps=rec["steps"], seconds=rec["seconds"], level_complete=rec["level_complete"])
 

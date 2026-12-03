@@ -1,6 +1,6 @@
 """RunPod Serverless worker for the StarChaser demo (cloud version of demo.pilot_service; not built or deployed yet).
 
-Input:  {"level": int, "fear": float, "aggression": float}
+Input:  {"level": int, "fear": float, "aggression": float, "weights": "trained"|"fearless"|...}
 Output: the episode dict of demo.pilot.Pilot.run (actions, probabilities, meters, score) or {"error": str}
 
 The image needs both Python envs: the model env (torch, Kev) runs this handler, and the game env (procgen,
@@ -19,7 +19,8 @@ PILOT = Pilot()
 def handler(job):
     inp = job.get("input") or {}
     try:
-        return PILOT.run(int(inp["level"]), float(inp.get("fear", 1.0)), float(inp.get("aggression", 1.0)))
+        return PILOT.run(int(inp["level"]), float(inp.get("fear", 1.0)), float(inp.get("aggression", 1.0)),
+                                weights=str(inp.get("weights", "trained")))
     except Exception as e:
         return {"error": f"{type(e).__name__}: {e}"}
 
