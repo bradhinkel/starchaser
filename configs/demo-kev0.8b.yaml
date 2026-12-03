@@ -21,4 +21,4 @@ tuners:                  # live hooks: h <- h + (c - 1)((h.v) - mu) v at every p
     detents: {-4: hesitant, 1: normal}
 
 # Demo levels: held-out (never trained on), outside the Phase 7 reserved range 10100-10299.
-levels: [10003, 10011, 10017, 10024, 10032, 10041]
+levels: [10017, 10027, 10045, 10078, 10023, 10025]   # first four: the recorded trained-vs-fearless pairs (demo.record_pairs)

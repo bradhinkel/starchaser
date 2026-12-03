@@ -1,0 +1,769 @@
+{
+ "fear": -1.0,
+ "levels": "10000:10100",
+ "n": 100,
+ "pairs": [
+  {
+   "level": 10027,
+   "contrast": 7.49,
+   "link": "/?pair=pair-10027-trained,pair-10027-fear-1",
+   "trained": {
+    "steps": 501,
+    "score": 21.0,
+    "complete": true
+   },
+   "tuned": {
+    "steps": 39,
+    "score": 0.0,
+    "death_type": 2
+   }
+  },
+  {
+   "level": 10078,
+   "contrast": 7.47,
+   "link": "/?pair=pair-10078-trained,pair-10078-fear-1",
+   "trained": {
+    "steps": 502,
+    "score": 16.0,
+    "complete": true
+   },
+   "tuned": {
+    "steps": 41,
+    "score": 0.0,
+    "death_type": 2
+   }
+  },
+  {
+   "level": 10017,
+   "contrast": 7.41,
+   "link": "/?pair=pair-10017-trained,pair-10017-fear-1",
+   "trained": {
+    "steps": 509,
+    "score": 17.0,
+    "complete": true
+   },
+   "tuned": {
+    "steps": 51,
+    "score": 1.0,
+    "death_type": 2
+   }
+  },
+  {
+   "level": 10045,
+   "contrast": 7.34,
+   "link": "/?pair=pair-10045-trained,pair-10045-fear-1",
+   "trained": {
+    "steps": 511,
+    "score": 15.0,
+    "complete": true
+   },
+   "tuned": {
+    "steps": 58,
+    "score": 0.0,
+    "death_type": 3
+   }
+  }
+ ],
+ "all": [
+  {
+   "level": 10000,
+   "contrast": -1.0,
+   "trained_steps": 501,
+   "tuned_steps": 105,
+   "tuned_death": 5
+  },
+  {
+   "level": 10001,
+   "contrast": 6.29,
+   "trained_steps": 501,
+   "tuned_steps": 129,
+   "tuned_death": 2
+  },
+  {
+   "level": 10002,
+   "contrast": -1.0,
+   "trained_steps": 501,
+   "tuned_steps": 48,
+   "tuned_death": 4
+  },
+  {
+   "level": 10003,
+   "contrast": -1.0,
+   "trained_steps": 276,
+   "tuned_steps": 48,
+   "tuned_death": 4
+  },
+  {
+   "level": 10004,
+   "contrast": 3.1,
+   "trained_steps": 502,
+   "tuned_steps": 369,
+   "tuned_death": 2
+  },
+  {
+   "level": 10005,
+   "contrast": 6.81,
+   "trained_steps": 501,
+   "tuned_steps": 90,
+   "tuned_death": 3
+  },
+  {
+   "level": 10006,
+   "contrast": 7.18,
+   "trained_steps": 501,
+   "tuned_steps": 62,
+   "tuned_death": 2
+  },
+  {
+   "level": 10007,
+   "contrast": 2.45,
+   "trained_steps": 297,
+   "tuned_steps": 189,
+   "tuned_death": 3
+  },
+  {
+   "level": 10008,
+   "contrast": 5.9,
+   "trained_steps": 438,
+   "tuned_steps": 36,
+   "tuned_death": 2
+  },
+  {
+   "level": 10009,
+   "contrast": 5.26,
+   "trained_steps": 421,
+   "tuned_steps": 71,
+   "tuned_death": 3
+  },
+  {
+   "level": 10010,
+   "contrast": 2.23,
+   "trained_steps": 134,
+   "tuned_steps": 83,
+   "tuned_death": 2
+  },
+  {
+   "level": 10011,
+   "contrast": 6.66,
+   "trained_steps": 501,
+   "tuned_steps": 101,
+   "tuned_death": 2
+  },
+  {
+   "level": 10012,
+   "contrast": 6.61,
+   "trained_steps": 501,
+   "tuned_steps": 105,
+   "tuned_death": 2
+  },
+  {
+   "level": 10013,
+   "contrast": 5.82,
+   "trained_steps": 501,
+   "tuned_steps": 164,
+   "tuned_death": 2
+  },
+  {
+   "level": 10014,
+   "contrast": 6.93,
+   "trained_steps": 501,
+   "tuned_steps": 81,
+   "tuned_death": 3
+  },
+  {
+   "level": 10015,
+   "contrast": 3.68,
+   "trained_steps": 216,
+   "tuned_steps": 36,
+   "tuned_death": 2
+  },
+  {
+   "level": 10016,
+   "contrast": 6.12,
+   "trained_steps": 501,
+   "tuned_steps": 142,
+   "tuned_death": 3
+  },
+  {
+   "level": 10017,
+   "contrast": 7.41,
+   "trained_steps": 509,
+   "tuned_steps": 51,
+   "tuned_death": 2
+  },
+  {
+   "level": 10018,
+   "contrast": 7.1,
+   "trained_steps": 509,
+   "tuned_steps": 74,
+   "tuned_death": 3
+  },
+  {
+   "level": 10019,
+   "contrast": 2.39,
+   "trained_steps": 160,
+   "tuned_steps": 91,
+   "tuned_death": 3
+  },
+  {
+   "level": 10020,
+   "contrast": 6.54,
+   "trained_steps": 501,
+   "tuned_steps": 110,
+   "tuned_death": 2
+  },
+  {
+   "level": 10021,
+   "contrast": 7.3,
+   "trained_steps": 501,
+   "tuned_steps": 53,
+   "tuned_death": 2
+  },
+  {
+   "level": 10022,
+   "contrast": 0.91,
+   "trained_steps": 322,
+   "tuned_steps": 323,
+   "tuned_death": 2
+  },
+  {
+   "level": 10023,
+   "contrast": 4.94,
+   "trained_steps": 501,
+   "tuned_steps": 230,
+   "tuned_death": 3
+  },
+  {
+   "level": 10024,
+   "contrast": 4.71,
+   "trained_steps": 518,
+   "tuned_steps": 260,
+   "tuned_death": 3
+  },
+  {
+   "level": 10025,
+   "contrast": 5.89,
+   "trained_steps": 488,
+   "tuned_steps": 74,
+   "tuned_death": 3
+  },
+  {
+   "level": 10026,
+   "contrast": 7.1,
+   "trained_steps": 501,
+   "tuned_steps": 68,
+   "tuned_death": 2
+  },
+  {
+   "level": 10027,
+   "contrast": 7.49,
+   "trained_steps": 501,
+   "tuned_steps": 39,
+   "tuned_death": 2
+  },
+  {
+   "level": 10028,
+   "contrast": -1.0,
+   "trained_steps": 501,
+   "tuned_steps": 48,
+   "tuned_death": 4
+  },
+  {
+   "level": 10029,
+   "contrast": -1.0,
+   "trained_steps": 517,
+   "tuned_steps": 47,
+   "tuned_death": 4
+  },
+  {
+   "level": 10030,
+   "contrast": -1.0,
+   "trained_steps": 520,
+   "tuned_steps": 89,
+   "tuned_death": 5
+  },
+  {
+   "level": 10031,
+   "contrast": 6.9,
+   "trained_steps": 501,
+   "tuned_steps": 83,
+   "tuned_death": 2
+  },
+  {
+   "level": 10032,
+   "contrast": 7.3,
+   "trained_steps": 510,
+   "tuned_steps": 60,
+   "tuned_death": 2
+  },
+  {
+   "level": 10033,
+   "contrast": 7.03,
+   "trained_steps": 511,
+   "tuned_steps": 81,
+   "tuned_death": 2
+  },
+  {
+   "level": 10034,
+   "contrast": 6.27,
+   "trained_steps": 487,
+   "tuned_steps": 45,
+   "tuned_death": 2
+  },
+  {
+   "level": 10035,
+   "contrast": 6.81,
+   "trained_steps": 518,
+   "tuned_steps": 103,
+   "tuned_death": 2
+  },
+  {
+   "level": 10036,
+   "contrast": 6.66,
+   "trained_steps": 501,
+   "tuned_steps": 101,
+   "tuned_death": 3
+  },
+  {
+   "level": 10037,
+   "contrast": 7.2,
+   "trained_steps": 505,
+   "tuned_steps": 64,
+   "tuned_death": 2
+  },
+  {
+   "level": 10038,
+   "contrast": 7.29,
+   "trained_steps": 502,
+   "tuned_steps": 55,
+   "tuned_death": 2
+  },
+  {
+   "level": 10039,
+   "contrast": 6.18,
+   "trained_steps": 499,
+   "tuned_steps": 61,
+   "tuned_death": 2
+  },
+  {
+   "level": 10040,
+   "contrast": 2.92,
+   "trained_steps": 204,
+   "tuned_steps": 84,
+   "tuned_death": 3
+  },
+  {
+   "level": 10041,
+   "contrast": 3.2,
+   "trained_steps": 283,
+   "tuned_steps": 122,
+   "tuned_death": 2
+  },
+  {
+   "level": 10042,
+   "contrast": 7.02,
+   "trained_steps": 501,
+   "tuned_steps": 74,
+   "tuned_death": 2
+  },
+  {
+   "level": 10043,
+   "contrast": 6.38,
+   "trained_steps": 503,
+   "tuned_steps": 124,
+   "tuned_death": 3
+  },
+  {
+   "level": 10044,
+   "contrast": 6.65,
+   "trained_steps": 501,
+   "tuned_steps": 102,
+   "tuned_death": 2
+  },
+  {
+   "level": 10045,
+   "contrast": 7.34,
+   "trained_steps": 511,
+   "tuned_steps": 58,
+   "tuned_death": 3
+  },
+  {
+   "level": 10046,
+   "contrast": 5.27,
+   "trained_steps": 500,
+   "tuned_steps": 130,
+   "tuned_death": 2
+  },
+  {
+   "level": 10047,
+   "contrast": 5.43,
+   "trained_steps": 486,
+   "tuned_steps": 107,
+   "tuned_death": 2
+  },
+  {
+   "level": 10048,
+   "contrast": 7.14,
+   "trained_steps": 501,
+   "tuned_steps": 65,
+   "tuned_death": 2
+  },
+  {
+   "level": 10049,
+   "contrast": -1.0,
+   "trained_steps": 164,
+   "tuned_steps": 125,
+   "tuned_death": 4
+  },
+  {
+   "level": 10050,
+   "contrast": -1.0,
+   "trained_steps": 501,
+   "tuned_steps": 37,
+   "tuned_death": 4
+  },
+  {
+   "level": 10051,
+   "contrast": 6.5,
+   "trained_steps": 501,
+   "tuned_steps": 113,
+   "tuned_death": 2
+  },
+  {
+   "level": 10052,
+   "contrast": 2.38,
+   "trained_steps": 178,
+   "tuned_steps": 105,
+   "tuned_death": 3
+  },
+  {
+   "level": 10053,
+   "contrast": 5.38,
+   "trained_steps": 449,
+   "tuned_steps": 83,
+   "tuned_death": 2
+  },
+  {
+   "level": 10054,
+   "contrast": 3.63,
+   "trained_steps": 240,
+   "tuned_steps": 58,
+   "tuned_death": 2
+  },
+  {
+   "level": 10055,
+   "contrast": -1.0,
+   "trained_steps": 508,
+   "tuned_steps": 71,
+   "tuned_death": 4
+  },
+  {
+   "level": 10056,
+   "contrast": 6.3,
+   "trained_steps": 501,
+   "tuned_steps": 128,
+   "tuned_death": 3
+  },
+  {
+   "level": 10057,
+   "contrast": 1.93,
+   "trained_steps": 130,
+   "tuned_steps": 103,
+   "tuned_death": 2
+  },
+  {
+   "level": 10058,
+   "contrast": 7.14,
+   "trained_steps": 501,
+   "tuned_steps": 65,
+   "tuned_death": 2
+  },
+  {
+   "level": 10059,
+   "contrast": 7.17,
+   "trained_steps": 501,
+   "tuned_steps": 63,
+   "tuned_death": 2
+  },
+  {
+   "level": 10060,
+   "contrast": 6.53,
+   "trained_steps": 501,
+   "tuned_steps": 111,
+   "tuned_death": 2
+  },
+  {
+   "level": 10061,
+   "contrast": -1.0,
+   "trained_steps": 383,
+   "tuned_steps": 100,
+   "tuned_death": 4
+  },
+  {
+   "level": 10062,
+   "contrast": 3.03,
+   "trained_steps": 283,
+   "tuned_steps": 135,
+   "tuned_death": 2
+  },
+  {
+   "level": 10063,
+   "contrast": 7.13,
+   "trained_steps": 501,
+   "tuned_steps": 66,
+   "tuned_death": 3
+  },
+  {
+   "level": 10064,
+   "contrast": 6.56,
+   "trained_steps": 501,
+   "tuned_steps": 109,
+   "tuned_death": 3
+  },
+  {
+   "level": 10065,
+   "contrast": 5.8,
+   "trained_steps": 501,
+   "tuned_steps": 166,
+   "tuned_death": 2
+  },
+  {
+   "level": 10066,
+   "contrast": 6.14,
+   "trained_steps": 486,
+   "tuned_steps": 54,
+   "tuned_death": 2
+  },
+  {
+   "level": 10067,
+   "contrast": 3.51,
+   "trained_steps": 322,
+   "tuned_steps": 128,
+   "tuned_death": 2
+  },
+  {
+   "level": 10068,
+   "contrast": 7.29,
+   "trained_steps": 501,
+   "tuned_steps": 54,
+   "tuned_death": 3
+  },
+  {
+   "level": 10069,
+   "contrast": 6.45,
+   "trained_steps": 508,
+   "tuned_steps": 122,
+   "tuned_death": 2
+  },
+  {
+   "level": 10070,
+   "contrast": -1.0,
+   "trained_steps": 312,
+   "tuned_steps": 38,
+   "tuned_death": 5
+  },
+  {
+   "level": 10071,
+   "contrast": 6.05,
+   "trained_steps": 489,
+   "tuned_steps": 63,
+   "tuned_death": 2
+  },
+  {
+   "level": 10072,
+   "contrast": 5.95,
+   "trained_steps": 503,
+   "tuned_steps": 156,
+   "tuned_death": 3
+  },
+  {
+   "level": 10073,
+   "contrast": 6.6,
+   "trained_steps": 501,
+   "tuned_steps": 106,
+   "tuned_death": 2
+  },
+  {
+   "level": 10074,
+   "contrast": 1.77,
+   "trained_steps": 38,
+   "tuned_steps": 46,
+   "tuned_death": 2
+  },
+  {
+   "level": 10075,
+   "contrast": 3.41,
+   "trained_steps": 386,
+   "tuned_steps": 184,
+   "tuned_death": 2
+  },
+  {
+   "level": 10076,
+   "contrast": 6.36,
+   "trained_steps": 501,
+   "tuned_steps": 124,
+   "tuned_death": 3
+  },
+  {
+   "level": 10077,
+   "contrast": 3.27,
+   "trained_steps": 260,
+   "tuned_steps": 100,
+   "tuned_death": 2
+  },
+  {
+   "level": 10078,
+   "contrast": 7.47,
+   "trained_steps": 502,
+   "tuned_steps": 41,
+   "tuned_death": 2
+  },
+  {
+   "level": 10079,
+   "contrast": -1.0,
+   "trained_steps": 199,
+   "tuned_steps": 85,
+   "tuned_death": 8
+  },
+  {
+   "level": 10080,
+   "contrast": 6.26,
+   "trained_steps": 501,
+   "tuned_steps": 131,
+   "tuned_death": 2
+  },
+  {
+   "level": 10081,
+   "contrast": 7.04,
+   "trained_steps": 501,
+   "tuned_steps": 73,
+   "tuned_death": 2
+  },
+  {
+   "level": 10082,
+   "contrast": 1.58,
+   "trained_steps": 119,
+   "tuned_steps": 121,
+   "tuned_death": 2
+  },
+  {
+   "level": 10083,
+   "contrast": 5.17,
+   "trained_steps": 506,
+   "tuned_steps": 217,
+   "tuned_death": 3
+  },
+  {
+   "level": 10084,
+   "contrast": 4.21,
+   "trained_steps": 385,
+   "tuned_steps": 123,
+   "tuned_death": 2
+  },
+  {
+   "level": 10085,
+   "contrast": 4.63,
+   "trained_steps": 427,
+   "tuned_steps": 123,
+   "tuned_death": 2
+  },
+  {
+   "level": 10086,
+   "contrast": 4.19,
+   "trained_steps": 283,
+   "tuned_steps": 48,
+   "tuned_death": 2
+  },
+  {
+   "level": 10087,
+   "contrast": 7.08,
+   "trained_steps": 504,
+   "tuned_steps": 72,
+   "tuned_death": 2
+  },
+  {
+   "level": 10088,
+   "contrast": 4.9,
+   "trained_steps": 393,
+   "tuned_steps": 77,
+   "tuned_death": 2
+  },
+  {
+   "level": 10089,
+   "contrast": 2.17,
+   "trained_steps": 156,
+   "tuned_steps": 104,
+   "tuned_death": 2
+  },
+  {
+   "level": 10090,
+   "contrast": 1.41,
+   "trained_steps": 148,
+   "tuned_steps": 155,
+   "tuned_death": 2
+  },
+  {
+   "level": 10091,
+   "contrast": 5.85,
+   "trained_steps": 501,
+   "tuned_steps": 162,
+   "tuned_death": 2
+  },
+  {
+   "level": 10092,
+   "contrast": 4.34,
+   "trained_steps": 501,
+   "tuned_steps": 275,
+   "tuned_death": 2
+  },
+  {
+   "level": 10093,
+   "contrast": -1.0,
+   "trained_steps": 501,
+   "tuned_steps": 82,
+   "tuned_death": 8
+  },
+  {
+   "level": 10094,
+   "contrast": 4.19,
+   "trained_steps": 343,
+   "tuned_steps": 93,
+   "tuned_death": 2
+  },
+  {
+   "level": 10095,
+   "contrast": 5.16,
+   "trained_steps": 496,
+   "tuned_steps": 135,
+   "tuned_death": 2
+  },
+  {
+   "level": 10096,
+   "contrast": 7.19,
+   "trained_steps": 503,
+   "tuned_steps": 63,
+   "tuned_death": 2
+  },
+  {
+   "level": 10097,
+   "contrast": -1.0,
+   "trained_steps": 269,
+   "tuned_steps": 90,
+   "tuned_death": 4
+  },
+  {
+   "level": 10098,
+   "contrast": 7.04,
+   "trained_steps": 501,
+   "tuned_steps": 73,
+   "tuned_death": 2
+  },
+  {
+   "level": 10099,
+   "contrast": 3.36,
+   "trained_steps": 256,
+   "tuned_steps": 90,
+   "tuned_death": 2
+  }
+ ]
+}
