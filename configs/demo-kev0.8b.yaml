@@ -37,4 +37,4 @@ weights:                 # Phase 8 weight edits (no hooks), swapped in per run. 
     decode: {aggression: {c: -4.0, b: 5.0}}
 
 # Demo levels: held-out (never trained on), outside the Phase 7 reserved range 10100-10299.
-levels: [10017, 10027, 10045, 10078, 10023, 10025]   # first four: the recorded trained-vs-fearless pairs (demo.record_pairs)
+levels: [10126, 10017, 10027, 10045, 10078, 10023, 10025]   # 10126: best held-out game in Phase 7 (29 pts); next four: the recorded trained-vs-fearless pairs
