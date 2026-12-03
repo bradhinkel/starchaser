@@ -1,0 +1,21 @@
+{
+ "layer": 13,
+ "mu": 3.5036444664001465,
+ "n_tensors": 110,
+ "same_tensor_set": true,
+ "max_rel_diff_dense_vs_rank1": 1.0552956837273086e-06,
+ "worst": "layers.4.mlp.up_proj.weight",
+ "bias_max_abs_diff": 0.0,
+ "dense_pass": true,
+ "double_reflection_max_abs_diff": 3.166496753692627e-08,
+ "double_pass": true,
+ "tensors_changed_while_edited": 110,
+ "undo_bitwise": true,
+ "touched": {
+  "n_tensors": 111,
+  "n_params": 546145280,
+  "new_bias": [
+   "layers.13.mlp.down_proj.bias"
+  ]
+ }
+}
