@@ -261,8 +261,10 @@ def programs(y) -> dict:
 
 
 def _fold_choice(name, prog):
-    if float(prog.get("c", -1)) in (-1.0, 0.0) or prog.get("form") == "spec":
-        return None
+    if prog.get("form") == "spec" or float(prog.get("c", -1)) == -1.0:
+        return None                                  # exact reflection or a hand-written spec: no fold choice
+    if float(prog["c"]) == 0.0:
+        return False                                 # c = 0 has no inverse (selection.json records False too)
     sel = OUT / "selection.json"
     if not sel.exists():
         raise SystemExit("run `edit.phase8 equiv` first: the fold choice is made on fixed states before any game")
