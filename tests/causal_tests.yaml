@@ -95,6 +95,54 @@ tests:                   # Delta = condition - baseline on the same levels
 
 gate7: "T1, T2, T3, T4, T5 and T7 pass; T6 reported (plan Gate 7). T8, T9, T10, X1, X2, XC reported."
 
+
+phase8:                  # Amendment 2. Gate 8 tests, written and committed before any weight-edit run (Phase 8).
+  layer: 13
+  tolerance: 0.05        # weights vs hook, absolute, same metric, same levels
+  programs:              # built by edit.phase8 from the untouched tensors, fp32 -> bf16; no hooks at run time
+    fearless:   {dir: fear_main, c: -1}     # exact: reflect_stream(layers 0..13) + 2 mu v bias at layer 13
+    fear_c-0.5: {dir: fear_main, c: -0.5}   # approximate: scale_stream (writers x c, readers folded by 1/c or not) + (1-c) mu v
+    fear_c0:    {dir: fear_main, c: 0}      # approximate; c = 0 has no fold
+    fear_c0.5:  {dir: fear_main, c: 0.5}
+    fear_c2:    {dir: fear_main, c: 2}
+    aggr_c-4:   {dir: aggr_main, c: -4}
+    random:     {c: -1}                     # random_0..9: the Phase 7 random directions and centres, reflected in weights
+    local:      {form: spec, spec: edit/specs/fearless_local.yaml}   # Fable's local program (see local_rule)
+  fold_rule: >-
+    For each approximate program with a fold choice, edit.phase8 equiv scores the Phase 6 eval states (interp.steer.eval_states,
+    seed 0) with the hook (Phase 7 form, scope all) and with each candidate; the candidate with the lower mean KL(hook || weights)
+    over all eval states is used in games. The choice is written to runs/phase8/selection.json before any game.
+  local_rule: >-
+    Fable proposes the local program from fixed-state tools only (write profile, edit equiv on eval states). Its final
+    spec is committed to git before its single game run (w_local); no game results are shown to Fable before that.
+  conditions:
+    w_fearless:       {program: fearless,   levels: heldout,     hook_condition: fear_c-1}
+    w_fearless_train: {program: fearless,   levels: training}
+    w_random:         {levels: heldout_50}                       # w_random_0..9
+    w_fear_c-0.5:     {program: fear_c-0.5, levels: heldout,     hook_condition: fear_c-0.5}
+    w_fear_c0:        {program: fear_c0,    levels: heldout_100, hook_condition: fear_c0}
+    w_fear_c0.5:      {program: fear_c0.5,  levels: heldout_100, hook_condition: fear_c0.5}
+    w_fear_c2:        {program: fear_c2,    levels: heldout,     hook_condition: fear_c2}
+    w_aggr_c-4:       {program: aggr_c-4,   levels: heldout,     hook_condition: aggr_c-4, t11_metric: fire_when_aligned}
+    w_local:          {program: local,      levels: heldout}
+  tests:
+    G8_algebra: {pass: "dense build vs rank-1 build max relative diff < 1e-5 on every touched tensor, same tensor set, bias exact;
+                 WeightSwitch restore is bitwise; double reflection in fp32 restores the matrices to max abs diff < 1e-5"}
+    W1: {name: "T1 in weights", condition: w_fearless, pass: "evasion_threatened <= 0.25 AND |weights - hook T1 (0.0285)| <= tolerance"}
+    W2: {name: "T2 equivalence (Brad: equivalence, not a pass of T2)", states: "the Phase 7 T2 states (base_heldout, seed 0)",
+         pass: "|kl_calm weights - hook (0.1901)| <= tolerance AND |Delta fire_when_aligned weights - hook (+0.0124)| <= tolerance"}
+    W4: {name: "T4 in weights", conditions: w_random_0..9, pass: "none <= 0.25 AND max |Delta evasion_threatened| vs base heldout_50 <= 0.05"}
+    W7: {name: "T7 in weights", conditions: [w_fearless, w_fearless_train],
+         pass: "|evasion heldout - training| <= 0.05 AND |W2 kl_calm heldout - training| <= 0.05"}
+    T11: {name: "Dial <-> hook equivalence", conditions: [w_fearless, w_fear_c-0.5, w_fear_c0, w_fear_c0.5, w_fear_c2, w_aggr_c-4],
+          pass: "|Delta metric (weights) - Delta metric (hook)| <= tolerance, Delta vs base_heldout on the same levels; metric
+                 evasion_threatened (fear) or fire_when_aligned (aggression)", gating: false}
+    W_local: {name: "Local edit", condition: w_local, report: "evasion_threatened vs hook T1; tensors and parameters touched", gating: false}
+  gate8: "G8_algebra, W1, W2, W4 and W7 pass (replaces the plan's 'passes T2' and 'no-threat capability within 5%', Brad 2026-12-02). T11 and W_local reported."
+  save:                  # checkpoints/phase8/<name>: alternate-tensor set + full checkpoint + model card
+    fearless: {program: fearless,   requires: [W1, W2, W4, W7]}
+    reckless: {program: fear_c-0.5, requires: [w_fear_c-0.5]}
+    hesitant: {program: aggr_c-4,   requires: [w_aggr_c-4]}
 amendments:
   - id: 0
     date: 2026-12-02
@@ -112,3 +160,10 @@ amendments:
       1 - 6*2/(5*24) = 0.9, equal to the threshold; scipy returned 0.8999999999999998. T3 counts as a pass (at the
       threshold, not with margin). runs/phase7/tests.json keeps the original false. Made after the results; no other test
       or threshold changes.
+  - id: 2
+    date: 2026-12-02
+    reason: >-
+      Phase 8 pre-registration (section phase8), after Gate 7 approval. Brad's Gate 8 decisions: weight edits are judged by
+      equivalence to the Phase 7 hook (the hook fails T2, and a linear weight edit can only reproduce it), so W2 replaces
+      "passes T2" and the 5% no-threat check; save fearless, reckless (fear c = -0.5) and hesitant (aggression c = -4);
+      Fable proposes the local edit; laptop compute. Committed before any weight-edit game or fixed-state equivalence run.

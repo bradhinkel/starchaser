@@ -99,7 +99,7 @@ def live_direction(params: dict, layout: "Layout", v: torch.Tensor, L: int, firs
 
 
 def reflect_stream(params: dict, layout: Layout, v: torch.Tensor, L: int, c: float = 0.0, s: float = -1.0,
-                   first: int = 0, out_dtype: str | None = None) -> dict:
+                   first: int = 0, out_dtype: str | None = None, fold_s: float | None | str = "same") -> dict:
     """-> {param_name: new fp32 tensor} (plus a new down_proj bias at layer L if c != 0) for reflect_stream(first..L).
     `params` maps names to the model's current (untouched) tensors."""
     v = (v / v.norm()).float().to(next(iter(params.values())).device)
@@ -122,13 +122,30 @@ def reflect_stream(params: dict, layout: Layout, v: torch.Tensor, L: int, c: flo
         m = layout.layer_mats(l)
         for w in m["writers"]:
             out[w] = scale_out(get(w), v, s)
+        if fold_s is None:
+            continue
+        fs = s if fold_s == "same" else fold_s
         for nrm, rs in m["readers"].items():
             g = get(nrm)
             for r in rs:
-                out[r] = fold_in(get(r), g, v, s)
+                out[r] = fold_in(get(r), g, v, fs)
     if c:
         out[layout.down_bias(L)] = (1.0 - s) * c * v   # s=-1: 2cv
     return dict(out)
+
+
+def scale_stream(params: dict, layout: Layout, v: torch.Tensor, L: int, c: float, mu: float, fold: bool = True,
+                 first: int = 0, out_dtype: str | None = None) -> dict:
+    """Weight program for the scale hook h_L <- h_L + (c - 1)((h_L . v) - mu) v = S h_L + (1 - c) mu v, S = I + (c-1) v v^T.
+    Writers in first..L (and the embedding) get scale_out(c), so the stream carries S h; readers get fold_in(1/c) so
+    they see S^-1 of it; a (1 - c) mu v bias lands at layer L. c = -1 is reflect_stream (exact: S is orthogonal and
+    RMSNorm is invariant). Any other c is approximate: rms(S h) != rms(h), so the folded readers are off by that ratio.
+    fold=False (required for c = 0) leaves readers alone: layers first..L then compute on the scaled stream."""
+    if fold and c == 0:
+        raise ValueError("c = 0 has no inverse: use fold=False")
+    if fold:
+        return reflect_stream(params, layout, v, L, c=mu, s=c, first=first, out_dtype=out_dtype, fold_s=1.0 / c)
+    return reflect_stream(params, layout, v, L, c=mu, s=c, first=first, out_dtype=out_dtype, fold_s=None)
 
 
 class WeightSwitch:

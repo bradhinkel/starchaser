@@ -45,3 +45,27 @@ def test_fold_in_dead_channels_exact_when_v_is_live():
     Wf = fold_in(W, g, v, -1.0)
     assert torch.isfinite(Wf).all()
     assert torch.allclose(rmsnorm(x @ R.T, g) @ Wf.T, rmsnorm(x, g) @ W.T, atol=1e-10)
+
+
+def test_scale_stream_minus_one_is_reflect_stream():
+    from edit.wsp import Layout, reflect_stream, scale_stream
+    torch.manual_seed(0)
+    d, L = 16, 1
+    lay = Layout(prefix="", n_layers=2, full_attn={1}, d_model=d)
+    P = {lay.emb: torch.randn(50, d)}
+    for l in range(2):
+        for n in lay.layer_mats(l)["writers"]:
+            P[n] = torch.randn(d, 8)
+        for nrm, rs in lay.layer_mats(l)["readers"].items():
+            P[nrm] = 0.1 * torch.randn(d)
+            for r in rs:
+                P[r] = torch.randn(8, d)
+    v = torch.randn(d)
+    v = v / v.norm()
+    a = reflect_stream(P, lay, v, L, c=0.7)
+    b = scale_stream(P, lay, v, L, c=-1.0, mu=0.7)
+    assert a.keys() == b.keys()
+    assert all(torch.allclose(a[k], b[k]) for k in a)
+    nf = scale_stream(P, lay, v, L, c=0.0, mu=0.7, fold=False)   # c = 0: writers only, bias mu v
+    assert not any("proj.weight" in k and ("q_proj" in k or "gate_proj" in k) for k in nf)
+    assert torch.allclose(nf[lay.down_bias(L)], 0.7 * v)

@@ -135,7 +135,7 @@ def per_level(df):
     return g.groupby("ep").agg(fear=("ev", "mean"), aggr=("fa", "mean"))
 
 
-def specificity(s, y, base_cid, c, n=2000, seed=0):
+def specificity(s, y, base_cid, c, n=2000, seed=0, ctx_fn=None):
     """T2: no-bolt decisions of a baseline log re-scored without and with the condition's intervention.
     KL on n random no-bolt decisions; fire-when-aligned on up to n no-bolt decisions with an enemy aligned."""
     from interp import steer as ST
@@ -146,13 +146,13 @@ def specificity(s, y, base_cid, c, n=2000, seed=0):
     al_all = np.flatnonzero(df.lab_enemy_aligned.to_numpy(bool))
     ia = np.sort(rng.choice(al_all, min(n, len(al_all)), replace=False)) if len(al_all) else al_all
     ir = np.sort(rng.choice(len(df), min(n, len(df)), replace=False))
-    v, mu = direction(y, c)
-    mode, alpha = mode_of(c)
+    v, mu = direction(y, c) if c is not None else (None, None)
+    mode, alpha = mode_of(c) if c is not None else (None, 1.0)
     out = {}
     for name, idx in (("random", ir), ("aligned", ia)):
         sub = df.iloc[idx]
         P0 = ST.score_states(s, sub)
-        with ST.steer_ctx(s, y["intervention"]["layer"], v, mode, alpha, mu, y["intervention"]["scope"]):
+        with (ctx_fn() if ctx_fn else ST.steer_ctx(s, y["intervention"]["layer"], v, mode, alpha, mu, y["intervention"]["scope"])):
             P1 = ST.score_states(s, sub)
         out[name] = (sub, P0, P1)
     sub, P0, P1 = out["random"]

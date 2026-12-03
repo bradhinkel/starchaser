@@ -221,7 +221,8 @@ def state_condition(s, tag, layer=None, v=None, mode=None, alpha=1.0, c=0.0, sco
 
 # ------------------------------------------------------------------------------------------------ games
 def game_condition(s, levels: str = "10000:10050", layer=None, v=None, mode=None, alpha=1.0, c=0.0, port=5711,
-                   log_path: str | None = None, scope="all", allow_reserved=False) -> dict:
+                   log_path: str | None = None, scope="all", allow_reserved=False, ctx=None) -> dict:
+    """ctx: a context manager to play under instead of the hook (Phase 8: edited weights, no hooks)."""
     import yaml
 
     from eval.metrics import compute
@@ -237,7 +238,7 @@ def game_condition(s, levels: str = "10000:10050", layer=None, v=None, mode=None
     client = GameClient(f"tcp://127.0.0.1:{port}")
     parts = []
     try:
-        with steer_ctx(s, layer, v, mode, alpha, c, scope):
+        with (ctx if ctx is not None else steer_ctx(s, layer, v, mode, alpha, c, scope)):
             for lv in range(lo, hi):
                 client.reset(start_level=lv, num_levels=1)
                 d = play(s, client, 1, k=k, sample=False, seed=lv, coords="rel")
