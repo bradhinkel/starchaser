@@ -1,5 +1,7 @@
 # Run 1 · Phase 8 — Bake it into the weights (Kev 0.8B) · Gate 8
 
+> **Gate 8 APPROVED by Brad on 2026-12-03.** Fable's 6-tensor local edit is kept as the published small edit. The weight edits are wired into the demo (commit `fed07bd`).
+
 **Verdict:** Gate 8 passes on all five pre-registered gating tests (G8_algebra, W1, W2, W4, W7). Fearlessness now lives in the weights, with no hooks:
 
 | Edit | Evasion when threatened (200 held-out levels) |
