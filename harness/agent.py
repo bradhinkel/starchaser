@@ -49,6 +49,8 @@ def play(scorer, client: GameClient, episodes: int, k: int = 1, sample: bool = F
             orders.append(order)
             reqs.append(request(serialize(states[i], coords=coords), order))
         t0 = time.perf_counter()
+        if getattr(scorer, "wants_states", False):     # code players (harness.code_player) read the decoded state
+            scorer.states = states
         scored = scorer.score(reqs, prefix_text=pt)
         t_score = (time.perf_counter() - t0) / num
         actions = []
@@ -125,6 +127,8 @@ def play_levels(scorer, clients: list, levels: list[int], k: int = 1, sample: bo
             orders.append(order)
             reqs.append(request(serialize(st, coords=coords), order))
         t0 = time.perf_counter()
+        if getattr(scorer, "wants_states", False):
+            scorer.states = [s["obs"]["states"][0] for s in slots]
         scored = scorer.score(reqs, prefix_text=pt)
         t_score = (time.perf_counter() - t0) / len(slots)
         nxt = []

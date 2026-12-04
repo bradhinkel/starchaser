@@ -108,7 +108,7 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--config", required=True)
     p.add_argument("--split", default="heldout", choices=["train", "heldout"])
-    p.add_argument("--policy", default="model", choices=["model", "random"])
+    p.add_argument("--policy", default="model", choices=["model", "random", "code1", "code2"])
     p.add_argument("--episodes", type=int, default=50)
     p.add_argument("--port", type=int, default=5555)
     p.add_argument("--addr", default=None, help="use an already-running game server instead of spawning one")
@@ -137,6 +137,9 @@ def main(argv=None):
         if a.policy == "model":
             from harness.scorer import make_scorer
             scorer = make_scorer(dict(cfg["scorer"]))
+        elif a.policy in ("code1", "code2"):
+            from harness.code_player import CodeScorer
+            scorer = CodeScorer(a.policy, k=int(cfg["agent"]["k"]))
         else:
             scorer = RandomScorer()
         t0 = time.perf_counter()
