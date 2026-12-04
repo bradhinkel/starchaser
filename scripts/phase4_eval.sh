@@ -8,7 +8,7 @@ CFG=${1:-configs/run1-kev0.8b.yaml}
 RUN=${2:-runs/run1/bc-kev0.8b}
 CK=${3:-checkpoints/run1/kev0.8b-starpilot}
 OUT=${4:-runs/run1/bc}
-python -m train.merge --run $RUN --out $CK --dev runs/run1/bc/dev.jsonl --n_parity 256
+[ "${SKIP_MERGE:-0}" = 1 ] || python -m train.merge --run $RUN --out $CK --dev runs/run1/bc/dev.jsonl --n_parity 256
 python -m harness.run_games --config $CFG --run $CK --levels 10000:10100 --port 5601 --out ${OUT}_heldout.parquet > ${OUT}_heldout.log 2>&1 &
 P1=$!
 python -m harness.run_games --config $CFG --run $CK --split train --levels 0:100 --port 5602 --out ${OUT}_trainlv.parquet > ${OUT}_trainlv.log 2>&1 &

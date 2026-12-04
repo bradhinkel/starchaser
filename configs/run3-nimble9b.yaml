@@ -1,0 +1,36 @@
+# Run 3 (Nimble 9B) round 1 (2026-12-04, Brad): race Nimble 9B against Kev 9B (configs/run2d-kev9b.yaml) on the
+# same 64k DAgger 3 rel subsample and the same Gate 4 games; the better model gets the next DAgger round.
+run: run3
+scorer:
+  backend: nimble
+  run: checkpoints/run3/nimble9b-init      # overridden with the merged checkpoint for Gate 4 games
+  dtype: bf16
+  batch_tokens: 16384
+game:
+  distribution_mode: hard
+  num: 8
+  rand_seed: 0
+levels:
+  train: {start_level: 0, num_levels: 500}
+  heldout: {start_level: 10000, num_levels: 1000}
+serializer:
+  coords: rel
+agent:
+  k: 2
+  sample: false
+  max_steps: 1000
+train:
+  trainer: nimble                          # train.train_nimble (prepare + LoRA + merge) instead of kev.train
+  init_from: bespokelabs/Bespoke-Nimble-9B # Apache-2.0 release adapter (v1), as in pac-man
+  init_revision: bd792f44ec8e265be861bfcdf4e05967ffe0e858
+  init_dir: checkpoints/run3/nimble9b-init # release adapter merged onto its pinned base (Qwen/Qwen3.5-9B @ c2022362)
+  data: runs/run2d/bc/train64k.jsonl       # identical to Run 2d; sha256 f6a1fe6c1edd40ef...
+  val_data: runs/run3/bc/val256.jsonl      # 256 DAgger 3 rel records not in the 64k, random.Random(1); sha256 45069e56...
+  epochs: 1
+  lr: 5.0e-5
+  batch: 4
+  accum: 2                                 # effective batch 8 (as Run 2d and Nimble's recipe)
+  lora: 16
+  seed: 0
+  out: runs/run3/bc-nimble9b
+  merged: checkpoints/run3/nimble9b-starpilot
