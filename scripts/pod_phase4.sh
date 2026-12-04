@@ -4,7 +4,8 @@
 # train.trainer: kev (default; kev.train, then train.merge in phase4_eval.sh) or nimble (train.train_nimble merges itself).
 set -uo pipefail
 CFG=$1; TAG=$2
-export HF_HOME=/workspace/hf MAMBA_ROOT_PREFIX=/workspace/micromamba PYTHONPATH=/workspace/starchaser NIMBLE_DIR=/workspace/starchaser/third_party/nimble
+# USE_HUB_KERNELS=0: transformers>=5.2x auto-loads kernels-community/fla when `kernels` is installed; it needs a newer triton (crash 2026-12-04)
+export HF_HOME=/workspace/hf MAMBA_ROOT_PREFIX=/workspace/micromamba PYTHONPATH=/workspace/starchaser NIMBLE_DIR=/workspace/starchaser/third_party/nimble USE_HUB_KERNELS=0
 M=runs/$TAG; mkdir -p $M
 bash scripts/pod_setup.sh > $M/setup.log 2>&1; echo "rc=$?" > $M/setup.done
 export PATH=/workspace/starchaser/envs/.venv-model/bin:/workspace/bin:$PATH

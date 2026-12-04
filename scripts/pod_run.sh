@@ -9,6 +9,6 @@ LOG="${SESSION_LOG:-$(dirname "$0")/../runs/pod_session.log}"
 mkdir -p "$(dirname "$LOG")"
 { echo; echo "### $(date -u +%FT%TZ) \$ $*"; } >> "$LOG"
 ssh -i "$KEY" -o BatchMode=yes -o ServerAliveInterval=30 -p "$PORT" "$HOST" \
-  "cd /workspace/starchaser && export HF_HOME=/workspace/hf MAMBA_ROOT_PREFIX=/workspace/micromamba PATH=/workspace/starchaser/envs/.venv-model/bin:/workspace/bin:\$HOME/.local/bin:\$PATH PYTHONPATH=/workspace/starchaser && $*" 2>&1 \
+  "cd /workspace/starchaser && export HF_HOME=/workspace/hf MAMBA_ROOT_PREFIX=/workspace/micromamba PATH=/workspace/starchaser/envs/.venv-model/bin:/workspace/bin:\$HOME/.local/bin:\$PATH PYTHONPATH=/workspace/starchaser USE_HUB_KERNELS=0 && $*" 2>&1 \
   | grep -v -E 'Loading weights|Fetching [0-9]+ files|it/s\]$' | tee -a "$LOG"
 exit "${PIPESTATUS[0]}"

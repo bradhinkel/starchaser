@@ -4,7 +4,8 @@
 # the merged checkpoint. Usage (on the pod, from /workspace/starchaser): bash scripts/pod_phase5.sh CONFIG
 set -uo pipefail
 CFG=$1
-export HF_HOME=/workspace/hf MAMBA_ROOT_PREFIX=/workspace/micromamba PYTHONPATH=/workspace/starchaser
+# USE_HUB_KERNELS=0: transformers>=5.2x auto-loads kernels-community/fla when `kernels` is installed; it needs a newer triton (crash 2026-12-04)
+export HF_HOME=/workspace/hf MAMBA_ROOT_PREFIX=/workspace/micromamba PYTHONPATH=/workspace/starchaser USE_HUB_KERNELS=0
 M=runs/phase5; C=$M/cache; mkdir -p $C
 bash scripts/pod_setup.sh > $M/setup.log 2>&1; echo "rc=$?" > $M/setup.done
 export PATH=/workspace/starchaser/envs/.venv-model/bin:/workspace/bin:$PATH
