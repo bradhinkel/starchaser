@@ -1,0 +1,227 @@
+{
+ "model_heldout": {
+  "n": 100,
+  "mean_score": 11.39,
+  "mean_kills": 5.49,
+  "finish_bonus": 5.9,
+  "outcomes": {
+   "finished": 59,
+   "bolt (flyer)": 16,
+   "flyer": 12,
+   "bolt (turret)": 7,
+   "meteor": 4,
+   "fast flyer": 2
+  },
+  "death_step_quartiles": [
+   204,
+   302,
+   418
+  ],
+  "died_before_250": 14,
+  "died_250_500": 25,
+  "died_after_500": 2
+ },
+ "model_trainlv": {
+  "n": 100,
+  "mean_score": 11.54,
+  "mean_kills": 5.34,
+  "finish_bonus": 6.2,
+  "outcomes": {
+   "finished": 62,
+   "bolt (flyer)": 14,
+   "flyer": 13,
+   "bolt (turret)": 7,
+   "meteor": 2,
+   "fast flyer": 2
+  },
+  "death_step_quartiles": [
+   152,
+   275,
+   431
+  ],
+  "died_before_250": 14,
+  "died_250_500": 23,
+  "died_after_500": 1
+ },
+ "oracle_heldout": {
+  "n": 100,
+  "mean_score": 16.77,
+  "mean_kills": 6.97,
+  "finish_bonus": 9.8,
+  "outcomes": {
+   "finished": 98,
+   "meteor": 2
+  },
+  "death_step_quartiles": [
+   234,
+   317,
+   399
+  ],
+  "died_before_250": 1,
+  "died_250_500": 1,
+  "died_after_500": 0
+ },
+ "paired_heldout": {
+  "levels": 100,
+  "mean_gap": 5.38,
+  "gap_from_levels_model_died_oracle_finished": 5.21,
+  "gap_from_levels_both_finished": 0.28,
+  "model_died_oracle_finished": 40,
+  "both_finished": 58,
+  "model_kills_when_both_finished": 6.41,
+  "oracle_kills_when_both_finished": 6.9
+ },
+ "death_moments_heldout": {
+  "bolt (flyer)": {
+   "n": 16,
+   "threat_seen": 0.75,
+   "occluded_threat": 0.12,
+   "meteor_ahead": 0.0,
+   "escape_existed": 1.0,
+   "took_safe": 0.0,
+   "fired_last": 0.19
+  },
+  "bolt (turret)": {
+   "n": 7,
+   "threat_seen": 0.29,
+   "occluded_threat": 0.0,
+   "meteor_ahead": 0.0,
+   "escape_existed": 1.0,
+   "took_safe": 0.0,
+   "fired_last": 0.0
+  },
+  "fast flyer": {
+   "n": 2,
+   "threat_seen": 0.0,
+   "occluded_threat": 0.0,
+   "meteor_ahead": 0.0,
+   "escape_existed": 1.0,
+   "took_safe": 0.0,
+   "fired_last": 0.5
+  },
+  "flyer": {
+   "n": 12,
+   "threat_seen": 0.25,
+   "occluded_threat": 0.0,
+   "meteor_ahead": 0.08,
+   "escape_existed": 1.0,
+   "took_safe": 0.0,
+   "fired_last": 0.42
+  },
+  "meteor": {
+   "n": 4,
+   "threat_seen": 0.5,
+   "occluded_threat": 0.0,
+   "meteor_ahead": 0.25,
+   "escape_existed": 1.0,
+   "took_safe": 0.0,
+   "fired_last": 0.25
+  }
+ },
+ "death_moments_trainlv": {
+  "bolt (flyer)": {
+   "n": 14,
+   "threat_seen": 0.71,
+   "occluded_threat": 0.07,
+   "meteor_ahead": 0.07,
+   "escape_existed": 1.0,
+   "took_safe": 0.0,
+   "fired_last": 0.0
+  },
+  "bolt (turret)": {
+   "n": 7,
+   "threat_seen": 0.57,
+   "occluded_threat": 0.0,
+   "meteor_ahead": 0.0,
+   "escape_existed": 1.0,
+   "took_safe": 0.0,
+   "fired_last": 0.14
+  },
+  "fast flyer": {
+   "n": 2,
+   "threat_seen": 0.5,
+   "occluded_threat": 0.5,
+   "meteor_ahead": 0.0,
+   "escape_existed": 1.0,
+   "took_safe": 0.0,
+   "fired_last": 1.0
+  },
+  "flyer": {
+   "n": 13,
+   "threat_seen": 0.0,
+   "occluded_threat": 0.0,
+   "meteor_ahead": 0.0,
+   "escape_existed": 1.0,
+   "took_safe": 0.0,
+   "fired_last": 0.31
+  },
+  "meteor": {
+   "n": 2,
+   "threat_seen": 0.5,
+   "occluded_threat": 0.0,
+   "meteor_ahead": 0.5,
+   "escape_existed": 1.0,
+   "took_safe": 0.0,
+   "fired_last": 1.0
+  }
+ },
+ "oracle_regret_trainlv": {
+  "states": 21195,
+  "decisive_states": 19372,
+  "agree_all": 0.488,
+  "agree_decisive": 0.447,
+  "mean_regret": 2.312,
+  "fatal_choices": 834,
+  "fatal_per_level": 8.34,
+  "by_context": {
+   "bolt threat": {
+    "states": 371,
+    "decisive": 367,
+    "agree_decisive": 0.411,
+    "mean_regret": 3.992,
+    "fatal": 25,
+    "share_of_total_regret": 0.03
+   },
+   "enemy aligned": {
+    "states": 2001,
+    "decisive": 1916,
+    "agree_decisive": 0.354,
+    "mean_regret": 4.419,
+    "fatal": 160,
+    "share_of_total_regret": 0.18
+   },
+   "meteor ahead": {
+    "states": 133,
+    "decisive": 132,
+    "agree_decisive": 0.333,
+    "mean_regret": 2.978,
+    "fatal": 8,
+    "share_of_total_regret": 0.008
+   },
+   "other": {
+    "states": 18690,
+    "decisive": 16957,
+    "agree_decisive": 0.459,
+    "mean_regret": 2.049,
+    "fatal": 641,
+    "share_of_total_regret": 0.781
+   }
+  },
+  "fatal_model_vs_oracle": {
+   "fire": {
+    "fire": 10,
+    "move": 33
+   },
+   "move": {
+    "fire": 452,
+    "move": 339
+   }
+  },
+  "aligned_no_threat": {
+   "states": 1925,
+   "model_fires": 0.428,
+   "oracle_fires": 0.424,
+   "mean_regret": 4.601
+  }
+ }
+}

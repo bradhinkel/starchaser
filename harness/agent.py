@@ -89,6 +89,78 @@ def play(scorer, client: GameClient, episodes: int, k: int = 1, sample: bool = F
     return pd.DataFrame(rows)
 
 
+def play_levels(scorer, clients: list, levels: list[int], k: int = 1, sample: bool = False, seed: int = 0,
+                coords: str = "abs", log_every: int = 0) -> pd.DataFrame:
+    """Play each level in `levels` exactly once, `len(clients)` levels at a time, scoring all live states in one batch.
+
+    Each client owns a 1-env game server. A slot resets its server to the next level (start_level=lv, num_levels=1,
+    as the sequential --levels path does), plays until the episode ends, then takes the next level. Per level the
+    sampler is np.random.default_rng(seed + lv), so the result equals one sequential `play(..., episodes=1)` per
+    level, except for bf16 batch-padding noise in the scores (|dp| ~ 0.005; can rarely flip a near-tied argmax).
+    Rows carry episode = level, env = slot.
+
+    Measured 2026-12-04 (Kev 0.8B, laptop RTX 5070, 16 held-out levels): no speedup (24.1 vs 23.6 decisions/s), because
+    scoring is GPU-bound at batch 1 (37 ms/state at batch 1, 41 ms at 8: eager DeltaNet path). 13/16 levels identical
+    to sequential play; 3 diverge after 29-69 decisions through batch-padding noise. Kev 9B on an A40 (~430 new tokens
+    per state after the cached preamble) is also near compute-bound, so expect at most a modest gain there.
+    """
+    todo = list(levels)[::-1]
+    slots = []                                     # dict(client, lv, rng, ep_seed, obs) per active slot
+
+    def start(i, c):
+        lv = todo.pop()
+        c.reset(start_level=lv, num_levels=1)
+        obs = c.observe(states=True)
+        return dict(i=i, c=c, lv=lv, rng=np.random.default_rng(seed + lv), ep_seed=obs["level_seeds"][0], obs=obs)
+
+    for i, c in enumerate(clients):
+        if todo:
+            slots.append(start(i, c))
+    rows, done_n, t_start, pt = [], 0, time.perf_counter(), preamble(coords) + "\n"
+    while slots:
+        reqs, orders = [], []
+        for s in slots:
+            st = s["obs"]["states"][0]
+            order = option_order(s["ep_seed"], st["meta"]["step"])
+            orders.append(order)
+            reqs.append(request(serialize(st, coords=coords), order))
+        t0 = time.perf_counter()
+        scored = scorer.score(reqs, prefix_text=pt)
+        t_score = (time.perf_counter() - t0) / len(slots)
+        nxt = []
+        for s, sc, order in zip(slots, scored, orders):
+            p, st = sc["probs"], s["obs"]["states"][0]
+            j = int(s["rng"].choice(len(p), p=p / p.sum())) if sample else int(p.argmax())
+            a = NAME_TO_ID[sc["keys"][j]]
+            row = dict(env=s["i"], episode=s["lv"], level_seed=s["ep_seed"], step=st["meta"]["step"], action=a,
+                       order=json.dumps(order), probs=json.dumps([round(float(x), 5) for x in p]),
+                       n_tokens=sc["n_tokens"], prefix_tokens=sc.get("prefix_tokens", 0), score_ms=t_score * 1e3,
+                       reward=0.0, done=False, death_type=-1, state=json.dumps(st))
+            rows.append(row)
+            ended = False
+            for _ in range(k):
+                obs = s["c"].step([a], states=True)
+                row["reward"] += obs["rewards"][0]
+                if obs["firsts"][0]:
+                    ev = obs["states"][0]["event"]
+                    row.update(done=True, death_type=ev["death_type"], episode_len=ev["episode_len"],
+                               level_complete=ev["level_complete"])
+                    ended = True
+                    break
+            s["obs"] = obs
+            if not ended:
+                nxt.append(s)
+            else:
+                done_n += 1
+                if todo:
+                    nxt.append(start(s["i"], s["c"]))
+        slots = nxt
+        if log_every and len(rows) % log_every < len(scored):
+            el = time.perf_counter() - t_start
+            print(f"{len(rows)} decisions, {done_n}/{len(levels)} levels, {len(rows) / el:.1f} decisions/s", flush=True)
+    return pd.DataFrame(rows)
+
+
 def main(argv=None):
     from harness.scorer import make_scorer
     p = argparse.ArgumentParser()

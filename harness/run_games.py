@@ -28,7 +28,7 @@ import yaml
 
 from game.client import GameClient
 from harness import labels as LB
-from harness.agent import git_sha, play
+from harness.agent import git_sha, play, play_levels
 from harness.serialize import serialize
 
 
@@ -114,6 +114,8 @@ def main(argv=None):
     p.add_argument("--addr", default=None, help="use an already-running game server instead of spawning one")
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--levels", default=None, help="START:END: play each level once (1 env, reset per level), e.g. 10000:10100")
+    p.add_argument("--parallel", type=int, default=1, help="with --levels: play this many levels at once (one 1-env "
+                   "server each, ports port..port+N-1), scoring their states in one batch")
     p.add_argument("--k", type=int, default=None, help="override the config's action repeat")
     p.add_argument("--run", default=None, help="override scorer.run (e.g. the merged checkpoint dir from train.merge)")
     p.add_argument("--sample", action="store_true", help="sample actions from the model's probabilities (DAgger "
@@ -127,8 +129,10 @@ def main(argv=None):
     if a.run is not None:
         cfg["scorer"]["run"] = a.run
     k = int(cfg["agent"]["k"])
-    proc = None if a.addr else spawn_server(cfg, a.split, a.port, num=1 if a.levels else None)
-    client = GameClient(a.addr or f"tcp://127.0.0.1:{a.port}")
+    par = a.parallel if a.levels and not a.addr else 1
+    procs = [] if a.addr else [spawn_server(cfg, a.split, a.port + j, num=1 if a.levels else None) for j in range(par)]
+    clients = [GameClient(a.addr or f"tcp://127.0.0.1:{a.port + j}") for j in range(par)]
+    client = clients[0]
     try:
         if a.policy == "model":
             from harness.scorer import make_scorer
@@ -137,7 +141,11 @@ def main(argv=None):
             scorer = RandomScorer()
         t0 = time.perf_counter()
         sample = a.policy == "random" or cfg["agent"]["sample"] or a.sample
-        if a.levels:
+        if a.levels and par > 1:
+            lo, hi = map(int, a.levels.split(":"))
+            df = play_levels(scorer, clients, list(range(lo, hi)), k=k, sample=sample, seed=a.seed, coords=coords,
+                             log_every=1000)
+        elif a.levels:
             lo, hi = map(int, a.levels.split(":"))
             parts = []
             for lv in range(lo, hi):
@@ -152,9 +160,9 @@ def main(argv=None):
         play_s = time.perf_counter() - t0
         server_cfg = client.info()["config"]
     finally:
-        if proc:
+        for proc, c in zip(procs, clients):
             try:
-                client.shutdown()
+                c.shutdown()
             except Exception:
                 proc.kill()
             proc.wait(timeout=30)
@@ -163,7 +171,7 @@ def main(argv=None):
     for c in ("lab_miss_dist", "lab_safe_hold"):
         df[c] = df[c].map(lambda v: [None if (isinstance(x, float) and math.isnan(x)) else x for x in v])
     df.to_parquet(a.out, index=False)
-    meta = dict(config=cfg, split=a.split, policy=a.policy, sample=bool(sample), coords=coords, episodes=a.episodes, levels=a.levels, seed=a.seed, server=server_cfg,
+    meta = dict(config=cfg, split=a.split, policy=a.policy, sample=bool(sample), coords=coords, episodes=a.episodes, levels=a.levels, parallel=par, seed=a.seed, server=server_cfg,
                 scorer=scorer.info(), git=git_sha(), fork=git_sha("third_party/procgen"),
                 label_constants=dict(T=LB.T_THREAT, R=LB.R_NEAR, H_MISS=LB.H_MISS, H_TTC=LB.H_TTC, D_ENGAGE=LB.D_ENGAGE),
                 play_seconds=play_s, decisions_per_s=len(df) / play_s, summary=summary(df))
