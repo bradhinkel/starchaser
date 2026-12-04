@@ -8,7 +8,7 @@ export HF_HOME=/workspace/hf MAMBA_ROOT_PREFIX=/workspace/micromamba PYTHONPATH=
 M=runs/$TAG; mkdir -p $M
 bash scripts/pod_setup.sh > $M/setup.log 2>&1; echo "rc=$?" > $M/setup.done
 export PATH=/workspace/starchaser/envs/.venv-model/bin:/workspace/bin:$PATH
-get() { python -c "import yaml;print(yaml.safe_load(open('$CFG'))['train'].get('$1','$2'))"; }
+get() { python -c "import yaml;print(yaml.safe_load(open('$CFG'))['train'].get('$1','${2:-}'))"; }
 OUT=$(get out); CK=$(get merged); DATA=$(get data runs/run1/bc/train.jsonl); TRAINER=$(get trainer kev)
 if [ "$TRAINER" = nimble ]; then
   python -m train.train_nimble --config $CFG > $OUT.log 2>&1; rc=$?
