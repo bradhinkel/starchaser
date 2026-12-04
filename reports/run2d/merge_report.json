@@ -1,0 +1,17 @@
+{
+ "run": "runs/run2d/bc-kev9b",
+ "out": "checkpoints/run2d/kev9b-starpilot",
+ "weights_sha256": "4c8d0d451464aa5ea1fa429436530b1fdbef7f25d17b2f0585f0090fc2592da5",
+ "parity_vs_adapter": {
+  "n": 256,
+  "max_abs_dp": 0.012069344520568848,
+  "mean_abs_dp": 0.0007801733445376158,
+  "argmax_agreement": 0.98046875
+ }
+}
++ P1=8010
++ P2=8011
++ wait 8010
++ python -m harness.run_games --config configs/run2d-kev9b.yaml --run checkpoints/run2d/kev9b-starpilot --levels 10000:10100 --port 5601 --out runs/run2d/bc_heldout.parquet
++ python -m harness.run_games --config configs/run2d-kev9b.yaml --run checkpoints/run2d/kev9b-starpilot --split train --levels 0:100 --port 5602 --out runs/run2d/bc_trainlv.parquet
++ wait 8011

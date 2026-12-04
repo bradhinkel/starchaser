@@ -1,0 +1,131 @@
+{
+ "config": {
+  "run": "run2d",
+  "scorer": {
+   "backend": "kev",
+   "run": "checkpoints/run2d/kev9b-starpilot",
+   "dtype": "bf16",
+   "fused": false
+  },
+  "game": {
+   "distribution_mode": "hard",
+   "num": 8,
+   "rand_seed": 0
+  },
+  "levels": {
+   "train": {
+    "start_level": 0,
+    "num_levels": 500
+   },
+   "heldout": {
+    "start_level": 10000,
+    "num_levels": 1000
+   }
+  },
+  "serializer": {
+   "coords": "rel"
+  },
+  "agent": {
+   "k": 2,
+   "sample": false,
+   "max_steps": 1000
+  },
+  "train": {
+   "base": "Qwen/Qwen3.5-9B-Base",
+   "base_revision": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+   "init_from": "jaredpalmer/kev-9b",
+   "data": "runs/run2d/bc/train64k.jsonl",
+   "epochs": 1,
+   "lr": 5e-05,
+   "batch": 4,
+   "accum": 2,
+   "lora": 16,
+   "max_state": 1280,
+   "dtype": "bf16",
+   "weights_dtype": "bf16",
+   "checkpointing": 1,
+   "seed": 0,
+   "out": "runs/run2d/bc-kev9b",
+   "merged": "checkpoints/run2d/kev9b-starpilot"
+  }
+ },
+ "split": "train",
+ "policy": "model",
+ "sample": false,
+ "coords": "rel",
+ "episodes": 50,
+ "levels": "0:100",
+ "seed": 0,
+ "server": {
+  "num": 1,
+  "distribution_mode": "hard",
+  "start_level": 99,
+  "num_levels": 1,
+  "rand_seed": 0,
+  "render_hires": false,
+  "extra": {}
+ },
+ "scorer": {
+  "backend": "kev",
+  "run": "checkpoints/run2d/kev9b-starpilot",
+  "dtype": "bf16",
+  "served_temperature": 1.0,
+  "hybrid": true,
+  "load_s": 31.005793137010187
+ },
+ "git": "unknown",
+ "fork": "fc8be6a62a62f5deacf20899e58044297e040234",
+ "label_constants": {
+  "T": [
+   4,
+   8,
+   12
+  ],
+  "R": [
+   2.0,
+   3.0,
+   4.0
+  ],
+  "H_MISS": 12,
+  "H_TTC": 40,
+  "D_ENGAGE": 8.0
+ },
+ "play_seconds": 4391.90751211904,
+ "decisions_per_s": 4.433153463790947,
+ "summary": {
+  "decisions": 19470,
+  "episodes_finished": 100,
+  "actions_valid": true,
+  "mean_score": 8.25,
+  "mean_len": 388.83,
+  "death_types": {
+   "-1": 46,
+   "2": 22,
+   "4": 15,
+   "3": 7,
+   "8": 6,
+   "5": 3,
+   "7": 1
+  },
+  "frac_states_with_bolt": 0.4209553158705701,
+  "rate_bolt_threat_4": 0.005341551104262969,
+  "rate_bolt_threat_8": 0.022187981510015407,
+  "rate_bolt_threat_12": 0.04478685156651258,
+  "rate_bolt_near_2": 0.008988186954288649,
+  "disagree_threat8_near2_given_bolt": 0.06503172279160566,
+  "near2_not_threat8_given_bolt": 0.01683748169838946,
+  "threat8_not_near2_given_bolt": 0.048194241093216204,
+  "rate_bolt_near_3": 0.03369286081150488,
+  "disagree_threat8_near3_given_bolt": 0.11469009272816008,
+  "near3_not_threat8_given_bolt": 0.07101024890190337,
+  "threat8_not_near3_given_bolt": 0.04367984382625671,
+  "rate_bolt_near_4": 0.07853107344632769,
+  "disagree_threat8_near4_given_bolt": 0.2068081991215227,
+  "near4_not_threat8_given_bolt": 0.1703269887750122,
+  "threat8_not_near4_given_bolt": 0.036481210346510494,
+  "rate_enemy_aligned": 0.10451977401129943,
+  "rate_enemy_engageable_8": 0.40996404725218283,
+  "rate_meteor_ahead": 0.007139188495120698,
+  "rate_occluded_threat_8": 0.0004622496147919877
+ }
+}
