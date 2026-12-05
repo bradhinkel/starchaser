@@ -1,0 +1,92 @@
+{
+ "config": {
+  "run": "run3",
+  "scorer": {
+   "backend": "nimble",
+   "run": "checkpoints/run3/nimble9b-starpilot",
+   "dtype": "bf16",
+   "batch_tokens": 16384
+  },
+  "game": {
+   "distribution_mode": "hard",
+   "num": 8,
+   "rand_seed": 0
+  },
+  "levels": {
+   "train": {
+    "start_level": 0,
+    "num_levels": 500
+   },
+   "heldout": {
+    "start_level": 10000,
+    "num_levels": 1000
+   }
+  },
+  "serializer": {
+   "coords": "rel"
+  },
+  "agent": {
+   "k": 2,
+   "sample": false,
+   "max_steps": 1000
+  },
+  "train": {
+   "trainer": "nimble",
+   "init_from": "bespokelabs/Bespoke-Nimble-9B",
+   "init_revision": "bd792f44ec8e265be861bfcdf4e05967ffe0e858",
+   "init_dir": "checkpoints/run3/nimble9b-init",
+   "data": "runs/run2d/bc/train64k.jsonl",
+   "val_data": "runs/run3/bc/val256.jsonl",
+   "epochs": 1,
+   "lr": 5e-05,
+   "batch": 4,
+   "accum": 2,
+   "lora": 16,
+   "seed": 0,
+   "out": "runs/run3/bc-nimble9b",
+   "merged": "checkpoints/run3/nimble9b-starpilot"
+  }
+ },
+ "split": "heldout",
+ "policy": "model",
+ "sample": false,
+ "coords": "rel",
+ "episodes": 50,
+ "levels": "10000:10100",
+ "seed": 0,
+ "server": {
+  "num": 1,
+  "distribution_mode": "hard",
+  "start_level": 10099,
+  "num_levels": 1,
+  "rand_seed": 0,
+  "render_hires": false,
+  "extra": {}
+ },
+ "scorer": {
+  "backend": "nimble",
+  "run": "checkpoints/run3/nimble9b-starpilot",
+  "dtype": "bf16",
+  "served_temperature": 1.0,
+  "load_s": 146.95489860908128
+ },
+ "git": "unknown",
+ "fork": "fc8be6a62a62f5deacf20899e58044297e040234",
+ "label_constants": {
+  "T": [
+   4,
+   8,
+   12
+  ],
+  "R": [
+   2.0,
+   3.0,
+   4.0
+  ],
+  "H_MISS": 12,
+  "H_TTC": 40,
+  "D_ENGAGE": 8.0
+ },
+ "play_seconds": 9267.647033669986,
+ "decisions_per_s": 2.218901941915742
+}
