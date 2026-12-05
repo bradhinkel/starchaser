@@ -111,11 +111,13 @@
     </div>
 
     <div id="p-compare" class="hide">
-      <div class="lbl">Left</div><select id="ra" style="width:100%"></select>
-      <div class="lbl" style="margin-top:8px">Right</div><select id="rb" style="width:100%"></select>
+      <div class="lbl">Level</div><select id="clv" style="width:100%"></select>
+      <div class="lbl" style="margin-top:8px">Left player</div><select id="ra" style="width:100%"></select>
+      <div class="lbl" style="margin-top:8px">Right player</div><select id="rb" style="width:100%"></select>
       <div style="margin-top:10px"><button class="go" id="cgo">Play both</button></div>
-      <p class="help">Both replays start together on the same level, frame for frame. The bar under each screen is
-        that model's danger meter: what its fear direction reads at that moment, before any tuning.</p>
+      <p class="help">Both players are on the same level, a held-out one the model never trained on, and start
+        together frame for frame. ★ marks levels where the contrast is clearest. The bar under each screen is that
+        model's danger meter (what its fear direction reads at that moment); the code player has no meter.</p>
     </div>
 
     <div id="p-mind" class="hide">
@@ -255,14 +257,32 @@ $('speed').onchange = () => [sock, ...pair].forEach(s => s && s.readyState === 1
 // ---- side by side: two recordings replayed in lockstep (both sockets open paused, then start together)
 const img2 = new Image(), ctx2 = $('cv2').getContext('2d'); ctx2.imageSmoothingEnabled = false;
 img2.onload = () => ctx2.drawImage(img2, 0, 0, 512, 512);
+let RECS = [], LINEUP = {};
+const ORDER = {trained: 0, fearless: 1, code2: 2};
 async function loadCompare() {
-  const rs = (await (await fetch('/api/recordings')).json()).filter(r => r.kind === 'kev' || r.kind === 'human');
-  const opt = r => `<option value="${r.id}">${r.label || r.model} · level ${r.level} · ${r.score} pts</option>`;
-  $('ra').innerHTML = $('rb').innerHTML = rs.map(opt).join('');
-  const want = new URLSearchParams(location.search).get('pair');
-  if (want) { const [a, b] = want.split(','); $('ra').value = a; $('rb').value = b; }
-  else if (rs.length > 1) $('rb').value = rs[1].id;
+  RECS = (await (await fetch('/api/recordings')).json()).filter(r => ['kev', 'code', 'human'].includes(r.kind));
+  LINEUP = await (await fetch('/api/lineup')).json();
+  const feat = LINEUP.featured || [], rows = Object.fromEntries((LINEUP.rows || []).map(r => [r.level, r]));
+  const levels = [...new Set(RECS.map(r => r.level))].sort((a, b) => a - b);
+  const note = l => { const r = rows[l]; return r ? ` · Kev ${r.trained.score} · fearless ${r.fearless.score} · code ${r.code2.score}` : ''; };
+  $('clv').innerHTML = [...feat.filter(l => levels.includes(l)), ...levels.filter(l => !feat.includes(l))]
+    .map(l => `<option value="${l}">${feat.includes(l) ? '★ ' : ''}${l}${note(l)}</option>`).join('');
+  const q = new URLSearchParams(location.search), want = q.get('pair');
+  if (want) { const [a, b] = want.split(','), r = RECS.find(x => x.id === a); if (r) { $('clv').value = r.level; fillPlayers(); $('ra').value = a; $('rb').value = b; } return; }
+  if (q.get('level')) $('clv').value = q.get('level');
+  fillPlayers(q.get('left') || 'trained', q.get('right') || 'fearless');
 }
+function fillPlayers(left = 'trained', right = 'fearless') {
+  const lv = +$('clv').value, seen = new Set();
+  const rs = RECS.filter(r => r.level === lv)                 // one entry per label; line-up recordings first
+    .sort((a, b) => (a.player ? 0 : 1) - (b.player ? 0 : 1) || (ORDER[a.player] ?? 9) - (ORDER[b.player] ?? 9))
+    .filter(r => { const k = r.label || r.model; if (seen.has(k)) return false; seen.add(k); return true; });
+  const opt = r => `<option value="${r.id}">${r.label || r.model} · ${r.score} pts${r.level_complete ? ' · finished' : ''}</option>`;
+  $('ra').innerHTML = $('rb').innerHTML = rs.map(opt).join('');
+  const pick = (pl, i) => (rs.find(r => r.player === pl) || rs[i] || rs[0] || {}).id;
+  if (rs.length) { $('ra').value = pick(left, 0); $('rb').value = pick(right, 1); }
+}
+$('clv').onchange = () => { stop(); fillPlayers(); };
 function comparePlay(a, b) {
   stop(); let ready = 0;
   const views = [{img, ban: 'banner', lab: 'lab0', sc: 'sc0', dg: 'dg0'}, {img: img2, ban: 'banner2', lab: 'lab1', sc: 'sc1', dg: 'dg1'}];

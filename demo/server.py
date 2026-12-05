@@ -8,6 +8,8 @@ Kev never runs here. A pilot backend plays a whole level on a GPU and returns a 
 probabilities, danger and aggression meters): the laptop pilot service (demo.pilot_service, the default) or a RunPod
 Serverless endpoint (--endpoint, key from RUNPOD_API_KEY in the environment, never stored). This server then replays
 the actions in the game, which is deterministic given (level, actions), and streams the frames with the overlays.
+The side-by-side tab picks a level, then a left and a right player from the recordings on that level
+(demo.record_lineup records Kev as trained, Kev fearless and the code player on held-out levels).
 Every run, human or Kev, is saved as a small recording (runs/demo/recordings/*.json) and can be replayed.
 The same process can run on a CPU droplet behind nginx, as the tool-router demo does.
 """
@@ -118,7 +120,7 @@ class Recordings:
             except json.JSONDecodeError:
                 continue
             out.append({k: r.get(k) for k in ("id", "kind", "model", "level", "fear", "aggression", "score", "steps",
-                                              "level_complete", "label", "created")})
+                                              "level_complete", "label", "created", "player", "death_type")})
         return out
 
 
@@ -163,6 +165,12 @@ def build_app(a) -> FastAPI:
     @app.get("/api/recordings")
     def recordings():
         return recs.list()
+
+    @app.get("/api/lineup")
+    def lineup():
+        """demo.record_lineup's index: per-level scores and the featured levels (empty if not recorded)."""
+        p = ROOT / "runs/demo/lineup.json"
+        return json.loads(p.read_text()) if p.exists() else {}
 
     @app.post("/api/kev")
     async def kev(body: dict):
