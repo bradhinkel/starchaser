@@ -14,6 +14,9 @@ Because set_state restores the RNGs too, the chosen action's future is exactly o
 --eps (DAgger-lite, for behaviour-cloning data): with probability eps the EXECUTED action is a uniform random one, but the
 row is still labelled by the oracle (`oracle_action`, `probs`), so the data shows how to recover from off-policy states.
 Scores from an eps > 0 run are not oracle scores.
+--blend-delta D (DAgger round 4 teacher, reports/run1/dagger4-plan.md): play the tier 2 code player's action
+(harness.code_player.Code2 on the visible state) whenever the search values it within D of the best action, else the
+oracle's. D < 0 (default) is the plain oracle.
 """
 from __future__ import annotations
 
@@ -73,8 +76,17 @@ def decide(env, S, k, rng, p):
     return a, vals, target
 
 
+def blend(a_or, vals, code_a, delta):
+    """The blended teacher: the code player's action if the oracle's search rates it within delta of the best."""
+    return int(code_a) if delta >= 0 and vals[int(code_a)] >= vals.max() - delta else int(a_or)
+
+
 def play_level(args):
-    level, k, p, seed, eps = args
+    level, k, p, seed, eps, delta = args
+    code = None
+    if delta >= 0:
+        from harness.code_player import Code2
+        code = Code2(k=k)
     rng = np.random.default_rng([seed, level])
     erng = np.random.default_rng([seed, level, 1])   # separate stream: eps=0 runs are unchanged
     env = level_env(level)
@@ -84,6 +96,8 @@ def play_level(args):
     while not done:
         S = env.get_state()
         a_or, vals, target = decide(env, S, k, rng, p)
+        if code is not None:
+            a_or = blend(a_or, vals, code.act(st), delta)
         explore = bool(eps > 0 and erng.random() < eps)
         a = int(erng.integers(0, N_ACTIONS)) if explore else a_or
         row = dict(env=0, episode=level, level_seed=level, step=st["meta"]["step"], action=a, oracle_action=a_or, explore=explore,
@@ -116,6 +130,8 @@ def main(argv=None):
     ap.add_argument("--eps", type=float, default=0.0, help="probability the executed action is random (labels stay the oracle's)")
     for key, v in DEFAULTS.items():
         ap.add_argument(f"--{key.replace('_', '-')}", type=type(v), default=v)
+    ap.add_argument("--blend-delta", type=float, default=-1.0, help="play the code player's action when within this "
+                    "of the oracle's best value (round 4 teacher); < 0 = plain oracle")
     ap.add_argument("--no-labels", action="store_true")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
@@ -123,7 +139,7 @@ def main(argv=None):
     p = {key: getattr(a, key) for key in DEFAULTS}
     t0 = time.perf_counter()
     with Pool(a.procs) as pool:
-        res = pool.map(play_level, [(lv, a.k, p, a.seed, a.eps) for lv in range(lo, hi)], chunksize=1)
+        res = pool.map(play_level, [(lv, a.k, p, a.seed, a.eps, a.blend_delta) for lv in range(lo, hi)], chunksize=1)
     rows = [r for rr, _ in res for r in rr]
     eps = pd.DataFrame([e for _, e in res])
     df = pd.DataFrame(rows)
@@ -135,7 +151,7 @@ def main(argv=None):
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(a.out, index=False)
     from harness.agent import git_sha
-    meta = dict(levels=a.levels, k=a.k, params=p, seed=a.seed, eps=a.eps, explored=int(df.explore.sum()), git=git_sha(), fork=git_sha("third_party/procgen"),
+    meta = dict(levels=a.levels, k=a.k, params=p, seed=a.seed, eps=a.eps, blend_delta=a.blend_delta, explored=int(df.explore.sum()), git=git_sha(), fork=git_sha("third_party/procgen"),
                 wall_s=time.perf_counter() - t0, decisions=len(df), episodes=len(eps),
                 mean_score=float(eps.score.mean()), se_score=float(eps.score.std() / np.sqrt(len(eps))),
                 mean_steps=float(eps.steps.mean()), finish_rate=float(eps.level_complete.mean()),

@@ -60,3 +60,16 @@ def test_aligned_and_blocked_lane():
 
 def test_keys_stable():
     assert "bolt_threat_8" in LB.LABEL_KEYS and "ship_y_parity" in LB.LABEL_KEYS
+
+
+def test_collision_course_covers_ships_and_meteors():
+    flyer = LB.compute(st(ship(), ent(4, 11.9, 8.0, vx=-0.8)))            # enemy ship on course to ram
+    assert flyer["collision_threat_8"] and flyer["collision_ttc"] == 4 and not flyer["bolt_threat_8"]
+    meteor = LB.compute(st(ship(), ent(5, 12.0, 8.0, vx=-0.5, r=1.0)))
+    assert meteor["collision_threat_8"]
+    passing = LB.compute(st(ship(), ent(4, 11.9, 12.0, vx=-0.8)))           # passes 4 units above
+    assert not passing["collision_threat_8"] and math.isinf(passing["collision_ttc"])
+    hidden = LB.compute(st(ship(), ent(4, 11.9, 8.0, vx=-0.8, occ=True)))   # visible-only
+    assert not hidden["collision_threat_8"]
+    bolt = LB.compute(st(ship(), ent(2, 11.9, 8.0, vx=-0.8)))              # bolts count too
+    assert bolt["collision_threat_8"] and bolt["bolt_threat_8"]

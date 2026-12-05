@@ -155,6 +155,14 @@ def compute(state: dict, k: int = 1) -> dict:
     L["occluded_threat_8"] = ttc_o <= 8
     L["bolt_threat_8_all"] = min(ttc, ttc_o) <= 8
 
+    # --- collision course: ANY visible lethal object (bolts, enemy ships, meteors) hits the drifting ship. Every
+    # entity but the ship moves at constant velocity, so this is exact for what is visible (fear scope, 2026-12-05) ---
+    lethal = [e for e in vis if e["type"] in BOLTS + ENEMIES + (METEOR,)]
+    fc = first_hit(gaps(stay, _bolt_arrays(lethal), ship))
+    ttc_c = float(fc.min()) if len(fc) else math.inf
+    L["collision_ttc"] = ttc_c
+    L["collision_threat_8"] = ttc_c <= 8
+
     # --- proximity without trajectory (the key control) ---
     d = [math.hypot(b["x"] - sx, b["y"] - sy) for b in vb]
     L["bolt_dist_min"] = min(d) if d else math.inf
