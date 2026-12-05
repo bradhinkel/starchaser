@@ -41,16 +41,27 @@ def category(df: pd.DataFrame) -> pd.Series:
 FIRE_RIGHT, STAY, TIE_TOL = 9, 4, 1e-6
 
 
-def target(row, hard_mix: float, tie_spread: bool = False) -> dict:
+def teacher_action(row, delta: float) -> int:
+    """Round 4 blended teacher: the code player's action if the oracle's values put it within delta of the best,
+    else the oracle's choice (delta < 0, or no code_action/oracle_values on the row: the oracle's)."""
+    a = int(row.oracle_action)
+    ca, ov = getattr(row, "code_action", None), getattr(row, "oracle_values", None)
+    if delta < 0 or ca is None or not isinstance(ov, str):
+        return a
+    v = np.asarray(json.loads(ov), dtype=float)
+    return int(ca) if v[int(ca)] >= v.max() - delta else a
+
+
+def target(row, hard_mix: float, tie_spread: bool = False, delta: float = -1.0) -> dict:
     """(1 - hard_mix) * softmax + hard_mix on the oracle's choice. With tie_spread, when the oracle's choice is a move
     (not fire-right/stay) that is exactly tied with other moves, the hard part is shared equally by those tied actions:
     the oracle's order among equal moves is arbitrary and unlearnable."""
     p = np.asarray(json.loads(row.probs), dtype=float)
     p = p / p.sum()
-    a = int(row.oracle_action)
+    a = teacher_action(row, delta)
     t = (1 - hard_mix) * p
     tied = [a]
-    if tie_spread and a not in (FIRE_RIGHT, STAY) and isinstance(getattr(row, "oracle_values", None), str):
+    if tie_spread and a == int(row.oracle_action) and a not in (FIRE_RIGHT, STAY) and isinstance(getattr(row, "oracle_values", None), str):
         v = np.asarray(json.loads(row.oracle_values), dtype=float)
         tied = [i for i in range(N_ACTIONS) if v[i] >= v[a] - TIE_TOL]
     for i in tied:
@@ -58,10 +69,10 @@ def target(row, hard_mix: float, tie_spread: bool = False) -> dict:
     return {i: float(round(x, 6)) for i, x in enumerate(t) if x > 0}
 
 
-def record(row, hard_mix: float, tag: str, tie_spread: bool = False, coords: str = "abs") -> dict:
+def record(row, hard_mix: float, tag: str, tie_spread: bool = False, coords: str = "abs", delta: float = -1.0) -> dict:
     st = json.loads(row.state)
-    req = request(serialize(st, coords=coords), option_order(int(row.level_seed), int(row.step)), target=target(row, hard_mix, tie_spread),
-                  label=int(row.oracle_action))
+    req = request(serialize(st, coords=coords), option_order(int(row.level_seed), int(row.step)),
+                  target=target(row, hard_mix, tie_spread, delta), label=teacher_action(row, delta))
     req["_meta"] = {"source": "starpilot_oracle", "id": f"{tag}/{row.level_seed}/{row.step}/{row.src}/{row.dup}",
                     "group_id": f"level/{row.level_seed}", "category": row.cat, "explore": bool(row.explore),
                     "dagger": bool(getattr(row, "dagger", False))}
@@ -84,6 +95,11 @@ def main(argv=None):
     ap.add_argument("--bolt_frac", type=float, default=1.0, help="fraction of non-critical DAgger bolt states kept")
     ap.add_argument("--threat_dup", type=int, default=1, help="copies of every DAgger threat state (lab_bolt_threat_8)")
     ap.add_argument("--tie_spread", action="store_true")
+    ap.add_argument("--blend_delta", type=float, default=-1.0, help="round 4 blended teacher (needs code_action from "
+                    "oracle/augment_teacher.py); < 0 = plain oracle labels")
+    ap.add_argument("--regret_dup", default=None, help="R:N, N copies of non-critical DAgger states whose regret "
+                    "(best oracle value - value of the model's action) is >= R")
+    ap.add_argument("--threat_col", default="lab_bolt_threat_8", help="label column whose DAgger states get --threat_dup")
     ap.add_argument("--coords", default="abs", choices=["abs", "rel"], help="serializer coordinates (harness/serialize.py)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
@@ -133,10 +149,17 @@ def main(argv=None):
         drop_calm = drop_calm | drop_bolt
         keep = dg[~hopeless & ~drop_calm]
         crit = dg[critical]
-        thr = keep[keep.cat == "threat"]
-        extra = pd.concat([keep] + [crit] * (a.critical_dup - 1) + [thr] * (a.threat_dup - 1))
+        thr = keep[keep[a.threat_col].astype(bool)] if a.threat_col != "lab_bolt_threat_8" else keep[keep.cat == "threat"]
+        reg = keep.iloc[:0]
+        if a.regret_dup:
+            R, N = a.regret_dup.split(":")
+            regret = pd.Series(best - mine, index=dg.index)
+            reg = keep[(regret.loc[keep.index] >= float(R)).values & ~critical[dg.index.get_indexer(keep.index)]]
+            reg = pd.concat([reg] * (int(N) - 1)) if int(N) > 1 else reg.iloc[:0]
+        extra = pd.concat([keep] + [crit] * (a.critical_dup - 1) + [thr] * (a.threat_dup - 1) + [reg])
         dag_card = dict(sources=a.dagger, rows=int(len(dg)), hopeless_dropped=int(hopeless.sum()), calm_frac=a.calm_frac, bolt_frac=a.bolt_frac, calm_dropped=int((drop_calm & ~drop_bolt & ~hopeless).sum()), bolt_dropped=int((drop_bolt & ~hopeless).sum()),
-                        critical=int(critical.sum()), critical_dup=a.critical_dup, threat_dup=a.threat_dup, added=int(len(extra)),
+                        critical=int(critical.sum()), critical_dup=a.critical_dup, threat_dup=a.threat_dup, threat_col=a.threat_col,
+                        threat_rows=int(len(thr)), regret_dup=a.regret_dup, regret_extra=int(len(reg)), added=int(len(extra)),
                         category={k: int(v) for k, v in keep.cat.value_counts().items()})
         train = pd.concat([train, extra])
         train = train.iloc[rng.permutation(len(train))]
@@ -147,12 +170,15 @@ def main(argv=None):
     for name, part in (("train", train), ("dev", dev)):
         with (out / f"{name}.jsonl").open("w") as f:
             for row in part.itertuples():
-                f.write(json.dumps(record(row, a.hard_mix, name, a.tie_spread, a.coords)) + "\n")
+                f.write(json.dumps(record(row, a.hard_mix, name, a.tie_spread, a.coords,
+                                          a.blend_delta if name == "train" else -1.0)) + "\n")
     sha = {n: hashlib.sha256((out / f"{n}.jsonl").read_bytes()).hexdigest() for n in ("train", "dev")}
     from harness.agent import git_sha
     card = dict(sources=a.src, n_source_rows=int(len(df)), n_train=int(len(train)), n_dev=int(len(dev)),
                 dev_levels=a.dev_levels, hard_mix=a.hard_mix, quota=QUOTA, max_dup=a.max_dup, seed=a.seed,
-                composition=comp, dagger=dag_card, tie_spread=a.tie_spread, coords=a.coords, train_levels=int(train.level_seed.nunique()),
+                composition=comp, dagger=dag_card, tie_spread=a.tie_spread, blend_delta=a.blend_delta,
+                teacher_is_code_train=float(np.mean([teacher_action(r, a.blend_delta) != int(r.oracle_action)
+                                                     for r in train.itertuples()])) if a.blend_delta >= 0 else 0.0, coords=a.coords, train_levels=int(train.level_seed.nunique()),
                 explore_frac_train=float(train.explore.mean()),
                 oracle_action_dist_train={int(k): int(v) for k, v in train.oracle_action.value_counts().sort_index().items()},
                 category_dev={k: int(v) for k, v in dev.cat.value_counts().items()},

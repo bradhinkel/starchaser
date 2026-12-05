@@ -85,3 +85,18 @@ The rules below were fixed and committed **before** any teacher test, training o
 | Training: about 150k records × 0.156 s/record ≈ 6.5 h | ≈ $4 |
 | Nimble eval (before this) | ≈ $2 |
 | **Projected total** | about $106 of the $115 ceiling, before any Phase 5–8 redo |
+
+## Result: teacher selection (2026-12-05, training levels 0–99, run after this plan was committed)
+
+| Teacher | Mean score | SE | Finished | Deaths |
+|---|---|---|---|---|
+| Plain oracle | 16.87 | 0.38 | 99% | 1 (meteor) |
+| **Blend D = 0.5** | **19.35** | 0.43 | 99% | 1 (meteor) |
+| Blend D = 1 | 18.75 | 0.44 | 98% | 2 (meteors) |
+| Blend D = 2 | 19.33 | 0.38 | 100% | 0 |
+
+**Applying the pre-registered rule:**
+- D = 0.5 has the highest mean, ahead of D = 2 by 0.02, which is well inside the noise.
+- 19.35 ≥ 16.87, so the blend is used.
+
+**Round 4 teacher: blend with D = 0.5.** It scores 2.5 points above the oracle and still finishes 99% of levels. Outputs are in `runs/dagger4/teacher/`.
