@@ -171,7 +171,7 @@ def main(argv=None):
             proc.wait(timeout=30)
     df = add_labels(df, k, coords)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    for c in ("lab_miss_dist", "lab_safe_hold"):
+    for c in ("lab_miss_dist", "lab_safe_hold", "lab_collision_miss_dist"):
         df[c] = df[c].map(lambda v: [None if (isinstance(x, float) and math.isnan(x)) else x for x in v])
     df.to_parquet(a.out, index=False)
     meta = dict(config=cfg, split=a.split, policy=a.policy, sample=bool(sample), coords=coords, episodes=a.episodes, levels=a.levels, parallel=par, seed=a.seed, server=server_cfg,

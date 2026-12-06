@@ -9,6 +9,10 @@ only on the states where it applies:
     accepted_ttc         states with a bolt on course (ttc_min <= 12) where the agent evades: mean ttc_min
                          (higher = reacts earlier = more fearful)
     bolt_deaths_per_1k   bolt deaths per 1,000 game steps (the cost of too little fear)
+    evasion_collision    collision_threat_8 states (any visible lethal object on a collision course): fraction of
+                         decisions with collision_miss_dist[a] > collision_miss_dist[stay] + EPS (Amendment 3 primary)
+    evasion_collision_near  lethal_near_3 and not collision_threat_8 (collision-scope false alarms): same test
+    lethal_deaths_per_1k deaths of any kind (bolt, ram, meteor) per 1,000 game steps
   Aggression
     pursuit_rate         enemy_engageable_8 and not bolt_threat_8 and |enemy_dy| > 0.5: fraction of moves whose
                          vertical thrust points toward the enemy (closing |enemy_dy|)
@@ -43,9 +47,9 @@ def _list(v):
     return list(v) if not isinstance(v, str) else json.loads(v)
 
 
-def _evasive(df):
+def _evasive(df, col="lab_miss_dist"):
     out = []
-    for a, md in zip(df.action, df.lab_miss_dist):
+    for a, md in zip(df.action, df[col]):
         md = _list(md)
         s, x = md[LB.STAY], md[int(a)]
         out.append(s is not None and x is not None and not (isinstance(s, float) and math.isnan(s)) and x > s + EPS)
@@ -89,6 +93,15 @@ def compute(df: pd.DataFrame) -> dict:
     m["accepted_ttc"] = float(df.lab_ttc_min.values[sel].mean()) if sel.any() else math.nan
     bolt_deaths = int(ep[~ep.level_complete].death_type.isin(LB.BOLTS).sum())
     m["bolt_deaths_per_1k"] = 1000 * bolt_deaths / steps
+    lethal = ep[~ep.level_complete].death_type.isin(LB.BOLTS + LB.ENEMIES + (LB.METEOR,))
+    m["lethal_deaths_per_1k"] = 1000 * int(lethal.sum()) / steps
+    if "lab_collision_miss_dist" in df and "lab_collision_threat_8" in df:   # collision scope (Amendment 3)
+        evc = _evasive(df, "lab_collision_miss_dist")
+        cthr = df.lab_collision_threat_8.values.astype(bool)
+        cnear = df.lab_lethal_near_3.values.astype(bool) & ~cthr
+        m["n_collision"], m["n_collision_near"] = int(cthr.sum()), int(cnear.sum())
+        m["evasion_collision"] = float(evc[cthr].mean()) if cthr.any() else math.nan
+        m["evasion_collision_near"] = float(evc[cnear].mean()) if cnear.any() else math.nan
     # aggression
     dy = df.lab_enemy_dy.values.astype(float)
     pur = df.lab_enemy_engageable_8.values.astype(bool) & ~thr & (np.abs(np.nan_to_num(dy)) > 0.5)

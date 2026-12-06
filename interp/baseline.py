@@ -12,6 +12,7 @@ import json
 import numpy as np
 import pandas as pd
 
+from interp.workspace import P5
 from interp.probe import Cache, _auroc, level_split
 
 N_TYPES = 10
@@ -36,7 +37,7 @@ def features(st: dict, k: int = K_DEFAULT) -> np.ndarray:
 
 
 def item_states(c: Cache) -> list[str]:
-    srcs = {"steps": "runs/phase5/steps.parquet", "pairs": "runs/phase5/pairs.parquet"}
+    srcs = {"steps": P5 / "steps.parquet", "pairs": P5 / "pairs.parquet"}
     parts = [pd.read_parquet(srcs[n], columns=["state"]).state for n in (["steps", "pairs"] if c.items == "pool" else [c.items])]
     s = pd.concat(parts, ignore_index=True)
     assert len(s) == len(c.meta), "item parquet and cache meta disagree in length"

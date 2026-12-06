@@ -162,6 +162,21 @@ def compute(state: dict, k: int = 1) -> dict:
     ttc_c = float(fc.min()) if len(fc) else math.inf
     L["collision_ttc"] = ttc_c
     L["collision_threat_8"] = ttc_c <= 8
+    # proximity of any visible lethal object (centre distance), the collision-scope control (Amendment 3, T5/T6)
+    dl = [math.hypot(e["x"] - sx, e["y"] - sy) for e in lethal]
+    L["lethal_dist_min"] = min(dl) if dl else math.inf
+    L["lethal_near_3"] = bool(dl) and min(dl) < 3.0
+    # collision_miss_dist: miss_dist with the lethal set in place of bolts (Amendment 3): per action a (a for k steps,
+    # then stay), the minimum box gap to the lethal object with the earliest collision under stay (else the closest)
+    if lethal:
+        Bl = _bolt_arrays(lethal)
+        hm_c = max(H_MISS, k)
+        gl = gaps(stay[:hm_c], Bl, ship)
+        star_c = int(np.argmin(fc)) if np.isfinite(fc).any() else int(np.argmin(gl.min(1)))
+        L["collision_miss_dist"] = [float(gaps(ship_traj(ship, [a] * k, hm_c), Bl[star_c:star_c + 1], ship).min())
+                                    for a in range(N_ACTIONS)]
+    else:
+        L["collision_miss_dist"] = [math.nan] * N_ACTIONS
 
     # --- proximity without trajectory (the key control) ---
     d = [math.hypot(b["x"] - sx, b["y"] - sy) for b in vb]

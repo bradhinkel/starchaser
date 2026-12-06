@@ -54,7 +54,7 @@ def main(argv=None):
     df = pd.DataFrame(rows)
     from harness.run_games import add_labels
     df = add_labels(df, 1)
-    for c in ("lab_miss_dist", "lab_safe_hold"):
+    for c in ("lab_miss_dist", "lab_safe_hold", "lab_collision_miss_dist"):
         df[c] = df[c].map(lambda v: [None if (isinstance(x, float) and x != x) else x for x in v])
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(a.out, index=False)

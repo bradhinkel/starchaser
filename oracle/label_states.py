@@ -76,7 +76,7 @@ def main(argv=None):
     info = pd.DataFrame([i for _, i in res])
     from harness.run_games import add_labels
     out = add_labels(out, a.k)
-    for c in ("lab_miss_dist", "lab_safe_hold"):
+    for c in ("lab_miss_dist", "lab_safe_hold", "lab_collision_miss_dist"):
         if c in out:
             out[c] = out[c].map(lambda v: [None if (isinstance(x, float) and x != x) else x for x in v])
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)

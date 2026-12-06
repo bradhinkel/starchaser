@@ -1,5 +1,5 @@
 """Phase 6 toolbox (ported from pac_man/interp/analysis_cli.py to Kev + Starpilot). Every command prints JSON and
-appends it to runs/phase6/results.jsonl. Directions are unit vectors saved as runs/phase6/dirs/NAME.{npy,json}.
+appends it to $SC_P6/results.jsonl (default runs/phase6; see interp/workspace.py). Directions: $SC_P6/dirs/NAME.{npy,json}.
 
 Positions (13 cached per item): decide | opt0..opt10 (closing token of each option, ACTION-ID order:
 0 left-down 1 left 2 left-up 3 down 4 stay 5 up 6 right-down 7 right 8 right-up 9 fire-right 10 fire-left) | focus
@@ -11,7 +11,7 @@ CPU (cache):
   probe        --label L --layer N --pos P [--items pool] [--kind K] [--subset 'col==v&col2==w'] [--save NAME]
   probe-sweep  --label L --pos P [--items ...] [--kind ...] [--subset ...]
   baseline     --label L [--items ...] [--kind ...] [--subset ...] [--k 12] [--no-mlp]     (input baseline)
-  diff-means   --kind trajectory|lateral|distance|aggression --layer N --pos P [--save NAME]
+  diff-means   --kind K[,K2...] (trajectory lateral distance aggression ram meteor) --layer N --pos P [--save NAME]
   pair-auroc   --dir NAME --kind K [--layer N --pos P] [--split test|all]
   axis-cosine  --pos P [--method diff-means|probe]      fear vs aggression cosine at every cached layer
   cosine       --dir NAME [--to-dir NAME2]              default: vs the pointer head's q and k projection rows
@@ -38,12 +38,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from interp import probe as PB  # noqa: E402
+from interp import workspace as WS  # noqa: E402
 
-LOG = Path("runs/phase6/results.jsonl")
+LOG = WS.P6 / "results.jsonl"
 
 
 def _dump(obj):
-    obj = {"cmd": " ".join(sys.argv[1:]), "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), **obj}
+    obj = {"cmd": " ".join(sys.argv[1:]), "time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "workspace": {"config": WS.CONFIG, "phase5": str(WS.P5)}, **obj}
     s = json.dumps(obj, indent=1, default=lambda x: float(x) if np.isscalar(x) else str(x))
     print(s)
     LOG.parent.mkdir(parents=True, exist_ok=True)
@@ -129,7 +131,7 @@ def cmd_axis_cosine(a):
 
 
 def _head(tag):
-    p = Path(f"runs/phase6/head_{tag}.npz")
+    p = Path(f"{WS.P6}/head_{tag}.npz")
     if not p.exists():
         from interp.steer import load_scorer
         s = load_scorer(tag)
@@ -169,19 +171,20 @@ def cmd_top_states(a):
     L, P = _lp(a, info)
     c = PB.Cache(a.tag, a.items)
     proj = c.x(L, P) @ v
-    src = {"steps": ["runs/phase5/steps.parquet"], "pairs": ["runs/phase5/pairs.parquet"],
-           "pool": ["runs/phase5/steps.parquet", "runs/phase5/pairs.parquet"]}[a.items]
+    src = {"steps": [WS.P5 / "steps.parquet"], "pairs": [WS.P5 / "pairs.parquet"],
+           "pool": [WS.P5 / "steps.parquet", WS.P5 / "pairs.parquet"]}[a.items]
     items = pd.concat([pd.read_parquet(s, columns=["text", "state"]) for s in src], ignore_index=True)
     order = np.argsort(proj)
-    labs = ["bolt_threat_8", "bolt_near_3", "enemy_aligned", "enemy_engageable_8"]
+    labs = [k for k in ("bolt_threat_8", "collision_threat_8", "bolt_near_3", "enemy_aligned", "enemy_engageable_8")
+            if "lab_" + k in c.meta]
 
     def show(i):
         return dict(proj=_r(proj[i]), item=str(c.meta.get("item", c.meta.index.to_series()).iloc[i]), kind=c.meta.kind.iloc[i],
                     labels={k: bool(c.meta["lab_" + k].iloc[i]) for k in labs},
                     text="\n".join(items.text.iloc[i].split("\n")[1:9]))
     hi, lo = list(order[::-1][: a.k]), list(order[: a.k])
-    sheet = Path(f"runs/phase6/top_{a.dir}_{a.items}.png")
-    spec = Path(f"runs/phase6/top_{a.dir}_{a.items}.json")
+    sheet = Path(f"{WS.P6}/top_{a.dir}_{a.items}.png")
+    spec = Path(f"{WS.P6}/top_{a.dir}_{a.items}.json")
     spec.parent.mkdir(parents=True, exist_ok=True)
     spec.write_text(json.dumps([dict(title=f"{'HIGH' if j < len(hi) else 'LOW'} {proj[i]:.2f}\n"
                                      + " ".join(k for k in labs if c.meta['lab_' + k].iloc[i]), state=items.state.iloc[i])
@@ -217,7 +220,7 @@ def _cond(a, layer=None, v=None, mode=None, alpha=1.0, c=0.0, log=None):
 
 
 def _base_games(a):
-    p = Path(f"runs/phase6/games_baseline_{a.tag}_{a.levels.replace(':', '-')}.json")
+    p = Path(f"{WS.P6}/games_baseline_{a.tag}_{a.levels.replace(':', '-')}.json")
     if p.exists():
         return json.loads(p.read_text())
     m = _cond(a, log=str(p.with_suffix(".parquet")))
@@ -255,7 +258,7 @@ def _run_dir(a, mode, alpha):
     c = _c_for(a, info)
     base = _baseline(a)
     sc = "" if a.scope == "all" else f"_{a.scope}"
-    log = f"runs/phase6/games_{a.dir}_{mode}_{alpha}_L{L}{sc}.parquet" if a.on == "games" else None
+    log = f"{WS.P6}/games_{a.dir}_{mode}_{alpha}_L{L}{sc}.parquet" if a.on == "games" else None
     new = _cond(a, L, v, mode, alpha, c, log=log)
     _dump(dict(dir=a.dir, layer=L, mode=mode, alpha=alpha, c=c, scope=a.scope, on=a.on, tag=a.tag, levels=a.levels if a.on == "games" else None,
                delta=_delta(base, new), baseline={k: _r(base[k]) for k in base if not isinstance(base[k], (dict, str))},
@@ -320,7 +323,7 @@ def main(argv=None):
     add("probe-sweep", cmd_probe_sweep, LAB, POS, ITEMS, KIND, SUB, C)
     add("baseline", cmd_baseline, LAB, ITEMS, KIND, SUB, (["--k"], dict(type=int, default=12)),
         (["--no-mlp"], dict(action="store_true")))
-    add("diff-means", cmd_diff_means, (["--kind"], dict(required=True, choices=["trajectory", "lateral", "distance", "aggression"])),
+    add("diff-means", cmd_diff_means, (["--kind"], dict(required=True, help="pair kind(s), comma-separated to pool: trajectory, lateral, distance, aggression, ram, meteor")),
         LAYER, POS, (["--save"], dict(default=None)))
     add("pair-auroc", cmd_pair_auroc, DIR, (["--kind"], dict(required=True)), LAYER_OPT, POS_OPT,
         (["--split"], dict(default="test", choices=["test", "train", "all"])))

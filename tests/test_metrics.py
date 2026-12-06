@@ -30,3 +30,13 @@ def test_indices_signs():
     idx = indices(dict(base=base, scared=scared, bold=bold))
     assert idx["scared"]["fear"] > idx["base"]["fear"] and idx["scared"]["fear"] > idx["bold"]["fear"]
     assert idx["bold"]["aggression"] > idx["base"]["aggression"]
+
+
+def test_evasion_collision_scope():
+    import math
+    from eval.metrics import _evasive
+    md = [0.0] * 11
+    md[5] = 1.0
+    df = pd.DataFrame(dict(action=[5, 4], lab_collision_miss_dist=[md, md]))
+    assert list(_evasive(df, "lab_collision_miss_dist")) == [True, False]
+    assert not math.isnan(md[4])

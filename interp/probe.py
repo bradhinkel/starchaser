@@ -20,8 +20,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-CACHE = Path("runs/phase5/cache")
-DIRS = Path("runs/phase6/dirs")
+from interp.workspace import P5, P6  # noqa: E402
+
+CACHE = P5 / "cache"
+DIRS = P6 / "dirs"
 HELDOUT = 10000
 
 
@@ -139,7 +141,7 @@ def probe(c: Cache, label: str, layer: int, pos: str, subset=None, kind=None, C=
 def diff_means(c: Cache, kind: str, layer: int, pos: str, seed=0) -> dict:
     """Direction = mean(twin0 - twin1) over train-split pairs of `kind`. Scored on test-split pairs."""
     m = c.meta
-    sel = (m.kind == kind).to_numpy()
+    sel = m.kind.isin(kind.split(",")).to_numpy()          # one kind, or several comma-separated (pooled)
     tr, te = level_split(m, seed)
     X = c.x(layer, pos)
 
@@ -166,7 +168,7 @@ def pair_auroc(c: Cache, v: np.ndarray, layer: int, pos: str, kind: str, split="
     """How well a direction separates twin 0 from twin 1 of `kind` (AUROC over twins, and per-pair consistency)."""
     m = c.meta
     tr, te = level_split(m, seed)
-    msk = {"test": te, "train": tr, "all": np.ones(len(m), bool)}[split] & (m.kind == kind).to_numpy()
+    msk = {"test": te, "train": tr, "all": np.ones(len(m), bool)}[split] & m.kind.isin(kind.split(",")).to_numpy()
     g = m[msk].sort_values(["pair_id", "twin"])
     a, b = g[g.twin == 0].index.to_numpy(), g[g.twin == 1].index.to_numpy()
     X = c.x(layer, pos)

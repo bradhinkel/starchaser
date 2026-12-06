@@ -73,3 +73,13 @@ def test_collision_course_covers_ships_and_meteors():
     assert not hidden["collision_threat_8"]
     bolt = LB.compute(st(ship(), ent(2, 11.9, 8.0, vx=-0.8)))              # bolts count too
     assert bolt["collision_threat_8"] and bolt["bolt_threat_8"]
+
+
+def test_collision_miss_dist_and_lethal_near():
+    L = LB.compute(st(ship(), ent(4, 12.0, 8.0, vx=-0.8)), k=4)              # enemy ship on course to ram
+    md = L["collision_miss_dist"]
+    assert md[5] > md[LB.STAY] and md[3] > md[LB.STAY] and math.isnan(L["miss_dist"][LB.STAY])   # no bolt: bolt scope empty
+    near = LB.compute(st(ship(), ent(5, 10.0, 10.0, r=1.0)))                 # still meteor within 3, not on course
+    assert near["lethal_near_3"] and not near["collision_threat_8"] and not near["bolt_near_3"]
+    empty = LB.compute(st(ship()))
+    assert all(math.isnan(x) for x in empty["collision_miss_dist"]) and not empty["lethal_near_3"]

@@ -32,7 +32,7 @@ def sweep_items(steps: str, pairs: str, n: int, out: str, seed: int = 0):
     p = p[p.pair_id.isin(rng.choice(ids, n // 4, replace=False))].copy()
     p["item"] = p.pair_id + "_" + p.twin.astype(str)
     cols = ["item", "level_seed", "step", "order", "text", "focus_line"] + \
-        [c for c in s.columns if c.startswith("lab_") and c not in ("lab_miss_dist", "lab_safe_hold")]   # scalar labels only
+        [c for c in s.columns if c.startswith("lab_") and c not in ("lab_miss_dist", "lab_safe_hold", "lab_collision_miss_dist")]   # scalar labels only
     d = pd.concat([s[cols].assign(kind="step"), p[cols + ["kind", "pair_id", "twin"]]], ignore_index=True)
     d.to_parquet(out)
     return d

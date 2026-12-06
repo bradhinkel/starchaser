@@ -25,13 +25,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from interp import workspace as WS
 from interp.probe import CACHE, Cache, level_split
 
 RESERVED = range(10100, 10300)
-OUT = Path("runs/phase6")
+OUT = WS.P6
 EPS = 0.1
-MODELS = {"starpilot": "checkpoints/dagger3rel/kev0.8b-starpilot-dagger3rel", "base": "jaredpalmer/kev-0.8b"}
-CONFIG = "configs/dagger3rel-kev0.8b.yaml"
+MODELS = WS.models()
+CONFIG = WS.CONFIG
 
 
 # ------------------------------------------------------------------------------------------------ model
@@ -90,13 +91,16 @@ def eval_states(seed=0, n_twin=300, n_each=200) -> pd.DataFrame:
     p = OUT / "eval_states.parquet"
     if p.exists():
         return pd.read_parquet(p)
-    st = pd.read_parquet("runs/phase5/steps.parquet")
-    pr = pd.read_parquet("runs/phase5/pairs.parquet")
+    st = pd.read_parquet(WS.P5 / "steps.parquet")
+    pr = pd.read_parquet(WS.P5 / "pairs.parquet")
     st["kind"], st["twin"], st["pair_id"] = "step", -1, ""
     _, te_s = level_split(Cache("starpilot", "steps").meta, seed)       # the same split the probes use
     _, te_p = level_split(Cache("starpilot", "pairs").meta, seed)
     rng = np.random.default_rng(seed)
-    S, P = st[te_s], pr[te_p]
+    S, P = st[te_s].copy(), pr[te_p].copy()
+    coll = "lab_collision_threat_8" in S        # collision-scope items (redo, Amendment 3): add the collision labels
+    if coll:
+        S, P = _with_collision_labels(S), _with_collision_labels(P)
     groups = {}
     groups["threat_real"] = S[S.lab_bolt_threat_8].index
     pick = lambda d, n: d.index[np.sort(rng.choice(len(d), min(n, len(d)), replace=False))] if len(d) else d.index
@@ -105,6 +109,11 @@ def eval_states(seed=0, n_twin=300, n_each=200) -> pd.DataFrame:
     groups["aligned"] = pick(S_[S_.lab_enemy_aligned], n_each)
     groups["engage"] = pick(S_[S_.lab_enemy_engageable_8 & (S_.lab_enemy_dy.abs() > 0.5)], n_each)
     groups["calm"] = pick(S_[~S_.lab_bolt_present & ~S_.lab_enemy_aligned], n_each)
+    if coll:
+        groups["collision_real"] = S[S.lab_collision_threat_8].index
+        groups["ram_real"] = S[S.lab_collision_threat_8 & ~S.lab_bolt_threat_8].index
+        S_c = S[~S.lab_collision_threat_8]
+        groups["lethal_near"] = pick(S_c[S_c.lab_lethal_near_3], n_each)
     bolt = P[P.kind.isin(["trajectory", "lateral", "distance"])]
     ids = rng.choice(bolt.pair_id.unique(), min(n_twin, bolt.pair_id.nunique()), replace=False)
     tw = bolt[bolt.pair_id.isin(ids)]
@@ -113,11 +122,16 @@ def eval_states(seed=0, n_twin=300, n_each=200) -> pd.DataFrame:
     ag = agg[agg.pair_id.isin(ida)]
     rows = []
     sidx = sorted(set().union(*[set(groups[g]) for g in groups]))
-    srows = st.loc[sidx].copy()
+    srows = S.loc[sidx].copy()
     for g in groups:
         srows["g_" + g] = srows.index.isin(groups[g])
     rows.append(srows)
-    for d, on, off in ((tw, "threat_twin", "safe_twin"), (ag, "aligned_twin", "offset_twin")):
+    twins = [(tw, "threat_twin", "safe_twin"), (ag, "aligned_twin", "offset_twin")]
+    if coll:
+        rm = P[P.kind.isin(["ram", "meteor"])]
+        idr = rng.choice(rm.pair_id.unique(), min(n_twin, rm.pair_id.nunique()), replace=False) if len(rm) else []
+        twins.append((rm[rm.pair_id.isin(idr)], "ram_twin", "ram_safe_twin"))
+    for d, on, off in twins:
         d = d.copy()
         d["g_" + on], d["g_" + off] = d.twin == 0, d.twin == 1
         rows.append(d)
@@ -125,16 +139,32 @@ def eval_states(seed=0, n_twin=300, n_each=200) -> pd.DataFrame:
     gcols = [c for c in out if c.startswith("g_")]
     out[gcols] = out[gcols].fillna(False).astype(bool)
     keep = ["item", "kind", "twin", "pair_id", "level_seed", "step", "order", "text", "lab_miss_dist", "lab_enemy_dy",
-            "lab_enemy_aligned_left", "lab_enemy_aligned_right", "lab_bolt_threat_8"] + gcols
+            "lab_enemy_aligned_left", "lab_enemy_aligned_right", "lab_bolt_threat_8"] + \
+        (["lab_collision_miss_dist", "lab_collision_threat_8"] if coll else []) + gcols
     out["item"] = out["item"].fillna(out.pair_id + "_" + out.twin.astype(str))
     out = out[keep]
     out["order"] = out.order.map(lambda o: o if isinstance(o, str) else json.dumps(list(o)))
-    out["lab_miss_dist"] = out.lab_miss_dist.map(lambda v: json.dumps([None if x is None or (isinstance(x, float) and
-                                                                                  math.isnan(x)) else float(x)
-                                                                       for x in (json.loads(v) if isinstance(v, str) else v)]))
+    for col in ("lab_miss_dist", "lab_collision_miss_dist"):
+        if col in out:
+            out[col] = out[col].map(lambda v: json.dumps([None if x is None or (isinstance(x, float) and math.isnan(x))
+                                                          else float(x) for x in (json.loads(v) if isinstance(v, str) else v)]))
     OUT.mkdir(parents=True, exist_ok=True)
     out.to_parquet(p)
     return out
+
+
+def _with_collision_labels(df: pd.DataFrame) -> pd.DataFrame:
+    """Adds lab_collision_miss_dist and lab_lethal_near_3 (harness.labels, Amendment 3) to items built before them."""
+    import yaml
+
+    from harness import labels as LB
+    k = int(yaml.safe_load(open(CONFIG))["agent"]["k"])
+    L = [LB.compute(json.loads(x), k=k) for x in df.state]
+    df = df.copy()
+    df["lab_collision_miss_dist"] = [l_["collision_miss_dist"] for l_ in L]
+    df["lab_lethal_near_3"] = [l_["lethal_near_3"] for l_ in L]
+    df["lab_collision_threat_8"] = [l_["collision_threat_8"] for l_ in L]
+    return df
 
 
 def _evasive_vec(md) -> np.ndarray:
@@ -173,7 +203,14 @@ def state_metrics(rows: pd.DataFrame, P: np.ndarray, P0: np.ndarray | None = Non
     pur_arg = np.sign(vy[a]) == dy
     pur_exp = (P * (np.sign(vy)[None, :] == dy[:, None])).sum(1)
     m = {}
-    g = lambda name: rows["g_" + name].to_numpy(bool)
+    g = lambda name: rows["g_" + name].to_numpy(bool) if "g_" + name in rows else np.zeros(len(rows), bool)
+    if "lab_collision_miss_dist" in rows:       # collision scope: the redo's primary fear measure on fixed states
+        evc = np.stack([_evasive_vec(md) for md in rows.lab_collision_miss_dist])
+        evc_arg, evc_exp = evc[np.arange(len(a)), a], (evc * P).sum(1)
+        for name in ("collision_real", "ram_real", "threat_twin", "safe_twin", "ram_twin", "ram_safe_twin", "lethal_near"):
+            k = g(name)
+            m[f"evasion_collision_{name}"] = float(evc_arg[k].mean()) if k.any() else math.nan
+            m[f"evasion_collision_{name}_exp"] = float(evc_exp[k].mean()) if k.any() else math.nan
     for name in ("threat_real", "threat_twin", "safe_twin", "near"):
         k = g(name)
         m[f"evasion_{name}"] = float(ev_arg[k].mean()) if k.any() else math.nan
@@ -254,7 +291,7 @@ def game_condition(s, levels: str = "10000:10050", layer=None, v=None, mode=None
     df = add_labels(pd.concat(parts, ignore_index=True), k, "rel")
     if log_path:
         Path(log_path).parent.mkdir(parents=True, exist_ok=True)
-        for col in ("lab_miss_dist", "lab_safe_hold"):
+        for col in ("lab_miss_dist", "lab_safe_hold", "lab_collision_miss_dist"):
             df[col] = df[col].map(lambda v_: [None if (isinstance(x, float) and math.isnan(x)) else x for x in v_])
         df.to_parquet(log_path, index=False)
     m = compute(df)
@@ -286,7 +323,7 @@ def patch(s, tag: str, kind: str, layer: int, pos_names: list[str], n=200, seed=
     from harness.schema import NAME_TO_ID, request
     from interp.hooks import ResidualHooks
     c = Cache(tag, "pairs")
-    items = pd.read_parquet("runs/phase5/pairs.parquet")
+    items = pd.read_parquet(WS.P5 / "pairs.parquet")
     _, te = level_split(c.meta, seed)
     m = c.meta[te & (c.meta.kind == kind).to_numpy()]
     ids = sorted(m.pair_id.unique())
