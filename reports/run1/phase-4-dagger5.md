@@ -108,3 +108,11 @@ Per the plan, round 5 becomes the core checkpoint for the Phase 5–8 redo: `che
 3. **Phase 5–8 redo** on the accepted checkpoint, after amending and committing `tests/causal_tests.yaml` (fear = collision course). I will bring a cost estimate against the remaining ≈ $24 before any pod is created.
 4. **Pod `os1vtslye4z1bd`:** delete it to stop its storage charge, or keep it for the Phase 5–8 redo.
 5. **Talk deck and demo:** slide 3's 0.8B bar can move from 11.4 to 17.3. Round 5 could join the demo line-up as "trained".
+
+## Decision (Brad, 2026-12-06)
+
+- **Round 5 accepted** as the core checkpoint: `checkpoints/dagger5/kev0.8b-starpilot-dagger5`.
+- **Jumpiness accepted** (evasion when merely near 0.56). Phase 6 measures fear with the collision-course scope.
+- **Pod `os1vtslye4z1bd` kept** (stopped) for the Phase 5–8 redo.
+- **Slide 3 updated:** Kev 0.8B 17.3 at the top. The headline and lesson three now say the script became the teacher, and the 0.8B matched it (deck version 7).
+- **Next:** cost estimate for the Phase 5–8 redo.
