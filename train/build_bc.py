@@ -38,7 +38,7 @@ def category(df: pd.DataFrame) -> pd.Series:
     return pd.Series(np.select([thr, near, bolt], ["threat", "near", "bolt"], "calm"), index=df.index)
 
 
-FIRE_RIGHT, STAY, TIE_TOL = 9, 4, 1e-6
+FIRE_RIGHT, FIRE_LEFT, STAY, TIE_TOL = 9, 10, 4, 1e-6
 
 
 def teacher_action(row, delta: float) -> int:
@@ -100,6 +100,8 @@ def main(argv=None):
     ap.add_argument("--regret_dup", default=None, help="R:N, N copies of non-critical DAgger states whose regret "
                     "(best oracle value - value of the model's action) is >= R")
     ap.add_argument("--threat_col", default="lab_bolt_threat_8", help="label column whose DAgger states get --threat_dup")
+    ap.add_argument("--aim_dup", type=int, default=1, help="copies of DAgger states where an enemy is lined up and the "
+                    "teacher fires toward it (needs lab_enemy_aligned_* from oracle/augment_teacher.py; round 5)")
     ap.add_argument("--coords", default="abs", choices=["abs", "rel"], help="serializer coordinates (harness/serialize.py)")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
@@ -156,10 +158,16 @@ def main(argv=None):
             regret = pd.Series(best - mine, index=dg.index)
             reg = keep[(regret.loc[keep.index] >= float(R)).values & ~critical[dg.index.get_indexer(keep.index)]]
             reg = pd.concat([reg] * (int(N) - 1)) if int(N) > 1 else reg.iloc[:0]
-        extra = pd.concat([keep] + [crit] * (a.critical_dup - 1) + [thr] * (a.threat_dup - 1) + [reg])
+        aim = keep.iloc[:0]
+        if a.aim_dup > 1:
+            ta = np.array([teacher_action(r, a.blend_delta) for r in keep.itertuples()])
+            aim = keep[((ta == FIRE_RIGHT) & keep.lab_enemy_aligned_right.astype(bool).values)
+                       | ((ta == FIRE_LEFT) & keep.lab_enemy_aligned_left.astype(bool).values)]
+        extra = pd.concat([keep] + [crit] * (a.critical_dup - 1) + [thr] * (a.threat_dup - 1) + [reg]
+                          + [aim] * (a.aim_dup - 1))
         dag_card = dict(sources=a.dagger, rows=int(len(dg)), hopeless_dropped=int(hopeless.sum()), calm_frac=a.calm_frac, bolt_frac=a.bolt_frac, calm_dropped=int((drop_calm & ~drop_bolt & ~hopeless).sum()), bolt_dropped=int((drop_bolt & ~hopeless).sum()),
                         critical=int(critical.sum()), critical_dup=a.critical_dup, threat_dup=a.threat_dup, threat_col=a.threat_col,
-                        threat_rows=int(len(thr)), regret_dup=a.regret_dup, regret_extra=int(len(reg)), added=int(len(extra)),
+                        threat_rows=int(len(thr)), aim_dup=a.aim_dup, aim_rows=int(len(aim)), regret_dup=a.regret_dup, regret_extra=int(len(reg)), added=int(len(extra)),
                         category={k: int(v) for k, v in keep.cat.value_counts().items()})
         train = pd.concat([train, extra])
         train = train.iloc[rng.permutation(len(train))]
