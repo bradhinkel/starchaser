@@ -18,7 +18,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-PROBES = [("bolt_threat_8", "focus"), ("bolt_threat_8", "decide"), ("enemy_aligned", "decide"), ("enemy_aligned", "opt9")]
+PROBES = [("bolt_threat_8", "focus"), ("bolt_threat_8", "decide"), ("enemy_aligned", "decide"), ("enemy_aligned", "opt9"),
+          ("collision_threat_8", "focus"), ("collision_threat_8", "decide")]   # the last two only when labelled (redo)
 
 
 def sweep_items(steps: str, pairs: str, n: int, out: str, seed: int = 0):
@@ -57,6 +58,8 @@ def main(argv=None):
     te = m.level_seed.isin(test_lv).to_numpy()
     res = {}
     for concept, pname in PROBES:
+        if "lab_" + concept not in m:
+            continue
         y = m["lab_" + concept].astype(bool).to_numpy()
         auc = []
         for j, L in enumerate(info["layers"]):

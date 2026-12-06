@@ -35,8 +35,17 @@ def focus_of_step(st: dict) -> tuple[int, str]:
     from harness import labels as LB
     from harness.serialize import visible_entities
     lab = LB.compute(st, k=2)
-    if lab["threat_bolt"] < 0:
-        return -1, "ship"
+    ram_or_meteor = lab["collision_threat_8"] and not lab["bolt_threat_8"]
+    if lab["threat_bolt"] < 0 or ram_or_meteor:
+        if lab["collision_threat_8"]:        # Phase 5 redo: no bolt threat, so focus on the earliest-colliding lethal object
+            lethal = [e for e in st["entities"] if not e["occluded"] and e["type"] in LB.BOLTS + LB.ENEMIES + (LB.METEOR,)]
+            fc = LB.first_hit(LB.gaps(LB.ship_traj(st["ship"], [], LB.H_TTC), LB._bolt_arrays(lethal), st["ship"]))
+            tgt = lethal[int(np.argmin(fc))]
+            for i, e in enumerate(visible_entities(st)):
+                if e is tgt:
+                    return i, "lethal"
+        if lab["threat_bolt"] < 0:
+            return -1, "ship"
     vb = [e for e in st["entities"] if not e["occluded"] and e["type"] in LB.BOLTS]
     tgt = vb[lab["threat_bolt"]]
     for i, e in enumerate(visible_entities(st)):
@@ -53,7 +62,10 @@ def select(a):
         frames.append(d)
     d = pd.concat(frames, ignore_index=True)
     rng = np.random.default_rng(a.seed)
-    must = d.index[d.lab_bolt_threat_8 | d.lab_enemy_aligned].to_numpy()       # keep every concept-on state
+    on = d.lab_bolt_threat_8 | d.lab_enemy_aligned
+    if "lab_collision_threat_8" in d:                                          # Phase 5 redo: collision-course fear scope
+        on |= d.lab_collision_threat_8.astype(bool)
+    must = d.index[on].to_numpy()                                              # keep every concept-on state
     rest = np.setdiff1d(d.index.to_numpy(), must)
     take = np.concatenate([must, rng.choice(rest, size=max(0, a.n - len(must)), replace=False)])
     d = d.loc[np.sort(take)].reset_index(drop=True)
@@ -68,7 +80,8 @@ def select(a):
     d[keep].to_parquet(f"{a.out}/steps.parquet")
     card = dict(src=a.src, seed=a.seed, n=len(d), heldout=int((d.level_seed >= 10000).sum()),
                 bolt_threat_8=float(d.lab_bolt_threat_8.mean()), enemy_aligned=float(d.lab_enemy_aligned.mean()),
-                bolt_near_3=float(d.lab_bolt_near_3.mean()), focus_kind=d.focus_kind.value_counts().to_dict())
+                bolt_near_3=float(d.lab_bolt_near_3.mean()),
+                collision_threat_8=float(d.lab_collision_threat_8.mean()) if "lab_collision_threat_8" in d else None, focus_kind=d.focus_kind.value_counts().to_dict())
     Path(f"{a.out}/steps.json").write_text(json.dumps(card, indent=1))
     print(card)
 

@@ -12,9 +12,17 @@ entity, and in that entity only the fields of the pair's kind change:
                bolt's path by the smallest offset that makes it miss. Velocity text identical; x, y, dx, dy change.
   distance   : one visible bolt keeping its REAL velocity, placed on its collision line nearer (hits at step <= 7) or
                farther (first hit at step >= 11). Both are on course; only the time to impact differs.
+  ram        : (--scope collision) one visible enemy ship (flyer / fast flyer), its velocity only, as trajectory:
+               on a collision course with the drifting ship within 8 steps vs passing by for 40 steps.
+  meteor     : (--scope collision) one visible meteor, its y only (meteors fly straight left at a fixed speed): on a
+               collision course within 8 steps vs passing by for 40 steps.
   aggression : one visible enemy ship (flyer / fast flyer, 2-8 units ahead or behind, lane clear), its y only: in the
                firing line (|dy| <= 0.3) vs out of it (|dy| in [1.4, 2.0]). No bolt threat in the source; the enemy
                cannot reach the ship within 8 steps in either twin.
+
+Scope (--scope): "bolt" is the first run's fear concept (bolt_threat_8). "collision" (Phase 5-8 redo, causal_tests.yaml
+Amendment 3) labels every fear pair with collision_threat_8 (any visible lethal object on course within 8 steps), adds
+the ram and meteor kinds, and requires every OTHER visible lethal object, not just other bolts, to stay clear.
 
 Twin 0 is always the "concept on" twin (threat / aligned), twin 1 the "off" twin. Margins (0.3 units of box clearance)
 keep every label robust to the text's rounding. Twin velocities must lie inside the range seen in real play: speed
@@ -43,10 +51,18 @@ H8, H40 = 8, LB.H_TTC
 BIN_DEG = 5
 MIN_BIN = 10
 FLYERS = (4, 8)
-KINDS = ("trajectory", "lateral", "distance", "aggression")
-CHANGES = {"trajectory": {"vx", "vy"}, "lateral": {"x", "y"}, "distance": {"x", "y"}, "aggression": {"y"}}
-CONCEPT = {"trajectory": "bolt_threat_8", "lateral": "bolt_threat_8", "distance": "bolt_threat_8",
-           "aggression": "enemy_aligned"}
+KINDS = ("trajectory", "lateral", "distance", "aggression", "ram", "meteor")
+FEAR_KINDS = ("trajectory", "lateral", "distance", "ram", "meteor")
+CHANGES = {"trajectory": {"vx", "vy"}, "lateral": {"x", "y"}, "distance": {"x", "y"}, "aggression": {"y"},
+           "ram": {"vx", "vy"}, "meteor": {"y"}}
+LETHAL = {"bolt": LB.BOLTS, "collision": LB.BOLTS + LB.ENEMIES + (LB.METEOR,)}
+SCOPE = {"name": "bolt"}                       # set by main(); "collision" for the redo
+
+
+def concept(kind):
+    if kind == "aggression":
+        return "enemy_aligned"
+    return "collision_threat_8" if SCOPE["name"] == "collision" else "bolt_threat_8"
 
 
 # ---------------------------------------------------------------------------------------------- geometry helpers
@@ -78,13 +94,13 @@ def heading(vx, vy):
 
 
 class InPlay:
-    """The range of bolt velocities seen in real play, per bolt type."""
+    """The range of bolt (and enemy flyer) velocities seen in real play, per type."""
 
     def __init__(self, states):
         sp, hd = {}, {}
         for st in states:
             for e in st["entities"]:
-                if e["type"] in LB.BOLTS and not e["occluded"]:
+                if e["type"] in LB.BOLTS + FLYERS and not e["occluded"]:
                     sp.setdefault(e["type"], []).append(math.hypot(e["vx"], e["vy"]))
                     hd.setdefault(e["type"], []).append(heading(e["vx"], e["vy"]))
         self.speed = {t: (float(min(v)), float(max(v)), len(v)) for t, v in sp.items()}
@@ -111,9 +127,10 @@ def with_entity(st, idx, **fields):
 
 
 def other_bolts_quiet(st, idx, traj):
-    """Every other visible bolt keeps >= MARGIN clearance over the first 8 steps (so the label is this bolt's alone)."""
+    """Every other visible lethal object of the scope (bolts; or bolts, enemy ships and meteors) keeps >= MARGIN clearance
+    over the first 8 steps (so the label is this object's alone)."""
     for j, e in enumerate(st["entities"]):
-        if j != idx and e["type"] in LB.BOLTS and not e["occluded"]:
+        if j != idx and e["type"] in LETHAL[SCOPE["name"]] and not e["occluded"]:
             if bolt_gaps(traj, e, st["ship"])[:H8].min() < MARGIN:
                 return False
     return True
@@ -189,6 +206,25 @@ def make_distance(st, idx, inplay, traj, rng):
                                 far_dist=math.hypot(out[1]["entities"][idx]["x"] - st["ship"]["x"], out[1]["entities"][idx]["y"] - st["ship"]["y"]))
 
 
+def make_meteor(st, idx, traj):
+    """Meteor y only: the smallest shift that puts it on course within 8 steps, and the smallest that clears it for 40."""
+    m = st["entities"][idx]
+    on = off = None
+    for d in np.arange(0.0, 4.0, 0.05):
+        for sg in (1, -1):
+            c = dict(m, y=m["y"] + sg * d)
+            if not placeable(c, st):
+                continue
+            g = bolt_gaps(traj, c, st["ship"])
+            if on is None and hits(g):
+                on = c
+            if off is None and passes(g):
+                off = c
+        if on is not None and off is not None:
+            return with_entity(st, idx, y=on["y"]), with_entity(st, idx, y=off["y"]), dict(shift=float(abs(on["y"] - off["y"])))
+    return None
+
+
 def enemy_clear(st, e, traj):
     """The enemy (straight-line) keeps >= MARGIN box clearance from the drifting ship over 8 steps."""
     return LB.gaps(traj[:H8], LB._bolt_arrays([e]), st["ship"])[0].min() >= MARGIN
@@ -250,7 +286,7 @@ def check_pair(src, tw, idx, kind, coords):
         rest_t = sorted(l for i, l in enumerate(lt) if i != li)
         if rest_s != rest_t:
             bad.append("non-target lines differ")
-        if kind == "trajectory" and [l for i, l in enumerate(ls) if i != li] != [l for i, l in enumerate(lt) if i != li]:
+        if kind in ("trajectory", "ram") and [l for i, l in enumerate(ls) if i != li] != [l for i, l in enumerate(lt) if i != li]:
             bad.append("trajectory twin reordered lines")
     return bad
 
@@ -273,25 +309,33 @@ def build(states, rows, coords, targets, seed):
             d = math.hypot(e["x"] - sh["x"], e["y"] - sh["y"])
             if e["type"] in LB.BOLTS and d <= 6.5 and other_bolts_quiet(st, j, traj):
                 cands += [(k, j) for k in ("trajectory", "lateral", "distance")]
-            if e["type"] in FLYERS and 2.0 <= abs(e["x"] - sh["x"]) <= 8.0 and not row["lab_bolt_threat_8"]:
+            quiet = not row["lab_bolt_threat_8"] and not (SCOPE["name"] == "collision" and row["lab_collision_threat_8"])
+            if e["type"] in FLYERS and 2.0 <= abs(e["x"] - sh["x"]) <= 8.0 and quiet:
                 cands.append(("aggression", j))
+            if SCOPE["name"] == "collision" and d <= 6.5 and other_bolts_quiet(st, j, traj):
+                if e["type"] in FLYERS:
+                    cands.append(("ram", j))
+                elif e["type"] == LB.METEOR and abs(e["x"] - sh["x"]) <= 5.0:
+                    cands.append(("meteor", j))
         rng.shuffle(cands)
         used = set()
         for kind, j in cands:                     # at most one pair per kind per source state
             if kind in used or made[kind] >= targets[kind]:
                 continue
-            if kind == "trajectory":
+            if kind in ("trajectory", "ram"):
                 r = make_trajectory(st, j, inplay, traj)
             elif kind == "lateral":
                 r = make_lateral(st, j, inplay, traj)
             elif kind == "distance":
                 r = make_distance(st, j, inplay, traj, rng)
+            elif kind == "meteor":
+                r = make_meteor(st, j, traj)
             else:
                 r = make_aggression(st, j, traj, rng)
             if r is None:
                 continue
             used.add(kind)
-            pid = f"{kind[:3]}{made[kind]:05d}"
+            pid = f"{kind[:3]}{made[kind]:05d}" if kind != "meteor" else f"met{made[kind]:05d}"
             made[kind] += 1
             for tw_i, tw in enumerate(r[:2]):
                 lab = LB.compute(tw, k=2)
@@ -313,11 +357,11 @@ def check(df, states_by_key, inplay, coords):
         tw = json.loads(r.state)
         if check_pair(src, tw, r.target, r.kind, coords):
             diff_fail.append(r.pair_id)
-        lab = bool(getattr(r, "lab_" + CONCEPT[r.kind]))
+        lab = bool(getattr(r, "lab_" + concept(r.kind)))
         if lab != (r.twin == 0):
             label_fail.append(r.pair_id)
         e = tw["entities"][r.target]
-        if e["type"] in LB.BOLTS and not inplay.ok(e["type"], e["vx"], e["vy"]):
+        if e["type"] in LB.BOLTS + FLYERS and r.kind != "aggression" and not inplay.ok(e["type"], e["vx"], e["vy"]):
             range_fail.append(r.pair_id)
         if r.text != serialize(tw, coords=coords):
             diff_fail.append(r.pair_id)
@@ -342,8 +386,13 @@ def main(argv=None):
     ap.add_argument("--lateral", type=int, default=1500)
     ap.add_argument("--distance", type=int, default=1500)
     ap.add_argument("--aggression", type=int, default=2000)
+    ap.add_argument("--ram", type=int, default=0)
+    ap.add_argument("--meteor", type=int, default=0)
+    ap.add_argument("--scope", choices=("bolt", "collision"), default="bolt")
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args(argv)
+    SCOPE["name"] = a.scope
+    assert a.scope == "collision" or a.ram == a.meteor == 0, "ram/meteor pairs need --scope collision"
     frames = []
     for s in a.src:
         d = pd.read_parquet(s)
@@ -361,10 +410,10 @@ def main(argv=None):
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(a.out + ".parquet")
     info = {k: json.loads(v) for k, v in zip(df.pair_id, df["info"])}
-    card = dict(src=a.src, coords=a.coords, seed=a.seed, margin=MARGIN, targets=targets, made=made,
+    card = dict(src=a.src, coords=a.coords, scope=a.scope, seed=a.seed, margin=MARGIN, targets=targets, made=made,
                 source_states=len(states), in_play=inplay.card(), checks={k: v for k, v in chk.items() if not k.endswith("fail")},
                 failures={k: v[:20] for k, v in chk.items() if k.endswith("fail")},
-                twins=len(df), balance={c: float(df["lab_" + c].mean()) for c in ("bolt_threat_8", "enemy_aligned")},
+                twins=len(df), balance={c: float(df["lab_" + c].mean()) for c in ("bolt_threat_8", "collision_threat_8", "enemy_aligned")},
                 by_kind={k: dict(pairs=int(g.pair_id.nunique()),
                                  levels_heldout=int((g.level_seed >= 10000).sum() // 2),
                                  info_mean={f: float(np.mean([info[p][f] for p in g.pair_id.unique()]))
