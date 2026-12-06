@@ -95,3 +95,10 @@ Date: 2026-12-06. The model is `checkpoints/dagger5/kev0.8b-starpilot-dagger5` (
   - the overlap between all the directions;
   - a later staged dial search for "longest play" and "highest score" presets.
 - Before Phase 6: the Phase 6 analysis tools hard-code `runs/phase5/`, so they need a cache-path option.
+
+## Decision (Brad, 2026-12-06)
+
+- **Gate 5 accepted.** Phase 6 runs on the round 5 cache, with Fable as analyst (brief: `reports/run1/redo/phase-6-brief.md`).
+- **Phase 6 additions approved** (reported, not gating): an aim direction; a death diagnostic on round 5's 40 lost games; a safe-move direction if the diagnostic points to bad escapes; the overlap and cross-steering matrices; and a dose-response for every frozen direction.
+- **Preset search approved for after Gate 7:** a staged search over the steering dials for the longest-surviving and highest-scoring settings. Its selection rule is pre-registered in Amendment 4 before any search game, and final presets are confirmed on fresh held-out levels 10300–10499.
+- Before the brief, the collision-scope metrics were implemented (`evasion_collision` 0.833 and `evasion_collision_near` 0.552 for round 5 on held-out levels; the bolt-only numbers reproduce Gate 4 exactly), and the Phase 6 tools now take the run from `SC_CONFIG` / `SC_P5` / `SC_P6` (commit `c9134ad`).
