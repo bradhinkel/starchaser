@@ -72,3 +72,25 @@ The rules below were fixed and committed **before** any teacher test, play, trai
 | Teacher test, play, labelling, augmentation, evaluation | laptop, $0 |
 | Training: about 160k records × 0.136 s per record ≈ 6 h, plus about 30 min of setup | ≈ $4 |
 | **Projected project total** | about $102 (billing read) + $4 ≈ $106 of the $130 ceiling, leaving about $24 for the Phase 5–8 redo |
+
+## Result: teacher selection (2026-12-06, training levels 0–99, run after this plan was committed)
+
+| Teacher | Mean score | SE | Finished | Kills per 100 steps | Fire rate | Fires when lined up | Evasion when threatened |
+|---|---|---|---|---|---|---|---|
+| Plain oracle | 16.87 | 0.38 | 99% | 1.38 | 0.56 | 0.33 | 0.91 |
+| Blend D = 0.5 (round 4) | 19.35 | 0.43 | 99% | 1.88 | 0.31 | 0.39 | 0.90 |
+| Blend D = 5 | 20.31 | 0.48 | 99% | 2.00 | 0.14 | 0.59 | 0.91 |
+| Blend D = 10 | 20.61 | 0.47 | 99% | 1.99 | 0.12 | 0.61 | 0.78 |
+| **Blend D = 20** | **20.87** | 0.48 | 99% | 2.01 | 0.12 | 0.62 | 0.78 |
+
+Every blend death is a single meteor death.
+
+**Applying the pre-registered rule:**
+- All four margins finish 99%, so all are eligible.
+- D = 20 has the highest mean, so **the round 5 teacher is the blend at D = 20.**
+- The ranking is monotone in D, but D = 5 to D = 20 differ by only 0.56, about one standard error.
+
+**Notes, not part of the rule:**
+- The larger margins nearly double the aim of the round 4 teacher: it fires at a lined-up enemy 62% of the time against 39%, and fires far less overall (0.12).
+- Kills per 100 steps rise only from 1.88 to 2.0. That is still short of the code player's 2.53, which takes risks the oracle vetoes.
+- Evasion when threatened drops to 0.78 at D ≥ 10: the code player dodges less and the oracle allows it when it judges the bolt survivable. The model's soft labels are still the oracle's values, and the evasion criterion (≥ 0.6) is unchanged.
