@@ -98,3 +98,10 @@ Playing style:
    - **Recommendation:** keep the 0.8B as the main model, and use Nimble in the talk as "same data, better base" next to Kev 9B.
 3. **Talk deck:** slide 3's Nimble bar is filled in with 9.8.
 4. **Nimble checkpoint:** the final adapter (166 MB) and the training log are now on the laptop in `runs/run3/bc-nimble9b/`. The merged model can be rebuilt from the adapter. The 36 GB merged copy lives only on this pod's volume and goes when the pod is deleted after round 4.
+
+## Decision (Brad, 2026-12-05)
+
+- **Gate 4 accepted** for Nimble 9B.
+- **No Nimble DAgger round for now.** Kev 0.8B stays the core model: it plays about as well as the 9B models and is far cheaper to keep training.
+- Wait for the 0.8B DAgger round 4 result before considering any 9B spend.
+- Costed option, if a 9B is wanted later: one Nimble round on the full round 4 data plus Nimble's own states, about $25–35. Three rounds at about $55–65 were judged poor value, because Nimble's first pass already used the 0.8B's DAgger data.
