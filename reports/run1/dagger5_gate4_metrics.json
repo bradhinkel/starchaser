@@ -1,0 +1,58 @@
+{
+ "heldout": {
+  "episodes": 100,
+  "decisions": 23877,
+  "mean_score": 17.32,
+  "se_score": 0.8079003838983061,
+  "mean_steps": 477.17,
+  "finish_rate": 0.79,
+  "n_threat": 996,
+  "n_near": 1119,
+  "evasion_threatened": 0.9076305220883534,
+  "evasion_near": 0.5576407506702413,
+  "accepted_ttc": 7.531339031339031,
+  "bolt_deaths_per_1k": 0.335310266781231,
+  "pursuit_rate": 0.3004865176878041,
+  "fire_when_aligned": 0.640119760479042,
+  "engagement_range": 5.993649275267704,
+  "kills_per_100": 1.9741391956744976,
+  "time_in_line": 0.13988356996272563,
+  "fire_rate": 0.12200025128785023,
+  "stay_rate": 0.14704527369435022
+ },
+ "trainlv": {
+  "episodes": 100,
+  "decisions": 24391,
+  "mean_score": 17.03,
+  "se_score": 0.7682401507946127,
+  "mean_steps": 487.51,
+  "finish_rate": 0.81,
+  "n_threat": 1019,
+  "n_near": 1098,
+  "evasion_threatened": 0.8989205103042198,
+  "evasion_near": 0.5346083788706739,
+  "accepted_ttc": 7.630863358259687,
+  "bolt_deaths_per_1k": 0.26666119669340116,
+  "pursuit_rate": 0.30046832634951937,
+  "fire_when_aligned": 0.6122986822840409,
+  "engagement_range": 6.230141591241362,
+  "kills_per_100": 1.8317572972862095,
+  "time_in_line": 0.14001065966955023,
+  "fire_rate": 0.11434545529088598,
+  "stay_rate": 0.16071501783444714
+ },
+ "paired_vs_round4": {
+  "mean": 4.13,
+  "se": 0.9870530570206129,
+  "better": 73,
+  "tie": 3,
+  "worse": 24
+ },
+ "paired_vs_code2": {
+  "mean": 0.15,
+  "se": 0.955724380200218,
+  "better": 36,
+  "tie": 13,
+  "worse": 51
+ }
+}
