@@ -1,0 +1,18 @@
+{
+ "src": [
+  "runs/dagger5/bc_heldout.parquet",
+  "runs/dagger5/bc_trainlv.parquet"
+ ],
+ "seed": 0,
+ "n": 20000,
+ "heldout": 9904,
+ "bolt_threat_8": 0.10075,
+ "enemy_aligned": 0.33775,
+ "bolt_near_3": 0.0689,
+ "collision_threat_8": 0.11945,
+ "focus_kind": {
+  "ship": 10653,
+  "bolt": 8973,
+  "lethal": 374
+ }
+}
