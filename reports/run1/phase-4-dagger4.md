@@ -116,3 +116,7 @@ Death shares are over 41 deaths (round 3) and 25 deaths (round 4). Each 4% is on
 5. **Another round?** Round 4 added 1.8 points.
    - A round 5 (the round 4 model plays, the oracle relabels, train again) would cost another ≈ $4.
    - The remaining gap to the code player (17.17) is mostly survival: 25 deaths against the oracle's 2.
+
+## Decision (Brad, 2026-12-06)
+
+- **Round 4 accepted** as the core checkpoint: `checkpoints/dagger4/kev0.8b-starpilot-dagger4`.
