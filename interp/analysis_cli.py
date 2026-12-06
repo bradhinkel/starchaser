@@ -172,7 +172,7 @@ def cmd_top_states(a):
     c = PB.Cache(a.tag, a.items)
     proj = c.x(L, P) @ v
     src = {"steps": [WS.P5 / "steps.parquet"], "pairs": [WS.P5 / "pairs.parquet"],
-           "pool": [WS.P5 / "steps.parquet", WS.P5 / "pairs.parquet"]}[a.items]
+           "pool": [WS.P5 / "steps.parquet", WS.P5 / "pairs.parquet"], "deaths": [WS.P5 / "deaths.parquet"]}[a.items]
     items = pd.concat([pd.read_parquet(s, columns=["text", "state"]) for s in src], ignore_index=True)
     order = np.argsort(proj)
     labs = [k for k in ("bolt_threat_8", "collision_threat_8", "bolt_near_3", "enemy_aligned", "enemy_engageable_8")
@@ -310,7 +310,7 @@ def main(argv=None):
     LAYER_OPT = (["--layer"], dict(type=int, default=None))
     POS = (["--pos"], dict(required=True))
     POS_OPT = (["--pos"], dict(default=None))
-    ITEMS = (["--items"], dict(default="pool", choices=["steps", "pairs", "pool"]))
+    ITEMS = (["--items"], dict(default="pool", choices=["steps", "pairs", "pool", "deaths"]))
     KIND = (["--kind"], dict(default=None))
     SUB = (["--subset"], dict(default=None))
     C = (["--C"], dict(type=float, default=0.05))
@@ -329,7 +329,7 @@ def main(argv=None):
         (["--split"], dict(default="test", choices=["test", "train", "all"])))
     add("axis-cosine", cmd_axis_cosine, POS, (["--method"], dict(default="diff-means", choices=["diff-means", "probe"])))
     add("cosine", cmd_cosine, DIR, (["--to-dir"], dict(default=None)))
-    add("top-states", cmd_top_states, DIR, LAYER_OPT, POS_OPT, (["--items"], dict(default="steps", choices=["steps", "pairs", "pool"])),
+    add("top-states", cmd_top_states, DIR, LAYER_OPT, POS_OPT, (["--items"], dict(default="steps", choices=["steps", "pairs", "pool", "deaths"])),
         (["--k"], dict(type=int, default=10)))
     add("states", cmd_states)
     add("ablate", cmd_ablate, DIR, LAYER_OPT, *ON)
