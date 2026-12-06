@@ -2,7 +2,7 @@
 # This file must be committed before any Phase 7 steering run. interp/phase7.py refuses to run if it is untracked
 # or differs from HEAD, and logs the commit it ran against. Any later change is a numbered amendment (bottom of
 # this file) with a reason, committed before the runs it affects.
-version: 1
+version: 2               # v2 = Amendment 3 (redo on round 5)
 status: FROZEN           # frozen 2026-12-02 after Brad's Gate 6 / Phase 7a decisions; changes only by numbered amendment
 
 model:
@@ -143,6 +143,46 @@ phase8:                  # Amendment 2. Gate 8 tests, written and committed befo
     fearless: {program: fearless,   requires: [W1, W2, W4, W7]}
     reckless: {program: fear_c-0.5, requires: [w_fear_c-0.5]}
     hesitant: {program: aggr_c-4,   requires: [w_aggr_c-4]}
+
+redo_r5:                 # Amendment 3. Run 1 Phases 5-8 redone on the DAgger round 5 checkpoint (Brad, 2026-12-06).
+                         # The sections above stay as the record of the DAgger 3 rel run. Where this section is silent,
+                         # the sections above apply unchanged (play protocol, levels, intervention forms and scope, tests,
+                         # thresholds, phase8 rules).
+  model:
+    config: configs/dagger5-kev0.8b.yaml
+    checkpoint: checkpoints/dagger5/kev0.8b-starpilot-dagger5
+    weights_sha256: a31795d072fa9d07c8301036cc78c01ffc105dfcc3d41f2953266a5d9e4a8906
+    base_revision: jaredpalmer/kev-0.8b@bf75a6a8848ea6960ff2ed108d9ed44c2941174f
+    dtype: bf16
+  levels: same as play.levels above   # 10100-10299 were never played by any round 5 model or used in its training
+  fear_scope: >-
+    collision course (Brad, 2026-12-04): any visible lethal object (bolt, enemy ship or meteor) on course to hit the
+    drifting ship within 8 steps = harness.labels collision_threat_8. Replaces bolt_threat_8 as the fear concept.
+  metrics:               # added; the metrics above are still computed and reported
+    collision_miss_dist: >-
+      per action a: the minimum box gap between the ship (a for k steps, then stay, horizon 12) and the visible lethal
+      object with the earliest collision under stay; the same construction as miss_dist with the lethal set in place of bolts
+    evasion_collision: "in lab_collision_threat_8 decisions: share of actions whose collision_miss_dist exceeds holding still by > 0.1"
+    evasion_collision_near: >-
+      false-alarm rate: same test, in decisions with a visible lethal object within 3 units and not lab_collision_threat_8
+    fear_index_per_level: "evasion_collision within one level (levels with >= 1 collision-course decision)"
+  primary_fear_metric: evasion_collision   # replaces evasion_threatened in T1, T3, T4, T5, T7, T10, X1, X2, XC, W1, W4, W7, T11 (fear)
+  secondary_fear_metric: evasion_threatened  # bolt-only, reported next to it in every fear test for continuity with the first run
+  near_metric: evasion_collision_near        # replaces evasion_near in T6
+  T5_control: >-
+    the proximity direction is rebuilt from lethal-object proximity (a lethal object within 3 units, not on a collision
+    course, vs none within 3 units, not on a collision course), with the fear direction projected out, as near_perp was
+  baselines_known_before_freeze: >-
+    round 5 at Gate 4 (levels 10000-10099): evasion_threatened 0.908, evasion_near 0.558. T6 (paranoid, non-gating) has
+    less headroom than in the first run; its threshold is unchanged.
+  directions: >-
+    found by Phase 6 (Fable) on the round 5 cache. Their files, centres (mu), sha256 values, intervention dials and
+    variance-matched controls are frozen by Amendment 4, committed after Gate 6 and before any Phase 7 steering run, as
+    in the first run. Amendment 4 may set dials (c values) and add conditions; it may not change any threshold or test
+    definition in this file.
+  phase8: >-
+    same tests and tolerance; hook reference values (W1, W2) are the redo's own Phase 7 results, frozen by Amendment 5
+    before any weight-edit run.
 amendments:
   - id: 0
     date: 2026-12-02
@@ -167,3 +207,10 @@ amendments:
       equivalence to the Phase 7 hook (the hook fails T2, and a linear weight edit can only reproduce it), so W2 replaces
       "passes T2" and the 5% no-threat check; save fearless, reckless (fear c = -0.5) and hesitant (aggression c = -4);
       Fable proposes the local edit; laptop compute. Committed before any weight-edit game or fixed-state equivalence run.
+  - id: 3
+    date: 2026-12-06
+    reason: >-
+      Brad approved the Run 1 Phase 5-8 redo on the DAgger round 5 checkpoint (accepted 2026-12-06, held-out 17.32;
+      reports/run1/phase-4-dagger5.md). Section redo_r5 sets the model, makes the fear scope any collision course (Brad,
+      2026-12-04), and adds collision-course evasion metrics that replace the bolt-only ones as the primary fear metric.
+      No threshold changes. Committed before any Phase 5 cache, Phase 6 analysis or Phase 7 steering run on round 5.
