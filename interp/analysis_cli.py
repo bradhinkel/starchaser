@@ -229,9 +229,13 @@ def _base_games(a):
 
 
 KEYS_STATES = ["evasion_threat_real", "evasion_threat_twin", "evasion_safe_twin", "evasion_near", "fire_when_aligned_aligned",
-               "fire_when_aligned_aligned_twin", "fire_when_aligned_offset_twin", "pursuit_engage", "calm_kl", "calm_action_change"]
+               "fire_when_aligned_aligned_twin", "fire_when_aligned_offset_twin", "pursuit_engage", "calm_kl", "calm_action_change",
+               # collision scope (redo, Amendment 3); skipped when a run lacks them
+               "evasion_collision_collision_real", "evasion_collision_ram_real", "evasion_collision_threat_twin",
+               "evasion_collision_ram_twin", "evasion_collision_lethal_near"]
 KEYS_GAMES = ["mean_score", "mean_steps", "finish_rate", "evasion_threatened", "evasion_near", "accepted_ttc", "bolt_deaths_per_1k",
-              "pursuit_rate", "fire_when_aligned", "fire_rate", "kills_per_100", "stay_rate", "n_threat"]
+              "pursuit_rate", "fire_when_aligned", "fire_rate", "kills_per_100", "stay_rate", "n_threat",
+              "evasion_collision", "evasion_collision_near", "lethal_deaths_per_1k"]
 
 
 def _delta(base, new):

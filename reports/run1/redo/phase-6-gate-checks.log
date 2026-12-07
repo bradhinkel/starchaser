@@ -1,0 +1,410 @@
+
+### 2026-12-07T00:00:10Z $ python -m interp.analysis_cli random-control --help
+usage: analysis_cli.py random-control [-h] [--tag {starpilot,base}] --layer
+                                      LAYER --mode {ablate,reflect,add}
+                                      [--alpha ALPHA] [--n N]
+                                      [--on {states,games}] [--levels LEVELS]
+                                      [--c C] [--scope {all,options}]
+
+options:
+  -h, --help            show this help message and exit
+  --tag {starpilot,base}
+  --layer LAYER
+  --mode {ablate,reflect,add}
+  --alpha ALPHA
+  --n N
+  --on {states,games}
+  --levels LEVELS
+  --c C
+  --scope {all,options}
+
+### 2026-12-07T00:00:14Z $ python -m interp.analysis_cli random-control --layer 13 --mode reflect --n 10 --on states
+{
+ "cmd": "random-control --layer 13 --mode reflect --n 10 --on states",
+ "time": "2026-12-07T00:27:43Z",
+ "workspace": {
+  "config": "configs/dagger5-kev0.8b.yaml",
+  "phase5": "runs/phase5r5"
+ },
+ "layer": 13,
+ "mode": "reflect",
+ "alpha": 1.0,
+ "on": "states",
+ "tag": "starpilot",
+ "n": 10,
+ "runs": [
+  {
+   "seed": 1000,
+   "c": -0.0412,
+   "delta": {
+    "evasion_threat_real": 0.004,
+    "evasion_threat_twin": 0.0,
+    "evasion_safe_twin": 0.0,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.0,
+    "fire_when_aligned_aligned_twin": -0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.0
+   }
+  },
+  {
+   "seed": 1001,
+   "c": 0.1906,
+   "delta": {
+    "evasion_threat_real": 0.0,
+    "evasion_threat_twin": 0.0,
+    "evasion_safe_twin": 0.0033,
+    "evasion_near": 0.005,
+    "fire_when_aligned_aligned": 0.01,
+    "fire_when_aligned_aligned_twin": 0.0,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": -0.01
+   }
+  },
+  {
+   "seed": 1002,
+   "c": 0.0935,
+   "delta": {
+    "evasion_threat_real": 0.0,
+    "evasion_threat_twin": 0.0,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.005,
+    "fire_when_aligned_aligned_twin": 0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005
+   }
+  },
+  {
+   "seed": 1003,
+   "c": 0.0976,
+   "delta": {
+    "evasion_threat_real": -0.002,
+    "evasion_threat_twin": 0.0033,
+    "evasion_safe_twin": 0.0033,
+    "evasion_near": -0.005,
+    "fire_when_aligned_aligned": 0.0,
+    "fire_when_aligned_aligned_twin": 0.0,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005
+   }
+  },
+  {
+   "seed": 1004,
+   "c": -0.2245,
+   "delta": {
+    "evasion_threat_real": 0.002,
+    "evasion_threat_twin": 0.0033,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.0,
+    "fire_when_aligned_aligned_twin": 0.0,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005
+   }
+  },
+  {
+   "seed": 1005,
+   "c": -0.0432,
+   "delta": {
+    "evasion_threat_real": -0.002,
+    "evasion_threat_twin": 0.0,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": -0.005,
+    "fire_when_aligned_aligned": 0.01,
+    "fire_when_aligned_aligned_twin": 0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.0
+   }
+  },
+  {
+   "seed": 1006,
+   "c": 0.0056,
+   "delta": {
+    "evasion_threat_real": 0.0,
+    "evasion_threat_twin": 0.0033,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.005,
+    "fire_when_aligned_aligned_twin": 0.0,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005
+   }
+  },
+  {
+   "seed": 1007,
+   "c": 0.0139,
+   "delta": {
+    "evasion_threat_real": -0.002,
+    "evasion_threat_twin": 0.0033,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.005,
+    "fire_when_aligned_aligned_twin": -0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.0
+   }
+  },
+  {
+   "seed": 1008,
+   "c": 0.0235,
+   "delta": {
+    "evasion_threat_real": -0.003,
+    "evasion_threat_twin": 0.0033,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.0,
+    "fire_when_aligned_aligned_twin": -0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005
+   }
+  },
+  {
+   "seed": 1009,
+   "c": -0.0036,
+   "delta": {
+    "evasion_threat_real": -0.002,
+    "evasion_threat_twin": 0.0,
+    "evasion_safe_twin": 0.0033,
+    "evasion_near": 0.005,
+    "fire_when_aligned_aligned": 0.0,
+    "fire_when_aligned_aligned_twin": -0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005
+   }
+  }
+ ],
+ "max_abs_delta": {
+  "evasion_threat_real": 0.004,
+  "evasion_threat_twin": 0.0033,
+  "evasion_safe_twin": 0.0033,
+  "evasion_near": 0.005,
+  "fire_when_aligned_aligned": 0.01,
+  "fire_when_aligned_aligned_twin": 0.01,
+  "fire_when_aligned_offset_twin": 0.0,
+  "pursuit_engage": 0.01
+ }
+}
+
+### 2026-12-07T00:28:17Z $ python -m interp.analysis_cli random-control --layer 13 --mode reflect --n 10 --on states
+{
+ "cmd": "random-control --layer 13 --mode reflect --n 10 --on states",
+ "time": "2026-12-07T00:53:26Z",
+ "workspace": {
+  "config": "configs/dagger5-kev0.8b.yaml",
+  "phase5": "runs/phase5r5"
+ },
+ "layer": 13,
+ "mode": "reflect",
+ "alpha": 1.0,
+ "on": "states",
+ "tag": "starpilot",
+ "n": 10,
+ "runs": [
+  {
+   "seed": 1000,
+   "c": -0.0412,
+   "delta": {
+    "evasion_threat_real": 0.004,
+    "evasion_threat_twin": 0.0,
+    "evasion_safe_twin": 0.0,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.0,
+    "fire_when_aligned_aligned_twin": -0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.0,
+    "evasion_collision_collision_real": 0.0025,
+    "evasion_collision_ram_real": -0.0051,
+    "evasion_collision_threat_twin": 0.0,
+    "evasion_collision_ram_twin": 0.0067,
+    "evasion_collision_lethal_near": 0.005
+   }
+  },
+  {
+   "seed": 1001,
+   "c": 0.1906,
+   "delta": {
+    "evasion_threat_real": 0.0,
+    "evasion_threat_twin": 0.0,
+    "evasion_safe_twin": 0.0033,
+    "evasion_near": 0.005,
+    "fire_when_aligned_aligned": 0.01,
+    "fire_when_aligned_aligned_twin": 0.0,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": -0.01,
+    "evasion_collision_collision_real": 0.0,
+    "evasion_collision_ram_real": 0.0,
+    "evasion_collision_threat_twin": 0.0,
+    "evasion_collision_ram_twin": 0.0,
+    "evasion_collision_lethal_near": 0.0
+   }
+  },
+  {
+   "seed": 1002,
+   "c": 0.0935,
+   "delta": {
+    "evasion_threat_real": 0.0,
+    "evasion_threat_twin": 0.0,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.005,
+    "fire_when_aligned_aligned_twin": 0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005,
+    "evasion_collision_collision_real": 0.0,
+    "evasion_collision_ram_real": 0.0,
+    "evasion_collision_threat_twin": 0.0,
+    "evasion_collision_ram_twin": 0.0,
+    "evasion_collision_lethal_near": 0.005
+   }
+  },
+  {
+   "seed": 1003,
+   "c": 0.0976,
+   "delta": {
+    "evasion_threat_real": -0.002,
+    "evasion_threat_twin": 0.0033,
+    "evasion_safe_twin": 0.0033,
+    "evasion_near": -0.005,
+    "fire_when_aligned_aligned": 0.0,
+    "fire_when_aligned_aligned_twin": 0.0,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005,
+    "evasion_collision_collision_real": -0.0033,
+    "evasion_collision_ram_real": -0.0102,
+    "evasion_collision_threat_twin": 0.0033,
+    "evasion_collision_ram_twin": 0.0033,
+    "evasion_collision_lethal_near": -0.005
+   }
+  },
+  {
+   "seed": 1004,
+   "c": -0.2245,
+   "delta": {
+    "evasion_threat_real": 0.002,
+    "evasion_threat_twin": 0.0033,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.0,
+    "fire_when_aligned_aligned_twin": 0.0,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005,
+    "evasion_collision_collision_real": 0.0017,
+    "evasion_collision_ram_real": 0.0,
+    "evasion_collision_threat_twin": 0.0033,
+    "evasion_collision_ram_twin": 0.0033,
+    "evasion_collision_lethal_near": 0.005
+   }
+  },
+  {
+   "seed": 1005,
+   "c": -0.0432,
+   "delta": {
+    "evasion_threat_real": -0.002,
+    "evasion_threat_twin": 0.0,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": -0.005,
+    "fire_when_aligned_aligned": 0.01,
+    "fire_when_aligned_aligned_twin": 0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.0,
+    "evasion_collision_collision_real": -0.0017,
+    "evasion_collision_ram_real": 0.0,
+    "evasion_collision_threat_twin": 0.0,
+    "evasion_collision_ram_twin": 0.0033,
+    "evasion_collision_lethal_near": 0.0
+   }
+  },
+  {
+   "seed": 1006,
+   "c": 0.0056,
+   "delta": {
+    "evasion_threat_real": 0.0,
+    "evasion_threat_twin": 0.0033,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.005,
+    "fire_when_aligned_aligned_twin": 0.0,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005,
+    "evasion_collision_collision_real": 0.0,
+    "evasion_collision_ram_real": 0.0,
+    "evasion_collision_threat_twin": 0.0033,
+    "evasion_collision_ram_twin": 0.0,
+    "evasion_collision_lethal_near": 0.01
+   }
+  },
+  {
+   "seed": 1007,
+   "c": 0.0139,
+   "delta": {
+    "evasion_threat_real": -0.002,
+    "evasion_threat_twin": 0.0033,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.005,
+    "fire_when_aligned_aligned_twin": -0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.0,
+    "evasion_collision_collision_real": -0.0008,
+    "evasion_collision_ram_real": 0.0051,
+    "evasion_collision_threat_twin": 0.0033,
+    "evasion_collision_ram_twin": 0.0,
+    "evasion_collision_lethal_near": 0.005
+   }
+  },
+  {
+   "seed": 1008,
+   "c": 0.0235,
+   "delta": {
+    "evasion_threat_real": -0.003,
+    "evasion_threat_twin": 0.0033,
+    "evasion_safe_twin": -0.0033,
+    "evasion_near": 0.0,
+    "fire_when_aligned_aligned": 0.0,
+    "fire_when_aligned_aligned_twin": -0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005,
+    "evasion_collision_collision_real": -0.0033,
+    "evasion_collision_ram_real": -0.0051,
+    "evasion_collision_threat_twin": 0.0033,
+    "evasion_collision_ram_twin": 0.0,
+    "evasion_collision_lethal_near": 0.01
+   }
+  },
+  {
+   "seed": 1009,
+   "c": -0.0036,
+   "delta": {
+    "evasion_threat_real": -0.002,
+    "evasion_threat_twin": 0.0,
+    "evasion_safe_twin": 0.0033,
+    "evasion_near": 0.005,
+    "fire_when_aligned_aligned": 0.0,
+    "fire_when_aligned_aligned_twin": -0.01,
+    "fire_when_aligned_offset_twin": 0.0,
+    "pursuit_engage": 0.005,
+    "evasion_collision_collision_real": -0.0017,
+    "evasion_collision_ram_real": 0.0,
+    "evasion_collision_threat_twin": 0.0,
+    "evasion_collision_ram_twin": 0.0,
+    "evasion_collision_lethal_near": 0.01
+   }
+  }
+ ],
+ "max_abs_delta": {
+  "evasion_threat_real": 0.004,
+  "evasion_threat_twin": 0.0033,
+  "evasion_safe_twin": 0.0033,
+  "evasion_near": 0.005,
+  "fire_when_aligned_aligned": 0.01,
+  "fire_when_aligned_aligned_twin": 0.01,
+  "fire_when_aligned_offset_twin": 0.0,
+  "pursuit_engage": 0.01,
+  "evasion_collision_collision_real": 0.0033,
+  "evasion_collision_ram_real": 0.0102,
+  "evasion_collision_threat_twin": 0.0033,
+  "evasion_collision_ram_twin": 0.0067,
+  "evasion_collision_lethal_near": 0.01
+ }
+}
