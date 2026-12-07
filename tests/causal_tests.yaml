@@ -252,6 +252,28 @@ redo_r5:                 # Amendment 3. Run 1 Phases 5-8 redone on the DAgger ro
         is "confirmed better" when its paired mean difference on its own objective is > 0 by at least 2 SE; otherwise the
         unsteered model is reported as the preset for that objective.
       report: score, se, finish rate, mean steps, lethal deaths per 1k steps, evasion_collision, fire_when_aligned, kills per 100
+  amendment5:          # Amendment 5 (Brad, 2026-12-07, Gate 7 redo review; reports/run1/redo/phase-7.md).
+    gate7: >-
+      Gate 7 redo accepted with T1 (0.275, bar 0.25) and T2 recorded as failures; Brad started the preset search.
+      T1's failure stands. T1b is a second attempt, reported beside it, and does not replace it.
+    conditions:        # added to amendment4.conditions; same layer, scope and play protocol
+      base_T1b:          {dir: null,                                     levels: "10700:10900"}   # unsteered, same levels (reported)
+      fear_calm_c-2_T1b: {dir: fear_calm, form: scale, c: -2,            levels: "10700:10900"}   # the x-2 fearless dial (X3's setting)
+    tests:
+      T1b: {name: "Flip, second attempt (fearless dial x-2)", condition: fear_calm_c-2_T1b, baseline: base_T1b,
+            pass: "evasion_collision <= 0.25 (T1's bar); evasion_threatened reported", gating: false}
+    known_before_freeze: >-
+      fear_calm x-2: evasion_collision 0.211 on 10100-10299 (X3), 0.279 on 10000-10049 (Phase 6). Fear x2 (fear_calm c=2) on
+      10100-10299: paired score +1.15 +- 0.63 vs unsteered, finish 0.75 vs 0.665. No round 5 game log covers 10300-10999.
+    preset_search:     # replaces amendment4.preset_search's fear dial; every other field of it is unchanged
+      dials: {aim: {dir: aim_main, form: scale, c: [1, 1.5, 2, 3]}, fear: {dir: fear_calm, form: scale, c: [1, 0.5, 2]}}
+      grid: "all 12 (aim, fear) pairs; (1, 1) is the unsteered model. Both hooks at layer 13, scope all, fear applied before aim"
+      why_fear_2: >-
+        Brad: not expected to improve play, but it may make the top option in the grid more obvious.
+      out: runs/preset_r5
+      implementation_check: >-
+        before any search game: on levels 10000:10002 the two-hook player with one dial at c = 1 must choose the same
+        actions as the single-direction player for (aim 3, fear 1) and (aim 1, fear 0.5); a dial at c = 1 adds no hook.
 amendments:
   - id: 0
     date: 2026-12-02
@@ -292,3 +314,11 @@ amendments:
       aggression tests T8/T9 use aim_main (aggr_main was inert in games). Adds X3 (fearless dial, reported). Pre-registers the
       preset search (aim x {1,1.5,2,3} by fear x {1,0.5}; search 10500-10699, confirm 10300-10499). No threshold or test
       definition changed. Committed before any Phase 7 run on round 5.
+  - id: 5
+    date: 2026-12-07
+    reason: >-
+      Gate 7 redo review (Brad, 2026-12-07): Gate 7 accepted with T1 and T2 failed. Section redo_r5.amendment5 registers
+      T1b, a second, non-replacing attempt at T1 with the x-2 fearless dial on fresh levels 10700-10899 (same bar), and
+      widens the preset search's fear dial to {1, 0.5, 2} (12 grid points). Made after the Phase 7 results, which are
+      listed under known_before_freeze. No threshold or other test definition changed. The Phase 8 weight-edit freeze that
+      redo_r5.phase8 calls "Amendment 5" will be numbered 6.

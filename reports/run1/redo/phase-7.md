@@ -165,3 +165,10 @@ An effect counts as specific when its control's Δ on the same metric is less th
    - Point 4 above is the reason. It would be decided now, before any search game, so it is still pre-registration.
 
 The preset search waits for your Gate 7 decision.
+
+## Decision (Brad, 2026-12-07)
+
+- **Gate 7 accepted** with T1 and T2 recorded as failures. Brad started the preset search.
+- **T1b (Amendment 5):** the ×−2 fearless dial is registered as a second attempt at T1. It runs on fresh levels 10700–10899 with the same bar (≤ 0.25), beside an unsteered run on the same levels. It is reported next to T1 and does not replace T1's failure.
+- **Preset grid widened (Amendment 5):** fear ∈ {1, 0.5, 2} × aim ∈ {1, 1.5, 2, 3}, 12 points. Brad's reason: he does not expect fear ×2 to improve play, but it may make the top option in the grid more obvious.
+- **Numbering:** the Phase 8 weight-edit freeze will be Amendment 6.

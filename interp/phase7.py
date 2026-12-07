@@ -55,6 +55,9 @@ def spec(check=True) -> dict:
         for k in ("directions", "conditions", "intervention"):
             y[k] = a[k]
         y["tc"], y["model"] = a["test_conditions"], r["model"]
+        if "amendment5" in r:                    # Amendment 5: T1b conditions (second attempt at T1), run and scored separately
+            y["conditions"] = {**y["conditions"], **r["amendment5"]["conditions"]}
+            y["t1b"] = r["amendment5"]["tests"]["T1b"]
         y["fear"], y["fear2"], y["near"] = r["primary_fear_metric"], r["secondary_fear_metric"], r["near_metric"]
         OUT = Path(a["out"])
         from interp import workspace as WS
@@ -80,7 +83,7 @@ def spec(check=True) -> dict:
 
 
 def levels(y, key) -> str:
-    return y["play"]["levels"][key]
+    return key if ":" in key else y["play"]["levels"][key]   # a named set, or a literal "lo:hi" (Amendment 5)
 
 
 def conditions(y) -> dict:
@@ -307,6 +310,21 @@ def evaluate():
                       if k not in ("metrics", "fear_metric", "secondary_fear_metric", "near_metric", "section")}, indent=1))
 
 
+def evaluate_t1b():
+    """Amendment 5: T1b, the second attempt at T1 (fearless dial x-2 on 10700-10899). Writes OUT/t1b.json; tests.json
+    (and T1's failure) is left as it is."""
+    y = spec(check=False)
+    t = y["t1b"]
+    m, b = _m(t["condition"]), _m(t["baseline"])
+    keys = [y["fear"], y["fear2"], y["near"], "mean_score", "finish_rate", "mean_steps", "lethal_deaths_per_1k",
+            "fire_when_aligned", "n_collision"]
+    R = dict(test="T1b", condition=t["condition"], baseline_condition=t["baseline"], rule=t["pass"],
+             metric=m[y["fear"]], passed=bool(m[y["fear"]] <= 0.25),
+             steered={k: m[k] for k in keys}, baseline={k: b[k] for k in keys})
+    (OUT / "t1b.json").write_text(json.dumps(R, default=float, indent=1))
+    print(json.dumps(R, default=float, indent=1))
+
+
 def smoke():
     from interp import steer as ST
     s = ST.load_scorer("starpilot")
@@ -316,7 +334,7 @@ def smoke():
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("cmd", choices=["list", "run", "eval", "smoke"])
+    p.add_argument("cmd", choices=["list", "run", "eval", "eval-t1b", "smoke"])
     p.add_argument("--only", default=None)
     p.add_argument("--section", default=None, help="redo section of the YAML, e.g. redo_r5")
     a = p.parse_args(argv)
@@ -330,6 +348,8 @@ def main(argv=None):
         run(a.only.split(",") if a.only else None)
     elif a.cmd == "eval":
         evaluate()
+    elif a.cmd == "eval-t1b":
+        evaluate_t1b()
     else:
         smoke()
 
