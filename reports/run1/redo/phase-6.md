@@ -147,3 +147,12 @@ The model has no "approach" behaviour to steer. It moves away from an out-of-lan
    - A **small aim × fear grid** (for example aim ×{1, 1.5, 2, 3} × fear ×{1, 0.5}) on more levels would be enough to test the highest-score preset honestly. The longest-survival preset is likely to be the unsteered model.
 4. **Survival is capped by unseen killers.** Raising it would need the model to remember objects hidden by clouds. That is an input or training change (for example the previous state in the prompt), not a dial, and a plan change for a later round, not this redo.
 5. **Delete `runs/phase6r5/fast/`** (22 GB of copies)?
+
+## Decision (Brad, 2026-12-06)
+
+- **Gate 6 accepted.**
+- **Amendment 4 recommendations accepted:**
+  - fear dial = scale `fear_main` about c = 0.5 (×−0.5 graded, ×−2 fearless), with midpoint reflection kept as the gate-style test;
+  - Phase 7 aggression tests use `aim_main`, not `aggr_main`.
+- `runs/phase6r5/fast/` (22 GB of Fable's per-layer cache copies) deleted. Fable's scratch scripts that read it (`scratch/fable/redo/common.py`) would need `extract.py` rerun.
+- Next: the time estimate for the preset search; Amendment 4 is written once its scope is set.
