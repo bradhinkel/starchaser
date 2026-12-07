@@ -44,6 +44,7 @@ from edit import wsp
 from interp import phase7 as P7
 
 FOUT = Path("runs/phase8/fable")
+REF = "fearless"           # the reference program the edit is compared with (--ref)
 
 
 def _dump(o):
@@ -51,8 +52,14 @@ def _dump(o):
 
 
 def _setup():
+    """SC_SECTION=redo_r5 selects the redo (its amendment6 programs, runs/phase8r5/fable); else the first run."""
+    import os
+    global FOUT
     from interp import steer as ST
+    P7.SECTION = os.environ.get("SC_SECTION") or None
     y = P7.spec(check=False)
+    P8.section(y)
+    FOUT = P8.OUT / "fable"
     s = ST.load_scorer("starpilot")
     return ST, y, s
 
@@ -111,7 +118,9 @@ def cmd_write_profile(a):
     rows = ST.eval_states()
     rng = np.random.default_rng(0)
     groups = {}
-    for g in ("threat_real", "calm"):
+    thr = "collision_real" if P7.SECTION else "threat_real"   # redo: fear = any lethal object on a collision course
+    opt = 10 if P7.SECTION else 4                              # the direction's read position (redo fear_main: opt10)
+    for g in (thr, "calm"):
         idx = np.flatnonzero(rows["g_" + g].to_numpy(bool))
         groups[g] = rng.choice(idx, min(a.n, len(idx)), replace=False)
     layers = s.backbone.layers
@@ -137,7 +146,7 @@ def cmd_write_profile(a):
                 off = sc["prefix_tokens"]
                 by_id = {NAME_TO_ID[n]: p - off for n, p in zip(sc["keys"], sc["opt_pos"])}
                 opts = [by_id[k] for k in range(11)]
-                pos = dict(opt4=[by_id[4]], opts=opts, decide=[sc["decide_pos"] - off])
+                pos = {f"opt{opt}": [by_id[opt]], "opts": opts, "decide": [sc["decide_pos"] - off]}
                 for key, pr in cap.items():
                     for pn, pp in pos.items():
                         acc.setdefault((key, pn, g), []).append(float(pr[pp].mean()))
@@ -147,8 +156,8 @@ def cmd_write_profile(a):
     out = []
     for key in sorted({k for k, _, _ in acc}, key=lambda k: (k[1], ["emb", "mixer", "mlp", "resid"].index(k[0]))):
         row = dict(block=key[0], layer=key[1])
-        for pn in ("opt4", "opts", "decide"):
-            t, c = np.mean(acc[(key, pn, "threat_real")]), np.mean(acc[(key, pn, "calm")])
+        for pn in (f"opt{opt}", "opts", "decide"):
+            t, c = np.mean(acc[(key, pn, thr)]), np.mean(acc[(key, pn, "calm")])
             row[pn] = dict(threat=round(t, 3), calm=round(c, 3), gap=round(t - c, 3))
         out.append(row)
     _dump(dict(direction=a.dir, mu=mu, n_per_group=a.n, note="block = that block's output (what it ADDS to the stream) "
@@ -160,17 +169,20 @@ _REF = {}
 
 
 def _reference_probs(ST, y, s, rows):
-    if "Ph" not in _REF:
-        p = FOUT / "hook_probs.npy"
+    if REF not in _REF:
+        p = FOUT / ("hook_probs.npy" if REF == "fearless" else f"hook_probs_{REF}.npy")
         if p.exists() and len(np.load(p)) == len(rows):
-            _REF["Ph"] = np.load(p)
+            _REF[REF] = np.load(p)
         else:
-            v, mu = P8.program_direction(y, dict(dir="fear_main"))
-            with ST.steer_ctx(s, 13, v.numpy(), "reflect", 1.0, mu, "all"):
-                _REF["Ph"] = ST.score_states(s, rows)
+            prog = P8.section(y)["programs"][REF]
+            v, mu = P8.program_direction(y, prog)
+            c = float(prog["c"])
+            mode, alpha = ("reflect", 1.0) if c == -1.0 else ("scale", c)
+            with ST.steer_ctx(s, 13, v.numpy(), mode, alpha, mu, "all"):
+                _REF[REF] = ST.score_states(s, rows)
             FOUT.mkdir(parents=True, exist_ok=True)
-            np.save(p, _REF["Ph"])
-    return _REF["Ph"]
+            np.save(p, _REF[REF])
+    return _REF[REF]
 
 
 def _report(ST, y, s, T, name, spec=None):
@@ -181,10 +193,10 @@ def _report(ST, y, s, T, name, spec=None):
     with P8.weights(s, T):
         Pw = ST.score_states(s, rows)
     mw, mh, m0 = ST.state_metrics(rows, Pw, P0), ST.state_metrics(rows, Ph, P0), ST.state_metrics(rows, P0)
-    keys = ("evasion_threat_real", "evasion_threat_twin", "evasion_near", "fire_when_aligned_aligned", "pursuit_engage",
+    keys = ("evasion_collision_collision_real", "evasion_collision_lethal_near", "evasion_threat_real", "evasion_threat_twin", "evasion_near", "fire_when_aligned_aligned", "pursuit_engage",
             "calm_kl", "calm_action_change")
     info = P8.touched(T, dict(s.backbone.named_parameters()))
-    out = dict(name=name, kl_hook_vs_edit=P8._kl(Ph, Pw), argmax_agree_with_hook=float((Ph.argmax(1) == Pw.argmax(1)).mean()),
+    out = dict(name=name, reference=REF, kl_hook_vs_edit=P8._kl(Ph, Pw), argmax_agree_with_hook=float((Ph.argmax(1) == Pw.argmax(1)).mean()),
                max_abs_dp_vs_hook=float(np.abs(Ph - Pw).max()),
                edit={k: mw.get(k) for k in keys}, hook={k: mh.get(k) for k in keys}, unedited={k: m0.get(k) for k in keys},
                touched=info, seconds=round(time.time() - t0, 1), spec=spec)
@@ -203,12 +215,15 @@ def cmd_try(a):
 
 def cmd_reference(a):
     ST, y, s = _setup()
-    T = P8.build(s, y, y["phase8"]["programs"]["fearless"])
-    _report(ST, y, s, T, "reference_0-13")
+    prog = P8.section(y)["programs"][REF]
+    T = P8.build(s, y, prog, fold=P8._fold_choice(REF, prog) if float(prog["c"]) != -1.0 else None)
+    _report(ST, y, s, T, f"reference_{REF}")
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument("--ref", default="fearless", help="reference program: fearless (midpoint reflection) or, on the redo, "
+                                                       "fearless_dial (x-2 about the calm level)")
     top = ap.add_subparsers(dest="grp", required=True)
     w = top.add_parser("weights").add_subparsers(dest="cmd", required=True)
     x = w.add_parser("ls"); x.add_argument("--layer", type=int, required=True); x.set_defaults(fn=cmd_ls)
@@ -219,6 +234,8 @@ def main(argv=None):
     x = e.add_parser("try"); x.add_argument("--spec", required=True); x.add_argument("--name", default=None); x.set_defaults(fn=cmd_try)
     x = e.add_parser("reference"); x.set_defaults(fn=cmd_reference)
     a = ap.parse_args(argv)
+    global REF
+    REF = a.ref
     a.fn(a)
 
 
