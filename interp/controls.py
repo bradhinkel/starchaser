@@ -30,7 +30,15 @@ def _dirs():
     return {n: PB.load_direction(n)[0] for n in FROZEN}
 
 
-def main():
+def main(argv=None):
+    import argparse
+    global FROZEN, TARGETS
+    p = argparse.ArgumentParser()
+    p.add_argument("--frozen", default=",".join(FROZEN), help="directions every control is made orthogonal to")
+    p.add_argument("--targets", default=",".join(TARGETS), help="directions that get a variance-matched control")
+    p.add_argument("--sub3", default="fear_sub3_L13")
+    a = p.parse_args(argv)
+    FROZEN, TARGETS = a.frozen.split(","), a.targets.split(",")
     from interp.steer import random_direction
     c = PB.Cache("starpilot", "steps")
     idx = np.sort(np.random.default_rng(0).choice(len(c.meta), 1500, replace=False))
@@ -38,7 +46,7 @@ def main():
     mu = X.mean(0)
     _, S, Vt = np.linalg.svd(X - mu, full_matrices=False)
     D = _dirs()
-    sub3 = np.load(PB.DIRS / "fear_sub3_L13.npy")
+    sub3 = np.load(PB.DIRS / f"{a.sub3}.npy")
     Q, _ = np.linalg.qr(np.vstack([*D.values(), sub3]).T)
     rng = np.random.default_rng(7)
     cands = []

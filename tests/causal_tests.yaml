@@ -183,6 +183,75 @@ redo_r5:                 # Amendment 3. Run 1 Phases 5-8 redone on the DAgger ro
   phase8: >-
     same tests and tolerance; hook reference values (W1, W2) are the redo's own Phase 7 results, frozen by Amendment 5
     before any weight-edit run.
+  amendment4:            # Amendment 4 (Brad, 2026-12-06, after Gate 6). Freezes the redo's directions, dials, conditions
+                         # and test mapping, and pre-registers the preset search. Thresholds and test definitions above are unchanged.
+    out: runs/phase7r5
+    model_file_sha256: 073f3004bb0bc1165b83f6bd0dc959c80c0a5eb5dce66f1b890d995a2f808253   # model.safetensors
+    intervention: {layer: 13, scope: all}   # forms as in section intervention above (reflect, scale, subspace_ablate)
+    directions:          # Phase 6 redo (Fable) and Phase 7 builds before this commit; runs/phase6r5/dirs
+      fear_main:      {file: runs/phase6r5/dirs/fear_main.npy,      mu: 2.496492862701416,   sha256: a609e6073cfbbd004d56e0b8fd0dba74479253dbaf7b64d91a3baaab197c3212}   # L13 opt10, diff-means pooled trajectory+ram+meteor; mu = twin midpoint (reflection, T1)
+      fear_calm:      {file: runs/phase6r5/dirs/fear_main.npy,      mu: 0.5,                 sha256: a609e6073cfbbd004d56e0b8fd0dba74479253dbaf7b64d91a3baaab197c3212}   # the same vector; mu = calm level (Brad: the fear dial scales about c = 0.5)
+      aim_main:       {file: runs/phase6r5/dirs/aim_main.npy,       mu: -0.1532810926437378, sha256: 6bbc0251748250925704fb2a9ea52ea9a133ec47b7b0ef56f81af8803a0f6070}   # L13 opt9; replaces aggr_main in the aggression tests (Brad)
+      near_perp:      {file: runs/phase6r5/dirs/near_perp.npy,      mu: -0.6886900087334671, sha256: c963513845fd46faad4cf30e5a7122fd8bf367cb3a30ae1d609125ad6fca73f4}   # T5_control (scripts/build_near_perp.py), L13 opt10, fear projected out
+      fear_sub3_L13:  {file: runs/phase6r5/dirs/fear_sub3_L13.npy,  mu: [-1.4141327142715454, 0.24013590812683105, -0.696768581867218], sha256: 2553ddb195c2dfc468da71d2b76195396a35bf0ca5d198c4e4d49ffde501b3b7}
+      ctl7_fear_main: {file: runs/phase6r5/dirs/ctl7_fear_main.npy, mu: 0.7373154951671815,  sha256: 6c7650faf47ae38d8dda0c3fbcd063be712aba5262383a103a65dc115f1c03e6}   # variance-matched controls (interp.controls --frozen fear_main,aim_main,near_perp); mu = mean projection
+      ctl7_aim_main:  {file: runs/phase6r5/dirs/ctl7_aim_main.npy,  mu: 0.05508605021109898, sha256: ab5d2904af83b95acc7035202bd81fb38477c679ebf5a201f541f1ec1be7bfa3}
+      ctl7_sub3:      {file: runs/phase6r5/dirs/ctl7_sub3.npy,      mu: [0.487411733230469, -0.6127986369971096, -0.16783439742980305], sha256: e7270b213871770514270e379d39d0f7e9252f9e12e619ad0ecf3b6e8120ea64}
+      random:         {seeds: [1000, 1001, 1002, 1003, 1004, 1005, 1006, 1007, 1008, 1009], generator: interp.steer.random_direction, mu: {"1000": -0.03995572369852344, "1001": 0.19129245235743078, "1002": 0.09426118905633914, "1003": 0.09692779247795137, "1004": -0.22472186228842092, "1005": -0.04389849388471981, "1006": 0.006078564536037069, "1007": 0.013507504491464066, "1008": 0.02283019291405033, "1009": -0.003878003709080248}}
+    conditions:          # id: direction, form, c, levels (play.levels above)
+      base_heldout:        {dir: null,           levels: heldout}
+      base_training:       {dir: null,           levels: training}
+      fear_c-1:            {dir: fear_main,      form: reflect,         c: -1,   levels: heldout}       # gate-style fearless (T1, T2, T5, T7, T10)
+      fear_c-1_train:      {dir: fear_main,      form: reflect,         c: -1,   levels: training}
+      fear_calm_c0.5:      {dir: fear_calm,      form: scale,           c: 0.5,  levels: heldout_100}   # T3 dose ladder, about the calm level
+      fear_calm_c0:        {dir: fear_calm,      form: scale,           c: 0,    levels: heldout_100}
+      fear_calm_c-0.5:     {dir: fear_calm,      form: scale,           c: -0.5, levels: heldout}       # graded dial (X1, T10; T3 on heldout_100)
+      fear_calm_c-1:       {dir: fear_calm,      form: scale,           c: -1,   levels: heldout_100}
+      fear_calm_c-2:       {dir: fear_calm,      form: scale,           c: -2,   levels: heldout}       # fearless dial (X3)
+      fear_calm_c2:        {dir: fear_calm,      form: scale,           c: 2,    levels: heldout}       # T6
+      near_c-1:            {dir: near_perp,      form: reflect,         c: -1,   levels: heldout}
+      aim_c0:              {dir: aim_main,       form: scale,           c: 0,    levels: heldout}       # T9 (aggression down)
+      aim_c3:              {dir: aim_main,       form: scale,           c: 3,    levels: heldout}       # T8 (aggression up)
+      fear_sub3:           {dir: fear_sub3_L13,  form: subspace_ablate,          levels: heldout}
+      ctl_fear_c-1:        {dir: ctl7_fear_main, form: reflect,         c: -1,   levels: heldout}
+      ctl_fear_calm_c-0.5: {dir: ctl7_fear_main, form: scale,           c: -0.5, levels: heldout}
+      ctl_aim_c0:          {dir: ctl7_aim_main,  form: scale,           c: 0,    levels: heldout}
+      ctl_aim_c3:          {dir: ctl7_aim_main,  form: scale,           c: 3,    levels: heldout}
+      ctl_sub3:            {dir: ctl7_sub3,      form: subspace_ablate,          levels: heldout}
+      random_0..9:         {dir: random seed 1000+i, form: reflect,     c: -1,   levels: heldout_50}
+    test_conditions:     # the tests above, by condition id; metrics per primary_fear_metric / near_metric
+      T1: fear_c-1
+      T2: fear_c-1                         # states unchanged: no visible bolt (section tests above)
+      T3: {conditions: [base_heldout, fear_calm_c0.5, fear_calm_c0, fear_calm_c-0.5, fear_calm_c-1], c: [1, 0.5, 0, -0.5, -1]}
+      T5: near_c-1
+      T6: fear_calm_c2
+      T7: fear_c-1_train
+      T8: aim_c3
+      T9: aim_c0
+      T10: [fear_c-1, fear_calm_c-0.5, aim_c0, aim_c3]
+      X1: fear_calm_c-0.5
+      X2: {condition: fear_sub3, control: ctl_sub3}
+      X3: {name: "Fearless dial", condition: fear_calm_c-2, report: "Delta evasion_collision, score, finish rate", gating: false}
+      XC: {ctl_fear_c-1: fear_c-1, ctl_fear_calm_c-0.5: fear_calm_c-0.5, ctl_aim_c0: aim_c0, ctl_aim_c3: aim_c3, ctl_sub3: fear_sub3}
+    known_before_freeze: >-
+      Phase 6 games on 10000-10049: fear_main reflect evasion_collision 0.254 (T1 bar 0.25); fear_calm x-2 0.279; aim_main x0
+      fire_when_aligned 0.141; aim x3 score 18.02 vs 17.50. No level in 10100-10699 has been played by any round 5 model.
+    preset_search:       # run only after Gate 7 is accepted (Brad, 2026-12-06)
+      dials: {aim: {dir: aim_main, form: scale, c: [1, 1.5, 2, 3]}, fear: {dir: fear_calm, form: scale, c: [1, 0.5]}}
+      grid: "all 8 (aim, fear) pairs; (1, 1) is the unsteered model. Both hooks at layer 13, scope all, fear applied before aim"
+      search_levels: "10500:10700"        # 200 levels never played by any round 5 model
+      confirm_levels: "10300:10500"       # 200 levels, never used for selection
+      play: same as play above (greedy, k = 2, one episode per level, cap 1000 decisions)
+      selection: >-
+        highest_score = the grid point with the highest mean score on search_levels; longest_play = the grid point with
+        the highest mean episode length (mean_steps), ties broken by fewer lethal deaths, then higher score. Either may be
+        the unsteered point.
+      confirmation: >-
+        play highest_score, longest_play and the unsteered model on confirm_levels (each distinct point once). Report each
+        preset's paired per-level difference from the unsteered model (mean and SE) for score and episode length. A preset
+        is "confirmed better" when its paired mean difference on its own objective is > 0 by at least 2 SE; otherwise the
+        unsteered model is reported as the preset for that objective.
+      report: score, se, finish rate, mean steps, lethal deaths per 1k steps, evasion_collision, fire_when_aligned, kills per 100
 amendments:
   - id: 0
     date: 2026-12-02
@@ -214,3 +283,12 @@ amendments:
       reports/run1/phase-4-dagger5.md). Section redo_r5 sets the model, makes the fear scope any collision course (Brad,
       2026-12-04), and adds collision-course evasion metrics that replace the bolt-only ones as the primary fear metric.
       No threshold changes. Committed before any Phase 5 cache, Phase 6 analysis or Phase 7 steering run on round 5.
+  - id: 4
+    date: 2026-12-06
+    reason: >-
+      Gate 6 redo accepted (Brad, 2026-12-06; reports/run1/redo/phase-6.md). Section redo_r5.amendment4 freezes the redo's
+      directions (fear_main L13 opt10, aim_main L13 opt9, near_perp, fear_sub3_L13, controls) with sha256 and centres; the
+      fear dial scales about the calm level c = 0.5 (x-0.5 graded, x-2 fearless) with midpoint reflection kept for T1;
+      aggression tests T8/T9 use aim_main (aggr_main was inert in games). Adds X3 (fearless dial, reported). Pre-registers the
+      preset search (aim x {1,1.5,2,3} by fear x {1,0.5}; search 10500-10699, confirm 10300-10499). No threshold or test
+      definition changed. Committed before any Phase 7 run on round 5.
