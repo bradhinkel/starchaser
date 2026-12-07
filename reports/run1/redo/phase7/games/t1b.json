@@ -1,0 +1,30 @@
+{
+ "test": "T1b",
+ "condition": "fear_calm_c-2_T1b",
+ "baseline_condition": "base_T1b",
+ "rule": "evasion_collision <= 0.25 (T1's bar); evasion_threatened reported",
+ "metric": 0.22272317403065825,
+ "passed": true,
+ "steered": {
+  "evasion_collision": 0.22272317403065825,
+  "evasion_threatened": 0.25513513513513514,
+  "evasion_collision_near": 0.6029055690072639,
+  "mean_score": 1.89,
+  "finish_rate": 0.0,
+  "mean_steps": 122.735,
+  "lethal_deaths_per_1k": 8.147635148898033,
+  "fire_when_aligned": 0.8307952622673435,
+  "n_collision": 1109
+ },
+ "baseline": {
+  "evasion_collision": 0.8484136310223267,
+  "evasion_threatened": 0.915640674874601,
+  "evasion_collision_near": 0.5156720916214587,
+  "mean_score": 16.075,
+  "finish_rate": 0.735,
+  "mean_steps": 473.97,
+  "lethal_deaths_per_1k": 0.5591071164841657,
+  "fire_when_aligned": 0.6155589123867069,
+  "n_collision": 2553
+ }
+}

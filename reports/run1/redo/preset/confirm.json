@@ -1,0 +1,76 @@
+{
+ "confirm_levels": "10300:10500",
+ "rule": "play highest_score, longest_play and the unsteered model on confirm_levels (each distinct point once). Report each preset's paired per-level difference from the unsteered model (mean and SE) for score and episode length. A preset is \"confirmed better\" when its paired mean difference on its own objective is > 0 by at least 2 SE; otherwise the unsteered model is reported as the preset for that objective.",
+ "points": {
+  "aim1_fear1": {
+   "metrics": {
+    "mean_score": 15.58,
+    "se_score": 0.5302583043637634,
+    "finish_rate": 0.695,
+    "mean_steps": 480.895,
+    "lethal_deaths_per_1k": 0.6342340843635305,
+    "evasion_collision": 0.827033218785796,
+    "fire_when_aligned": 0.6102138804015713,
+    "kills_per_100": 1.7945705403466454
+   },
+   "paired_vs_unsteered": {
+    "score": {
+     "mean": 0.0,
+     "se": 0.0,
+     "n": 200
+    },
+    "steps": {
+     "mean": 0.0,
+     "se": 0.0,
+     "n": 200
+    }
+   }
+  },
+  "aim2_fear2": {
+   "metrics": {
+    "mean_score": 17.61,
+    "se_score": 0.5396253120332057,
+    "finish_rate": 0.785,
+    "mean_steps": 491.66,
+    "lethal_deaths_per_1k": 0.43729406500427126,
+    "evasion_collision": 0.8148760330578513,
+    "fire_when_aligned": 0.6778818852924475,
+    "kills_per_100": 1.9851116625310175
+   },
+   "paired_vs_unsteered": {
+    "score": {
+     "mean": 2.03,
+     "se": 0.6148869242781482,
+     "n": 200
+    },
+    "steps": {
+     "mean": 10.765,
+     "se": 10.41044840798303,
+     "n": 200
+    }
+   }
+  }
+ },
+ "highest_score": {
+  "picked": "aim2_fear2",
+  "objective": "score",
+  "paired": {
+   "mean": 2.03,
+   "se": 0.6148869242781482,
+   "n": 200
+  },
+  "confirmed_better": true,
+  "preset": "aim2_fear2"
+ },
+ "longest_play": {
+  "picked": "aim1_fear1",
+  "objective": "steps",
+  "paired": {
+   "mean": 0.0,
+   "se": 0.0,
+   "n": 200
+  },
+  "confirmed_better": false,
+  "preset": "aim1_fear1"
+ }
+}

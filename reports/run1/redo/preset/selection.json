@@ -1,0 +1,172 @@
+{
+ "rule": "highest_score = the grid point with the highest mean score on search_levels; longest_play = the grid point with the highest mean episode length (mean_steps), ties broken by fewer lethal deaths, then higher score. Either may be the unsteered point.",
+ "search_levels": "10500:10700",
+ "table": [
+  {
+   "point": "aim1_fear1",
+   "aim": 1.0,
+   "fear": 1.0,
+   "mean_score": 16.415,
+   "se_score": 0.5661417289746731,
+   "finish_rate": 0.75,
+   "mean_steps": 478.725,
+   "lethal_deaths_per_1k": 0.522220481487284,
+   "evasion_collision": 0.8273832875637505,
+   "fire_when_aligned": 0.623695428487432,
+   "kills_per_100": 1.8622382369836545
+  },
+  {
+   "point": "aim1.5_fear1",
+   "aim": 1.5,
+   "fear": 1.0,
+   "mean_score": 15.385,
+   "se_score": 0.5829089027838944,
+   "finish_rate": 0.66,
+   "mean_steps": 463.25,
+   "lethal_deaths_per_1k": 0.7339449541284404,
+   "evasion_collision": 0.7906403940886699,
+   "fire_when_aligned": 0.6574202496532594,
+   "kills_per_100": 1.8963842417701025
+  },
+  {
+   "point": "aim2_fear1",
+   "aim": 2.0,
+   "fear": 1.0,
+   "mean_score": 16.205,
+   "se_score": 0.6229810607153721,
+   "finish_rate": 0.69,
+   "mean_steps": 457.68,
+   "lethal_deaths_per_1k": 0.6773291382625415,
+   "evasion_collision": 0.7783039173482565,
+   "fire_when_aligned": 0.711380220462661,
+   "kills_per_100": 2.033079881139661
+  },
+  {
+   "point": "aim3_fear1",
+   "aim": 3.0,
+   "fear": 1.0,
+   "mean_score": 15.565,
+   "se_score": 0.6233552227007821,
+   "finish_rate": 0.635,
+   "mean_steps": 443.025,
+   "lethal_deaths_per_1k": 0.8238812708086451,
+   "evasion_collision": 0.7321270962047661,
+   "fire_when_aligned": 0.734387478038652,
+   "kills_per_100": 2.080018057671689
+  },
+  {
+   "point": "aim1_fear0.5",
+   "aim": 1.0,
+   "fear": 0.5,
+   "mean_score": 15.92,
+   "se_score": 0.5960658288828584,
+   "finish_rate": 0.695,
+   "mean_steps": 460.84,
+   "lethal_deaths_per_1k": 0.6618349101640483,
+   "evasion_collision": 0.7786407766990291,
+   "fire_when_aligned": 0.6659505907626209,
+   "kills_per_100": 1.9464456210398402
+  },
+  {
+   "point": "aim1.5_fear0.5",
+   "aim": 1.5,
+   "fear": 0.5,
+   "mean_score": 15.885,
+   "se_score": 0.5913606446664348,
+   "finish_rate": 0.67,
+   "mean_steps": 457.725,
+   "lethal_deaths_per_1k": 0.720956906439456,
+   "evasion_collision": 0.7579365079365079,
+   "fire_when_aligned": 0.6820934927783817,
+   "kills_per_100": 2.006663389589819
+  },
+  {
+   "point": "aim2_fear0.5",
+   "aim": 2.0,
+   "fear": 0.5,
+   "mean_score": 15.61,
+   "se_score": 0.6283419195304385,
+   "finish_rate": 0.66,
+   "mean_steps": 441.42,
+   "lethal_deaths_per_1k": 0.7702414933623306,
+   "evasion_collision": 0.7323651452282157,
+   "fire_when_aligned": 0.7288053169071163,
+   "kills_per_100": 2.0411399574101763
+  },
+  {
+   "point": "aim3_fear0.5",
+   "aim": 3.0,
+   "fear": 0.5,
+   "mean_score": 14.105,
+   "se_score": 0.6371023244811593,
+   "finish_rate": 0.56,
+   "mean_steps": 418.25,
+   "lethal_deaths_per_1k": 1.0520023909145249,
+   "evasion_collision": 0.6980956804458894,
+   "fire_when_aligned": 0.7480287967089475,
+   "kills_per_100": 2.0334728033472804
+  },
+  {
+   "point": "aim1_fear2",
+   "aim": 1.0,
+   "fear": 2.0,
+   "mean_score": 15.16,
+   "se_score": 0.5621405607588295,
+   "finish_rate": 0.67,
+   "mean_steps": 465.295,
+   "lethal_deaths_per_1k": 0.7092274793410632,
+   "evasion_collision": 0.8456738768718802,
+   "fire_when_aligned": 0.5995430312261996,
+   "kills_per_100": 1.8182013561289074
+  },
+  {
+   "point": "aim1.5_fear2",
+   "aim": 1.5,
+   "fear": 2.0,
+   "mean_score": 15.49,
+   "se_score": 0.5980701795763541,
+   "finish_rate": 0.68,
+   "mean_steps": 455.725,
+   "lethal_deaths_per_1k": 0.7021778484831861,
+   "evasion_collision": 0.8195227765726681,
+   "fire_when_aligned": 0.6579370179948586,
+   "kills_per_100": 1.9068517197871524
+  },
+  {
+   "point": "aim2_fear2",
+   "aim": 2.0,
+   "fear": 2.0,
+   "mean_score": 16.455,
+   "se_score": 0.5911320159672521,
+   "finish_rate": 0.705,
+   "mean_steps": 465.51,
+   "lethal_deaths_per_1k": 0.6337135614702155,
+   "evasion_collision": 0.8004424778761062,
+   "fire_when_aligned": 0.6817556201254015,
+   "kills_per_100": 2.020364761229619
+  },
+  {
+   "point": "aim3_fear2",
+   "aim": 3.0,
+   "fear": 2.0,
+   "mean_score": 16.39,
+   "se_score": 0.6108643682372622,
+   "finish_rate": 0.715,
+   "mean_steps": 460.135,
+   "lethal_deaths_per_1k": 0.6193834418159888,
+   "evasion_collision": 0.7779904306220096,
+   "fire_when_aligned": 0.7233975371013578,
+   "kills_per_100": 2.008106316624469
+  }
+ ],
+ "highest_score": {
+  "point": "aim2_fear2",
+  "aim": 2.0,
+  "fear": 2.0
+ },
+ "longest_play": {
+  "point": "aim1_fear1",
+  "aim": 1.0,
+  "fear": 1.0
+ }
+}

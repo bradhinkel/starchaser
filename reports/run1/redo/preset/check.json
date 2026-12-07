@@ -1,0 +1,23 @@
+{
+ "aim3_fear1": {
+  "decisions": [
+   552,
+   552
+  ],
+  "identical": true
+ },
+ "aim1_fear0.5": {
+  "decisions": [
+   538,
+   538
+  ],
+  "identical": true
+ },
+ "composition": {
+  "states": 8,
+  "passes": 1,
+  "max_abs_err": 0.00048828125,
+  "max_abs_change": 0.978515625,
+  "ok": true
+ }
+}
