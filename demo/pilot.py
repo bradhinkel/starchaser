@@ -27,15 +27,18 @@ def label(cfg: dict, fear: float, aggression: float, weights: str = "trained") -
     if weights != "trained":
         parts.append({"fearless": "fearless (weights)", "fearless_local": "fearless (Fable 6-tensor edit)",
                       "hesitant": "hesitant (weights)"}.get(weights, weights))
+    for pr in (cfg.get("presets") or {}).values():          # a preset's name where both dials sit on it
+        if (float(pr["fear"]), float(pr["aggression"])) == (float(fear), float(aggression)) != (1.0, 1.0):
+            return " · ".join(parts + [pr["label"].split(":")[0].lower()])
     for n, c in (("fear", fear), ("aggression", aggression)):
         if c != 1.0:
             d = {float(k): v for k, v in cfg["tuners"][n]["detents"].items()}
-            parts.append(d.get(float(c), f"{n} {c:g}"))
+            parts.append(d.get(float(c), f"{cfg['tuners'][n].get('name', n).lower()} {c:g}"))
     return " · ".join(parts)
 
 
 class Pilot:
-    def __init__(self, config="configs/demo-kev0.8b.yaml"):
+    def __init__(self, config="configs/demo-kev0.8b-r5.yaml"):
         from harness.scorer import KevScorer, ScorerConfig
         from harness.serialize import preamble
         from interp.hooks import ResidualHooks
@@ -43,6 +46,7 @@ class Pilot:
         self.mcfg = yaml.safe_load(open(ROOT / self.cfg["model_config"]))
         self.coords = self.mcfg["serializer"]["coords"]
         self.k = int(self.mcfg["agent"]["k"])
+        self.tl = self.cfg.get("threat_labels") or {"threat": "bolt_threat_8", "near": "bolt_near_3"}
         self.s = KevScorer(ScorerConfig(run=str(ROOT / self.cfg["checkpoint"]), dtype=self.cfg["dtype"], max_state=4096))
         self.pt = preamble(self.coords) + "\n"
         self.s.build_prefix(self.pt)
@@ -136,7 +140,7 @@ class Pilot:
                 lab = LB.compute(state, k=self.k)
                 m = self._meters(cap, sc, decode)
                 row = dict(step=int(step), action=int(a), probs=probs, danger=m["fear"], aggression=m["aggression"],
-                           threat=bool(lab["bolt_threat_8"]), near=bool(lab["bolt_near_3"]), aligned=bool(lab["enemy_aligned"]),
+                           threat=bool(lab[self.tl["threat"]]), near=bool(lab[self.tl["near"]]), aligned=bool(lab["enemy_aligned"]),
                            reward=0.0)
                 for _ in range(self.k):
                     obs = client.step([a], states=True)

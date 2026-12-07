@@ -1,0 +1,45 @@
+# StarChaser demo (Run 1 redo build): Kev 0.8B after DAgger round 5, with Fable's fear and aim dials and the confirmed preset.
+# The earlier build (DAgger 3, fear + aggression, Phase 8 weight edits) is configs/demo-kev0.8b.yaml.
+name: Kev 0.8B
+model_config: configs/dagger5-kev0.8b.yaml       # game, levels, serializer, agent k
+checkpoint: checkpoints/dagger5/kev0.8b-starpilot-dagger5
+dtype: bf16
+max_steps: 1000
+threat_labels: {threat: collision_threat_8, near: lethal_near_3}   # redo fear scope: any lethal object on a collision course
+
+tuners:                  # live hooks: h <- h + (c - 1)((h.v) - mu) v at every post-preamble token of layer `layer`; fear runs first
+  layer: 13
+  fear:
+    name: Fear
+    direction: runs/phase6r5/dirs/fear_main.npy   # Amendment 4 sha256 a609e607...
+    mu: 0.5              # the calm level: the dial scales the danger reading about it
+    meter_pos: opt10
+    meter: [-0.5, 5.0]   # level 10000: calm ~0.6, collision course ~3.7
+    range: [-2.0, 2.0]   # Phase 7 redo: x-2 dodging 0.85 -> 0.21-0.22 (X3, T1b); x-0.5 0.66; x2 no change in dodging
+    detents: {-2: fearless, -0.5: reckless, 1: normal, 2: cautious}
+  aggression:            # the second dial slot; on round 5 it is Fable's aim direction (aggression was inert in games)
+    name: Aim
+    direction: runs/phase6r5/dirs/aim_main.npy    # Amendment 4 sha256 6bbc0251...
+    mu: -0.1532810926437378
+    meter_pos: opt9      # fire-right token
+    meter: [-3.5, 4.0]   # level 10000: 5-95% -3.1 to 3.6
+    range: [0.0, 3.0]    # Phase 7 redo: x0 fire-when-aligned 0.64 -> 0.15; x3 0.73
+    detents: {0: holds fire, 1: normal, 2: sharp}
+
+presets:                 # preset search, Amendment 5 (reports/run1/redo/preset-search.md)
+  best_score:
+    label: "Best score: aim x2 + fear x2"
+    fear: 2.0
+    aggression: 2.0
+    note: "Confirmed on 200 held-out levels: +2.0 +- 0.6 points a level (about +1 pooled with the search levels)."
+  fearless:
+    label: "Fearless: fear x-2"
+    fear: -2.0
+    aggression: 1.0
+    note: "Dodging on a collision course falls from 85% to 22% (T1b, 200 fresh levels)."
+
+weights:                 # no round 5 weight edits yet (Phase 8 redo pending)
+  trained: {label: "as trained"}
+
+# Demo levels: held out (never trained on), from the Gate 4 range 10000-10099; the Phase 7 and preset ranges are not used.
+levels: [10000, 10001, 10002, 10003, 10004, 10005, 10006, 10007]

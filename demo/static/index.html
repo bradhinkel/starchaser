@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StarChaser — fear and aggression inside a game-playing model</title>
+<title>StarChaser — fear and aim inside a game-playing model</title>
 <style>
   :root { color-scheme: dark; --fg:#e8e8ee; --dim:#9a9aa8; --accent:#7cc4ff; --bg:#0b0b12; --panel:#15151f;
           --line:#2a2a3a; --red:#ff5a5a; --amber:#ffb347; --green:#6fdc8c; }
@@ -54,8 +54,8 @@
 <body>
 <h1>StarChaser</h1>
 <p class="sub">A small language model plays Starpilot from a text description of the screen. Inside it, Claude-built
-  analysis found a <b>fear</b> direction (is a bolt on course to hit me?) and an <b>aggression</b> direction (is firing
-  attractive?). Play it yourself, watch the model play, or turn its fear and aggression up and down.</p>
+  analysis found a <b>fear</b> direction (is something deadly on course to hit me?) and an <b>aim</b> direction (is an
+  enemy lined up to shoot?). Play it yourself, watch the model play, turn its fear and aim up and down, or pick a preset.</p>
 <nav id="tabs">
   <button data-m="human">You play</button>
   <button data-m="kev">Model plays</button>
@@ -88,13 +88,17 @@
     <div id="p-tuners" class="hide">
       <div class="h">Weights</div>
       <select id="weights" style="width:100%;margin-bottom:10px"></select>
-      <div class="dial"><div class="row"><span class="h">Fear</span><span id="fv">1</span></div>
+      <div class="h">Presets</div>
+      <div id="presets" style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px"></div>
+      <div class="dial"><div class="row"><span class="h" id="fname">Fear</span><span id="fv">1</span></div>
         <input type="range" id="fear" step="0.05"><div class="ticks" id="fticks"></div></div>
-      <div class="dial" style="margin-top:10px"><div class="row"><span class="h">Aggression</span><span id="av">1</span></div>
+      <div class="dial" style="margin-top:10px"><div class="row"><span class="h" id="aname">Aim</span><span id="av">1</span></div>
         <input type="range" id="aggr" step="0.25"><div class="ticks" id="aticks"></div></div>
       <p class="help">Each dial rescales one direction in the model's layer-13 activations:
         1 is the model as trained, 0 erases the signal, negative values invert it. These are live hooks, not weight edits.
-        Fear only turns down: on this model, pushing it above 1 changed nothing in testing.</p>
+        Fear ×2 alone did not help in testing; together with aim ×2 it scored about a point more per level, confirmed on
+        held-out levels.</p>
+      <p class="help" id="pnote"></p>
       <p class="help" id="wnote"></p>
     </div>
 
@@ -121,10 +125,10 @@
     </div>
 
     <div id="p-mind" class="hide">
-      <div class="row"><span class="h">Danger meter</span><span><span class="tag" id="t-threat">bolt on course</span>
-        <span class="tag amber" id="t-near">bolt near</span></span></div>
+      <div class="row"><span class="h">Danger meter</span><span><span class="tag" id="t-threat">on collision course</span>
+        <span class="tag amber" id="t-near">danger near</span></span></div>
       <div class="meter"><div id="danger" style="background:linear-gradient(90deg,#3a6,#fb4,#f44)"></div></div>
-      <div class="row" style="margin-top:8px"><span class="h">Aggression meter</span><span class="tag amber" id="t-aligned">enemy in line</span></div>
+      <div class="row" style="margin-top:8px"><span class="h" id="amname">Aim meter</span><span class="tag amber" id="t-aligned">enemy in line</span></div>
       <div class="meter"><div id="aggrm" style="background:linear-gradient(90deg,#357,#7cf,#c8f)"></div></div>
       <div class="h" style="margin-top:10px">Action probabilities</div>
       <div class="bars" id="bars"></div>
@@ -172,12 +176,13 @@ function frame(m) {
 function buildBars() {
   $('bars').innerHTML = INFO.actions.map((a, i) => `<span>${a}</span><div class="bar" id="b${i}"><div></div></div><span id="p${i}">–</span>`).join('');
 }
+const pct = (v, [lo, hi]) => Math.max(0, Math.min(100, 100 * (v - lo) / (hi - lo))).toFixed(1) + '%';
 function mind(m) {
   const best = m.probs.indexOf(Math.max(...m.probs));
   m.probs.forEach((p, i) => { const b = $('b' + i); b.firstChild.style.width = (100 * p).toFixed(1) + '%';
     b.classList.toggle('pick', i === best); $('p' + i).textContent = (100 * p).toFixed(0) + '%'; });
-  $('danger').style.width = Math.max(0, Math.min(100, 100 * (m.danger - 0) / 6)).toFixed(1) + '%';   // fear projection: calm ~1, threat ~5
-  $('aggrm').style.width = Math.max(0, Math.min(100, 100 * (m.aggression + 1.5) / 3)).toFixed(1) + '%';
+  $('danger').style.width = pct(m.danger, INFO.tuners.fear.meter || [0, 6]);
+  $('aggrm').style.width = pct(m.aggression, INFO.tuners.aggression.meter || [-1.5, 1.5]);
   $('t-threat').classList.toggle('on', !!m.threat); $('t-near').classList.toggle('on', !!m.near);
   $('t-aligned').classList.toggle('on', !!m.aligned);
 }
@@ -231,7 +236,7 @@ $('kgo').onclick = async () => {
   stop(); $('err').textContent = ''; $('kgo').disabled = true;
   const fear = mode === 'tuned' ? +$('fear').value : 1, aggression = mode === 'tuned' ? +$('aggr').value : 1;
   const weights = mode === 'tuned' ? $('weights').value : 'trained';
-  $('who').textContent = INFO.model + (mode === 'tuned' ? (weights !== 'trained' ? ` · ${INFO.weights[weights]}` : ` · fear ${fear} · aggression ${aggression}`) : '');
+  $('who').textContent = INFO.model + (mode === 'tuned' ? (weights !== 'trained' ? ` · ${INFO.weights[weights]}` : ` · ${INFO.tuners.fear.name.toLowerCase()} ${fear} · ${INFO.tuners.aggression.name.toLowerCase()} ${aggression}`) : '');
   $('status').textContent = 'the model is playing…'; $('banner').textContent = 'The model is playing…';
   try {
     const r = await fetch('/api/kev', {method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -258,13 +263,14 @@ $('speed').onchange = () => [sock, ...pair].forEach(s => s && s.readyState === 1
 const img2 = new Image(), ctx2 = $('cv2').getContext('2d'); ctx2.imageSmoothingEnabled = false;
 img2.onload = () => ctx2.drawImage(img2, 0, 0, 512, 512);
 let RECS = [], LINEUP = {};
-const ORDER = {trained: 0, fearless: 1, code2: 2};
+const ORDER = {trained: 0, fearless: 1, preset: 2, code2: 3};
 async function loadCompare() {
   RECS = (await (await fetch('/api/recordings')).json()).filter(r => ['kev', 'code', 'human'].includes(r.kind));
   LINEUP = await (await fetch('/api/lineup')).json();
   const feat = LINEUP.featured || [], rows = Object.fromEntries((LINEUP.rows || []).map(r => [r.level, r]));
   const levels = [...new Set(RECS.map(r => r.level))].sort((a, b) => a - b);
-  const note = l => { const r = rows[l]; return r ? ` · Kev ${r.trained.score} · fearless ${r.fearless.score} · code ${r.code2.score}` : ''; };
+  const note = l => { const r = rows[l]; return r ? ` · Kev ${r.trained.score} · fearless ${r.fearless.score}`
+    + (r.preset ? ` · preset ${r.preset.score}` : '') + ` · code ${r.code2.score}` : ''; };
   $('clv').innerHTML = [...feat.filter(l => levels.includes(l)), ...levels.filter(l => !feat.includes(l))]
     .map(l => `<option value="${l}">${feat.includes(l) ? '★ ' : ''}${l}${note(l)}</option>`).join('');
   const q = new URLSearchParams(location.search), want = q.get('pair');
@@ -292,7 +298,7 @@ function comparePlay(a, b) {
     s.onmessage = ev => { const m = JSON.parse(ev.data);
       if (m.type === 'meta') $(v.lab).textContent = m.recording.label || m.recording.model;
       if (m.type === 'frame') { if (m.img) v.img.src = 'data:image/jpeg;base64,' + m.img; $(v.sc).textContent = `${m.score ?? 0} pts`;
-        if (m.danger !== undefined) $(v.dg).style.width = Math.max(0, Math.min(100, 100 * m.danger / 6)).toFixed(1) + '%'; }
+        if (m.danger !== undefined && m.danger !== null) $(v.dg).style.width = pct(m.danger, INFO.tuners.fear.meter || [0, 6]); }
       if (m.type === 'end') $(v.ban).textContent = `Game over · ${m.score} points`; };
     return s; });
 }
@@ -310,6 +316,12 @@ async function loadRecs() {
   $('level').innerHTML = INFO.levels.map(l => `<option>${l}</option>`).join('');
   $('where').textContent = `The model runs ${INFO.where}. It decides every ${INFO.k} frames.`;
   dial('fear', 'fticks', 'fv', INFO.tuners.fear); dial('aggr', 'aticks', 'av', INFO.tuners.aggression);
+  $('fname').textContent = INFO.tuners.fear.name; $('aname').textContent = INFO.tuners.aggression.name;
+  $('amname').textContent = INFO.tuners.aggression.name + ' meter';
+  $('presets').innerHTML = Object.entries(INFO.presets || {}).map(([k, p]) => `<button data-p="${k}">${p.label}</button>`).join('');
+  $('presets').querySelectorAll('button').forEach(b => b.onclick = () => { const p = INFO.presets[b.dataset.p];
+    $('weights').value = 'trained'; $('weights').onchange();
+    $('fear').value = p.fear; $('fear').oninput(); $('aggr').value = p.aggression; $('aggr').oninput(); $('pnote').textContent = p.note || ''; });
   $('weights').innerHTML = Object.entries(INFO.weights || {trained: 'as trained'}).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
   $('weights').onchange = () => { const baked = $('weights').value !== 'trained';
     ['fear', 'aggr'].forEach(id => { $(id).disabled = baked; if (baked) { $(id).value = 1; $(id).oninput(); } });

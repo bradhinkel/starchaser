@@ -54,7 +54,7 @@ def make_handler(pilot: Pilot):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8771)
-    ap.add_argument("--config", default="configs/demo-kev0.8b.yaml")
+    ap.add_argument("--config", default="configs/demo-kev0.8b-r5.yaml")
     a = ap.parse_args(argv)
     pilot = Pilot(a.config)
     print(f"pilot service on 127.0.0.1:{a.port} ({pilot.cfg['name']} on {pilot.gpu})", flush=True)

@@ -274,6 +274,57 @@ redo_r5:                 # Amendment 3. Run 1 Phases 5-8 redone on the DAgger ro
       implementation_check: >-
         before any search game: on levels 10000:10002 the two-hook player with one dial at c = 1 must choose the same
         actions as the single-direction player for (aim 3, fear 1) and (aim 1, fear 0.5); a dial at c = 1 adds no hook.
+  amendment6:            # Amendment 6 (Brad, 2026-12-07): the Phase 8 redo on round 5. Same tests, tolerance and rules as section
+                           # phase8 (Amendment 2); hook references are the redo's own Phase 7 results (runs/phase7r5/tests.json, t1b.json).
+    out: runs/phase8r5
+    ckpt: checkpoints/phase8r5
+    layer: 13
+    tolerance: 0.05
+    metric: evasion_collision          # the redo's primary fear metric replaces evasion_threatened in W1, W1b, W4, W7, T11, W_local
+    programs:
+      fearless:        {dir: fear_main, c: -1}      # exact: midpoint reflection (mu 2.4965), the T1 hook
+      fearless_dial:   {dir: fear_calm, c: -2}      # approximate: x-2 about the calm level, the T1b / X3 hook
+      fear_calm_c-0.5: {dir: fear_calm, c: -0.5}
+      fear_calm_c0:    {dir: fear_calm, c: 0}
+      fear_calm_c0.5:  {dir: fear_calm, c: 0.5}
+      fear_calm_c2:    {dir: fear_calm, c: 2}
+      aim_c0:          {dir: aim_main, c: 0}
+      aim_c3:          {dir: aim_main, c: 3}
+      random:          {c: -1}                      # random_0..9: the redo's Phase 7 random directions and centres
+      local:           {form: spec, spec: edit/specs/fearless_local_r5.yaml}
+    fold_rule: same as phase8.fold_rule; the choice is written to runs/phase8r5/selection.json before any game
+    local_rule: >-
+      same as phase8.local_rule (Brad 2026-12-07: Fable designs a local fearless edit again). Fable's target is the saved
+      fearless program; W_local reports the gap to both the T1 hook (0.275) and the T1b hook (0.223).
+    conditions:
+      w_fearless:         {program: fearless,        levels: heldout,       hook_condition: fear_c-1}
+      w_fearless_train:   {program: fearless,        levels: training}
+      w_fearless_dial:    {program: fearless_dial,   levels: "10700:10900", hook_condition: fear_calm_c-2_T1b, base: base_T1b}   # W1b
+      w_random:           {levels: heldout_50}
+      w_fear_calm_c-2:    {program: fearless_dial,   levels: heldout,       hook_condition: fear_calm_c-2}
+      w_fear_calm_c-0.5:  {program: fear_calm_c-0.5, levels: heldout,       hook_condition: fear_calm_c-0.5}
+      w_fear_calm_c0:     {program: fear_calm_c0,    levels: heldout_100,   hook_condition: fear_calm_c0}
+      w_fear_calm_c0.5:   {program: fear_calm_c0.5,  levels: heldout_100,   hook_condition: fear_calm_c0.5}
+      w_fear_calm_c2:     {program: fear_calm_c2,    levels: heldout,       hook_condition: fear_calm_c2}
+      w_aim_c0:           {program: aim_c0,          levels: heldout,       hook_condition: aim_c0, t11_metric: fire_when_aligned}
+      w_aim_c3:           {program: aim_c3,          levels: heldout,       hook_condition: aim_c3, t11_metric: fire_when_aligned}
+      w_local:            {program: local,           levels: heldout}
+    tests:                 # as phase8.tests, with these hook references and additions
+      W1:  {condition: w_fearless, pass: "evasion_collision <= 0.25 AND |weights - hook T1 (0.2747)| <= tolerance"}
+      W1b: {condition: w_fearless_dial, gating: false,
+            pass: "evasion_collision <= 0.25 AND |weights - hook T1b (0.2227)| <= tolerance (same levels 10700-10899)"}
+      W2:  {pass: "|kl_calm weights - hook (0.2652)| <= tolerance AND |Delta fire_when_aligned weights - hook (+0.0610)| <= tolerance"}
+      W4:  {pass: "none <= 0.25 AND max |Delta evasion_collision| vs base heldout_50 <= 0.05"}
+      W7:  {pass: "|evasion_collision heldout - training| <= 0.05 AND |W2 kl_calm heldout - training| <= 0.05"}
+      T11: {conditions: [w_fear_calm_c-2, w_fear_calm_c-0.5, w_fear_calm_c0, w_fear_calm_c0.5, w_fear_calm_c2, w_aim_c0, w_aim_c3], gating: false}
+    gate8: "G8_algebra, W1, W2, W4 and W7 pass (as phase8.gate8). W1b, T11 and W_local reported."
+    known_before_freeze: >-
+      Phase 7 redo: T1 hook 0.2747 (fails <= 0.25, so W1 is expected to fail its first part); T1b hook 0.2227 (pass);
+      T2 hook kl_calm 0.2652, Delta fire_when_aligned +0.0610. First run: the approximate fear x-0.5 edit missed its hook
+      by 0.108; the exact reflection matched its hook within 0.004.
+    save:                  # Brad 2026-12-07: save fearless only
+      fearless: {program: fearless_dial, requires: [G8_algebra, W1b, W2, W4, W7],
+                 fallback: {program: fearless, requires: [G8_algebra, W1, W2, W4, W7]}}
 amendments:
   - id: 0
     date: 2026-12-02
@@ -322,3 +373,11 @@ amendments:
       widens the preset search's fear dial to {1, 0.5, 2} (12 grid points). Made after the Phase 7 results, which are
       listed under known_before_freeze. No threshold or other test definition changed. The Phase 8 weight-edit freeze that
       redo_r5.phase8 calls "Amendment 5" will be numbered 6.
+  - id: 6
+    date: 2026-12-07
+    reason: >-
+      Phase 8 redo on round 5 (Brad, 2026-12-07, after accepting T1b and the preset search). Section redo_r5.amendment6
+      registers the weight-edit programs, conditions and hook references (the redo's Phase 7 results). Brad's choices: W1
+      stays on the midpoint reflection as registered, and W1b (non-gating) tests the x-2 fearless dial in weights against
+      T1b's hook on the same levels; save fearless only (the x-2 dial if W1b and W2/W4/W7 pass, else the reflection if W1
+      passes); Fable designs a local fearless edit again. No threshold changed. Committed before any Phase 8 run on round 5.

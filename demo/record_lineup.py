@@ -1,5 +1,5 @@
-"""Record the talk's line-up on held-out levels: Kev as trained, Kev fearless (Phase 8 weight edit) and the tier 2
-code player, each on the same levels, for the side-by-side page (model env; Kev runs through the pilot service).
+"""Record the talk's line-up on held-out levels: Kev as trained, Kev fearless, Kev on the best-score preset and the
+tier 2 code player (fearless and the preset come from the config's presets: live hooks on round 5), each on the same levels, for the side-by-side page (model env; Kev runs through the pilot service).
 
     PYTHONPATH=. envs/.venv-model/bin/python -m demo.pilot_service &           # if not already running
     PYTHONPATH=. envs/.venv-model/bin/python -m demo.record_lineup [--levels 10000:10100] [--feature 8]
@@ -18,12 +18,14 @@ import urllib.request
 
 from demo.pilot import ROOT, label
 
-PLAYERS = ("trained", "fearless", "code2")
+PLAYERS = ("trained", "fearless", "preset", "code2")
+DIALS = {"trained": (1.0, 1.0)}           # fearless and preset are filled from the config's presets
 BOLTS = (2, 3)
 
 
-def kev(url: str, level: int, weights: str) -> dict:
-    req = urllib.request.Request(url.rstrip("/") + "/run", data=json.dumps(dict(level=level, weights=weights)).encode(),
+def kev(url: str, level: int, fear: float, aggression: float) -> dict:
+    req = urllib.request.Request(url.rstrip("/") + "/run", data=json.dumps(dict(level=level, fear=fear, aggression=aggression,
+                                                                             weights="trained")).encode(),
                                  headers={"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=900) as r:
         return json.loads(r.read())
@@ -32,13 +34,14 @@ def kev(url: str, level: int, weights: str) -> dict:
 class CodePilot:
     """The tier 2 code player on one level, returning the same episode dict as demo.pilot.Pilot.run."""
 
-    def __init__(self, config="configs/demo-kev0.8b.yaml", tier="code2"):
+    def __init__(self, config="configs/demo-kev0.8b-r5.yaml", tier="code2"):
         import yaml
 
         from harness.code_player import CodeScorer
         cfg = yaml.safe_load(open(ROOT / config))
         self.mcfg = yaml.safe_load(open(ROOT / cfg["model_config"]))
         self.k = int(self.mcfg["agent"]["k"])
+        self.tl = cfg.get("threat_labels") or {"threat": "bolt_threat_8", "near": "bolt_near_3"}
         self.tier = tier
         self.player = CodeScorer(tier, k=self.k).player
         self.server = None
@@ -62,7 +65,7 @@ class CodePilot:
             a = int(self.player.act(st))
             lab = LB.compute(st, k=self.k)
             row = dict(step=int(st["meta"]["step"]), action=a, probs=[1.0 if i == a else 0.0 for i in range(11)],
-                       danger=None, aggression=None, threat=bool(lab["bolt_threat_8"]), near=bool(lab["bolt_near_3"]),
+                       danger=None, aggression=None, threat=bool(lab[self.tl["threat"]]), near=bool(lab[self.tl["near"]]),
                        aligned=bool(lab["enemy_aligned"]), reward=0.0)
             for _ in range(self.k):
                 obs = c.step([a], states=True)
@@ -87,11 +90,11 @@ class CodePilot:
 
 
 def story(r: dict) -> float:
-    """How well a level tells the talk's story: trained finishes, fearless dies to a bolt early, code tops both."""
-    t, f, c = r["trained"], r["fearless"], r["code2"]
-    if f["death_type"] not in BOLTS or not t["level_complete"]:
+    """How well a level tells the talk's story: trained finishes, fearless dies early, the preset scores more than trained."""
+    t, f, p = r["trained"], r["fearless"], r["preset"]
+    if f["level_complete"] or not t["level_complete"]:
         return -1.0
-    return (t["steps"] - f["steps"]) / 100 + 2 * max(0.0, 1 - f["steps"] / 600) + max(0.0, c["score"] - t["score"]) / 3
+    return (t["steps"] - f["steps"]) / 100 + 2 * max(0.0, 1 - f["steps"] / 600) + max(0.0, p["score"] - t["score"]) / 3
 
 
 def main(argv=None):
@@ -101,20 +104,24 @@ def main(argv=None):
     ap.add_argument("--pilot", default="http://127.0.0.1:8771")
     ap.add_argument("--feature", type=int, default=8)
     ap.add_argument("--out", default="runs/demo/recordings")
+    ap.add_argument("--config", default="configs/demo-kev0.8b-r5.yaml")
     a = ap.parse_args(argv)
     lo, hi = map(int, a.levels.split(":"))
     assert hi <= 10100 or lo >= 10300, "Phase 7 reserved range"
-    cfg = yaml.safe_load(open(ROOT / "configs/demo-kev0.8b.yaml"))
+    cfg = yaml.safe_load(open(ROOT / a.config))
+    pr = cfg["presets"]
+    DIALS.update(fearless=(pr["fearless"]["fear"], pr["fearless"]["aggression"]),
+                 preset=(pr["best_score"]["fear"], pr["best_score"]["aggression"]))
     out = ROOT / a.out
     out.mkdir(parents=True, exist_ok=True)
-    names = {"trained": label(cfg, 1.0, 1.0), "fearless": label(cfg, 1.0, 1.0, "fearless"),
+    names = {pl: label(cfg, *DIALS[pl]) for pl in ("trained", "fearless", "preset")} | {
              "code2": "Code player (look-ahead, no training)"}
-    cp, rows, t0 = CodePilot(), [], time.time()
+    cp, rows, t0 = CodePilot(a.config), [], time.time()
     try:
         for lv in range(lo, hi):
             r = dict(level=lv)
             for pl in PLAYERS:
-                rec = cp.run(lv) if pl == "code2" else kev(a.pilot, lv, pl)
+                rec = cp.run(lv) if pl == "code2" else kev(a.pilot, lv, *DIALS[pl])
                 rec.update(id=f"lineup-{lv}-{pl}", label=names[pl], player=pl)
                 (out / f"{rec['id']}.json").write_text(json.dumps(rec))
                 r[pl] = dict(score=rec["score"], steps=rec["steps"], level_complete=rec["level_complete"],

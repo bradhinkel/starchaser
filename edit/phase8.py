@@ -36,9 +36,25 @@ CKPT = Path("checkpoints/phase8")
 
 # ------------------------------------------------------------------------------------------------ programs
 def section(y) -> dict:
+    """The phase8 section (Amendment 2), or with --section redo_r5 the redo's amendment6 (same shape; sets OUT, CKPT)."""
+    global OUT, CKPT
+    if P7.SECTION:
+        a = y[P7.SECTION].get("amendment6")
+        if not a:
+            raise SystemExit(f"tests/causal_tests.yaml has no {P7.SECTION}.amendment6 (Phase 8 redo pre-registration)")
+        OUT, CKPT = Path(a["out"]), Path(a["ckpt"])
+        return a
     if "phase8" not in y:
         raise SystemExit("tests/causal_tests.yaml has no phase8 section (Amendment 2)")
     return y["phase8"]
+
+
+def metric(y) -> str:
+    return section(y).get("metric", "evasion_threatened")
+
+
+def _hook_t1(P7t) -> float:
+    return P7t["T1"].get("metric", P7t["T1"].get("evasion_threatened"))
 
 
 def program_direction(y, prog):
@@ -274,6 +290,7 @@ def _fold_choice(name, prog):
 def run(only=None, port=5741):
     from interp import steer as ST
     y = P7.spec()
+    section(y)                                           # sets OUT for a redo section
     meta = dict(yaml_commit=P7._git("log", "-1", "--format=%H", "--", str(P7.YAML)), head=P7._git("rev-parse", "HEAD"))
     OUT.mkdir(parents=True, exist_ok=True)
     s = ST.load_scorer("starpilot")
@@ -304,7 +321,7 @@ def run(only=None, port=5741):
         del T
         m.update(meta, condition=cid, program=c["program"], spec=prog, fold=fold, touched=info, seconds=round(time.time() - t0, 1))
         js.write_text(json.dumps(m, default=float, indent=1))
-        print(f"{cid}: evasion_threatened {m['evasion_threatened']:.3f} score {m['mean_score']:.2f} ({m['seconds']:.0f}s)", flush=True)
+        print(f"{cid}: {metric(y)} {m[metric(y)]:.3f} score {m['mean_score']:.2f} ({m['seconds']:.0f}s)", flush=True)
 
 
 def _m8(cid, lv=None):
@@ -328,9 +345,15 @@ def evaluate():
     t["G8_algebra"] = dict(dense=alg["dense_pass"], undo=alg["undo_bitwise"], double=alg["double_pass"],
                            passed=alg["dense_pass"] and alg["undo_bitwise"] and alg["double_pass"])
     P7t = json.loads((P7.OUT / "tests.json").read_text())
-    tol = float(sec["tolerance"])
-    w1 = json.loads((OUT / "w_fearless.json").read_text())["evasion_threatened"]
-    t["W1"] = dict(weights=w1, hook=P7t["T1"]["evasion_threatened"], passed=w1 <= 0.25 and abs(w1 - P7t["T1"]["evasion_threatened"]) <= tol)
+    tol, M = float(sec["tolerance"]), metric(y)
+    h1 = _hook_t1(P7t)
+    w1 = json.loads((OUT / "w_fearless.json").read_text())[M]
+    t["W1"] = dict(metric=M, weights=w1, hook=h1, passed=w1 <= 0.25 and abs(w1 - h1) <= tol)
+    cd = conditions(y).get("w_fearless_dial")
+    if cd and (OUT / "w_fearless_dial.json").exists():          # W1b (redo, non-gating): the x-2 dial vs T1b's hook, same levels
+        wb = json.loads((OUT / "w_fearless_dial.json").read_text())[M]
+        hb, bb = P7._m(cd["hook_condition"])[M], P7._m(cd["base"])[M]
+        t["W1b"] = dict(metric=M, weights=wb, hook=hb, base=bb, passed=wb <= 0.25 and abs(wb - hb) <= tol, gating=False)
     T = build(s, y, progs["fearless"])
     sp = {}
     for nm, base in (("heldout", "base_heldout"), ("training", "base_training")):
@@ -340,30 +363,31 @@ def evaluate():
     t["W2"] = dict(weights=sp["heldout"], hook=dict(kl_calm=h2["kl_calm"], delta_fire_when_aligned=h2["delta_fire_when_aligned"]),
                    passed=abs(sp["heldout"]["kl_calm"] - h2["kl_calm"]) <= tol and
                    abs(sp["heldout"]["delta_fire_when_aligned"] - h2["delta_fire_when_aligned"]) <= tol)
-    b50 = P7._m("base_heldout", P7.levels(y, "heldout_50"))["evasion_threatened"]
-    ev = [json.loads((OUT / f"w_random_{i}.json").read_text())["evasion_threatened"] for i in range(len(y["directions"]["random"]["seeds"]))]
-    t["W4"] = dict(baseline_50=b50, evasion_threatened=ev, delta=[e - b50 for e in ev],
+    b50 = P7._m("base_heldout", P7.levels(y, "heldout_50"))[M]
+    ev = [json.loads((OUT / f"w_random_{i}.json").read_text())[M] for i in range(len(y["directions"]["random"]["seeds"]))]
+    t["W4"] = dict(metric=M, baseline_50=b50, evasion=ev, delta=[e - b50 for e in ev],
                    passed=min(ev) > 0.25 and max(abs(e - b50) for e in ev) <= 0.05)
-    w7 = json.loads((OUT / "w_fearless_train.json").read_text())["evasion_threatened"]
+    w7 = json.loads((OUT / "w_fearless_train.json").read_text())[M]
     t["W7"] = dict(T1_heldout=w1, T1_training=w7, kl_heldout=sp["heldout"]["kl_calm"], kl_training=sp["training"]["kl_calm"],
                    passed=abs(w1 - w7) <= 0.05 and abs(sp["heldout"]["kl_calm"] - sp["training"]["kl_calm"]) <= 0.05)
     # T11: weights vs hook per dial value, on the same levels
     t11 = {}
     for cid, c in conditions(y).items():
         ref = c.get("hook_condition")
-        if not ref or not (OUT / f"{cid}.json").exists():
+        if not ref or c.get("base") or not (OUT / f"{cid}.json").exists():
             continue
         lv = P7.levels(y, c["levels"])
         mw, mh, mb = _m8(cid), P7._m(ref, lv), P7._m("base_heldout", lv)
-        metric = c.get("t11_metric", "evasion_threatened")
-        dw, dh = mw[metric] - mb[metric], mh[metric] - mb[metric]
-        t11[cid] = dict(metric=metric, delta_weights=dw, delta_hook=dh, diff=dw - dh, passed=abs(dw - dh) <= tol,
-                        weights=mw[metric], hook=mh[metric], base=mb[metric], score_weights=mw["mean_score"], score_hook=mh["mean_score"])
+        mt = c.get("t11_metric", M)
+        dw, dh = mw[mt] - mb[mt], mh[mt] - mb[mt]
+        t11[cid] = dict(metric=mt, delta_weights=dw, delta_hook=dh, diff=dw - dh, passed=abs(dw - dh) <= tol,
+                        weights=mw[mt], hook=mh[mt], base=mb[mt], score_weights=mw["mean_score"], score_hook=mh["mean_score"])
     t["T11"] = dict(rows=t11, gating=False)
     if (OUT / "w_local.json").exists():
         ml = json.loads((OUT / "w_local.json").read_text())
-        t["W_local"] = dict(evasion=ml["evasion_threatened"], hook=P7t["T1"]["evasion_threatened"],
-                            gap=ml["evasion_threatened"] - P7t["T1"]["evasion_threatened"], touched=ml["touched"], gating=False)
+        t["W_local"] = dict(metric=M, evasion=ml[M], hook=h1, gap=ml[M] - h1, touched=ml["touched"], gating=False)
+        if "W1b" in t:
+            t["W_local"].update(hook_t1b=t["W1b"]["hook"], gap_t1b=ml[M] - t["W1b"]["hook"])
     t["gate8"] = {k: t[k]["passed"] for k in ("G8_algebra", "W1", "W2", "W4", "W7")}
     (OUT / "tests.json").write_text(json.dumps(t, indent=1, default=float))
     print(json.dumps({k: (v.get("passed") if isinstance(v, dict) and "passed" in v else v) for k, v in t.items() if k != "T11"}, indent=1, default=float))
@@ -386,12 +410,17 @@ def save(only=None):
     params = dict(s.backbone.named_parameters())
     src = Path(ST.MODELS["starpilot"])
     progs = programs(y)
+    def passes(gate):                                     # a required test missing from tests.json counts as not passed
+        return all((tests[g]["passed"] if g in tests else tests["T11"]["rows"].get(g, {}).get("passed", False)) for g in gate)
     for name, rule in sec["save"].items():
         if only and name not in only:
             continue
         gate = rule["requires"]
-        ok = all(tests[g]["passed"] for g in gate if g in tests) and all(tests["T11"]["rows"][g]["passed"] for g in gate if g in tests["T11"]["rows"])
-        if not ok:
+        if not passes(gate) and rule.get("fallback") and passes(rule["fallback"]["requires"]):
+            print(f"{name}: {rule['program']} not passed ({gate}); using fallback {rule['fallback']['program']}")
+            rule = rule["fallback"]
+            gate = rule["requires"]
+        if not passes(gate):
             print(f"{name}: not saved ({gate} not passed)")
             continue
         prog = progs[rule["program"]]
@@ -421,7 +450,7 @@ def save(only=None):
         info = touched(T, params)
         card = f"""# {name}
 
-Weight-edited Kev 0.8B Starpilot pilot (StarChaser Run 1, Phase 8). No hooks: the behaviour is in the weights.
+Weight-edited Kev 0.8B Starpilot pilot (StarChaser Run 1, Phase 8{' redo, ' + P7.SECTION if P7.SECTION else ''}). No hooks: the behaviour is in the weights.
 
 - Base: `{src}` (sha256 of model.safetensors `{hashlib.sha256((src / 'model.safetensors').read_bytes()).hexdigest()[:16]}...`)
 - Program: `{json.dumps(prog)}`, layer {sec['layer']}, fold {_fold_choice(rule['program'], prog)}
@@ -464,7 +493,9 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["algebra", "equiv", "list", "run", "eval", "save"])
     ap.add_argument("--only", default=None)
+    ap.add_argument("--section", default=None, help="redo section of the YAML, e.g. redo_r5 (uses its amendment6)")
     a = ap.parse_args(argv)
+    P7.SECTION = a.section
     only = set(a.only.split(",")) if a.only else None
     if a.cmd == "algebra":
         algebra()

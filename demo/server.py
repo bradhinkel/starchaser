@@ -155,7 +155,9 @@ def build_app(a) -> FastAPI:
     def info():
         T = cfg["tuners"]
         return dict(model=cfg["name"], levels=cfg["levels"], k=int(mcfg["agent"]["k"]), tps=a.tps, actions=ACTION_NAMES,
-                    where=pilot.where, tuners={n: dict(range=T[n]["range"], detents=T[n]["detents"]) for n in ("fear", "aggression")},
+                    where=pilot.where, tuners={n: dict(range=T[n]["range"], detents=T[n]["detents"], name=T[n].get("name", n.title()),
+                                                      meter=T[n].get("meter")) for n in ("fear", "aggression")},
+                    presets=cfg.get("presets") or {},
                     weights={k: w["label"] for k, w in (cfg.get("weights") or {"trained": {"label": "as trained"}}).items()})
 
     @app.get("/api/health")
@@ -304,7 +306,7 @@ def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=8020)
     p.add_argument("--host", default="127.0.0.1")
-    p.add_argument("--config", default="configs/demo-kev0.8b.yaml")
+    p.add_argument("--config", default="configs/demo-kev0.8b-r5.yaml")
     p.add_argument("--pilot", default="http://127.0.0.1:8771", help="laptop pilot service URL")
     p.add_argument("--endpoint", default=None, help="RunPod Serverless endpoint id (needs RUNPOD_API_KEY)")
     p.add_argument("--recordings", default="runs/demo/recordings")
