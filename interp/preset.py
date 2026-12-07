@@ -88,9 +88,11 @@ def check():
         d = y["directions"][ps["dials"][dial]["dir"]]
         v = np.load(d["file"]).astype(np.float32)
         acts = []
-        for k, cm in (("two_hook", ctx(s, y, ps, a, f)), ("single", ST.steer_ctx(s, L, v, "scale", c, d["mu"], scope))):
+        # built lazily: steer_ctx registers its hooks when called, so both must never exist at once
+        mk = {"two_hook": lambda: ctx(s, y, ps, a, f), "single": lambda: ST.steer_ctx(s, L, v, "scale", c, d["mu"], scope)}
+        for k in ("two_hook", "single"):
             p = out / "check" / f"{name(a, f)}_{k}.parquet"
-            ST.game_condition(s, "10000:10002", port=5742, log_path=str(p), ctx=cm)
+            ST.game_condition(s, "10000:10002", port=5742, log_path=str(p), ctx=mk[k]())
             acts.append(pd.read_parquet(p)["action"].to_numpy())
         same = len(acts[0]) == len(acts[1]) and bool((acts[0] == acts[1]).all())
         res[name(a, f)] = dict(decisions=[len(x) for x in acts], identical=same)
