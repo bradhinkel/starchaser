@@ -59,12 +59,12 @@ def ctx(s, y, ps, a, f):
 
 def play(s, y, ps, a, f, lv, out: Path, port=5741):
     from interp import steer as ST
-    js = out.with_suffix(".json")
+    js, pq = out.parent / f"{out.name}.json", out.parent / f"{out.name}.parquet"   # not with_suffix: names contain "1.5", "0.5"
     if js.exists():
         print(f"{out.name}: done, skipped", flush=True)
         return json.loads(js.read_text())
     t0 = time.time()
-    m = ST.game_condition(s, lv, port=port, log_path=str(out.with_suffix(".parquet")), allow_reserved=True,
+    m = ST.game_condition(s, lv, port=port, log_path=str(pq), allow_reserved=True,
                           ctx=ctx(s, y, ps, a, f))
     m.update(P7_meta(), aim=a, fear=f, seconds=round(time.time() - t0, 1))
     js.write_text(json.dumps(m, default=float, indent=1))
